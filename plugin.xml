@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin id="com.elovirta.typst" version="${version}">
+  <transtype name="typst" desc="Typst">
+  </transtype>
+  <feature extension="dita.transtype.print" value="typst"/>
+  <feature extension="ant.import" file="build.xml"/>
+</plugin>

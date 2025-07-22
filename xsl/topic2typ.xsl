@@ -199,7 +199,7 @@
   </xsl:template>
   
   <xsl:template match="text()" mode="text-only">
-    <xsl:value-of select="replace(., '[`]', '\\$0')"/>
+    <xsl:value-of select="replace(., '[`@]', '\\$0')"/>
   </xsl:template>
   
 </xsl:stylesheet>

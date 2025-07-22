@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+  <target name="dita2typst.init">
+    <property name="typst.home" location="/opt/homebrew/bin/typst"/>
+    <property name="build-step.copy-image" value="false"/>
+    <property name="build-step.copy-flag" value="false"/>
+    <property name="clean-preprocess.use-result-filename" value="false"/>
+    <property name="build-step.chunk" value="false"/>
+    <property name="args.rellinks" value="nofamily"/>
+  </target>
+
+  <target name="dita2typst" depends="dita2typst.init, build-init, preprocess2, map2typst"/>
+
+  <target name="map2typst" description="Merge topics">
+    <dirname property="dita.temp.dir.fullpath" file="${dita.temp.dir}${file.separator}dummy.file"/>
+    <local name="merged"/>
+    <property name="merged" location="${dita.temp.dir.fullpath}${file.separator}${dita.map.filename.root}_MERGED.xml"/>
+    <pipeline message="topicmerge" taskname="topic-merge">
+      <!-- inputmap="${dita.temp.dir.fullpath}${file.separator}${user.input.file}" -->
+      <module class="org.dita.dost.module.TopicMergeModule">
+        <param name="output" location="${merged}"/>
+        <param name="style" location="${dita.plugin.com.elovirta.typst.dir}/xsl/topicmerge.xsl"/>
+      </module>
+    </pipeline>
+
+    <pipeline>
+      <xslt style="${dita.plugin.com.elovirta.typst.dir}/xsl/topic2typ.xsl"
+            in="${merged}"
+            out="${dita.temp.dir}/stage2.typ">
+      </xslt>
+    </pipeline>
+  </target>
+</project>
