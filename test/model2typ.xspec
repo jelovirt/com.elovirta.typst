@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/model2typ.xsl">
+  
+  <x:scenario label="Elements">
+    <x:scenario label="par">
+      <x:context>
+        <par>Paragraph.</par>
+      </x:context>
+      <x:expect label="pre">Paragraph.
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="shortdesc">
+      <x:context>
+        <par>Shortdesc.</par>
+      </x:context>
+      <x:expect label="pre">Shortdesc.
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="fig">
+      <x:context>
+        <figure>
+          <content>Figure.</content>
+        </figure>
+      </x:context>
+      <x:expect label="figure">#figure(Figure.)
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="fig with id">
+      <x:context>
+        <figure label="figure">
+          <content>Figure.</content>
+        </figure>
+      </x:context>
+      <x:expect label="figure">#figure(Figure.) &lt;figure&gt;
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="fig with title">
+      <x:context>
+        <figure>
+          <caption>Caption</caption>
+          <content>Figure.</content>
+        </figure>
+      </x:context>
+      <x:expect label="figure">#figure(Figure., caption: [Caption])
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="enum">
+      <x:context>
+        <enum>
+          <item>Item.</item>
+        </enum>
+      </x:context>
+      <x:expect label="enum">+ Item.
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="list">
+      <x:context>
+        <list>
+          <item>Item.</item>
+        </list>
+      </x:context>
+      <x:expect label="list">- Item.
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="terms">
+      <x:context>
+        <terms>
+          <item>
+            <term>Term</term>
+            <description>Definition.</description>
+          </item>
+        </terms>
+      </x:context>
+      <x:expect label="terms">/ Term: Definition.
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="b">
+      <x:context>
+        <strong>Bold</strong>
+      </x:context>
+      <x:expect label="strong"> *Bold* </x:expect>
+    </x:scenario>
+    <x:scenario label="i">
+      <x:context>
+        <emph>Italic</emph>
+      </x:context>
+      <x:expect label="emph"> _Italic_ </x:expect>
+    </x:scenario>
+    <x:scenario label="sub"> 
+      <x:context>
+        <sub>Subscript</sub>
+      </x:context>
+      <x:expect label="sub">#sub[Subscript]</x:expect>
+    </x:scenario>
+    <x:scenario label="sup">
+      <x:context>
+        <super>Superscript</super>
+      </x:context>
+      <x:expect label="super">#super[Superscript]</x:expect>
+    </x:scenario>
+  </x:scenario>
+  
+</x:description>

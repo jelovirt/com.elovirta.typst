@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2model.xsl">
+
+  <x:scenario label="Topic structure">
+    <x:context>
+      <bookmap class="- map/map bookmap/bookmap ">
+        <topic class="- topic/topic ">
+          <title class="- topic/title ">Title</title>
+          <shortdesc class="- topic/shortdesc ">Shortdesc.</shortdesc>
+          <body class="- topic/body ">
+            <p class="- topic/p ">Paragraph.</p>
+          </body>
+        </topic>
+      </bookmap>
+    </x:context>
+    <x:expect label="simple model">
+      <document>
+        <heading level="1">Title</heading>
+        <par>Shortdesc.</par>
+        <par>Paragraph.</par>
+      </document>
+    </x:expect>
+  </x:scenario>
+
+  <x:scenario label="Elements">
+    <x:scenario label="p">
+      <x:context>
+        <p class="- topic/p ">Paragraph.</p>
+      </x:context>
+      <x:expect label="pre">
+        <par>Paragraph.</par>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="shortdesc">
+      <x:context>
+        <shortdesc class="- topic/shortdesc ">Shortdesc.</shortdesc>
+      </x:context>
+      <x:expect label="pre">
+        <par>Shortdesc.</par>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="fig">
+      <x:context>
+        <fig class="- topic/fig ">Figure.</fig>
+      </x:context>
+      <x:expect label="figure">
+        <figure>
+          <content>Figure.</content>
+        </figure>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="fig with id">
+      <x:context>
+        <fig class="- topic/fig " id="figure">Figure.</fig>
+      </x:context>
+      <x:expect label="figure">
+        <figure label="figure">
+          <content>Figure.</content>
+        </figure>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="fig with title">
+      <x:context>
+        <fig class="- topic/fig ">
+          <title class="- topic/title ">Caption</title>Figure.</fig>
+      </x:context>
+      <x:expect label="figure">
+        <figure>
+          <caption>Caption</caption>
+          <content>Figure.</content>
+        </figure>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="ol">
+      <x:context>
+        <ol class="- topic/ol "/>
+      </x:context>
+      <x:expect label="enum">
+        <enum/>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="ul">
+      <x:context>
+        <ul class="- topic/ul "/>
+      </x:context>
+      <x:expect label="list">
+        <list/>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="li">
+      <x:context>
+        <li class="- topic/li ">Item</li>
+      </x:context>
+      <x:expect label="item">
+        <item>Item</item>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="dl">
+      <x:context>
+        <dl class="- topic/dl "/>
+      </x:context>
+      <x:expect label="terms">
+        <terms/>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="dlentry">
+      <x:context>
+        <dlentry class="- topic/dlentry ">
+          <dt class="- topic/dt ">Term</dt>
+          <dd class="- topic/dd ">Definition.</dd>
+        </dlentry>
+      </x:context>
+      <x:expect label="item">
+        <item>
+          <term>Term</term>
+          <description>Definition.</description>
+        </item>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="b">
+      <x:context>
+        <b class="- topic/keyword hi-d/b ">Bold</b>
+      </x:context>
+      <x:expect label="strong">
+        <strong>Bold</strong>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="i">
+      <x:context>
+        <i class="- topic/keyword hi-d/i ">Italic</i>
+      </x:context>
+      <x:expect label="emph">
+        <emph>Italic</emph>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="sub">
+      <x:context>
+        <sub class="- topic/keyword hi-d/sub ">Subscript</sub>
+      </x:context>
+      <x:expect label="sub">
+        <sub>Subscript</sub>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="sup">
+      <x:context>
+        <sup class="- topic/keyword hi-d/sup ">Superscript</sup>
+      </x:context>
+      <x:expect label="super">
+        <super>Superscript</super>
+      </x:expect>
+    </x:scenario>
+  </x:scenario>
+
+</x:description>
