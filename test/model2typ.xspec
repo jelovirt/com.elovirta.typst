@@ -106,6 +106,75 @@
       </x:context>
       <x:expect label="super">#super[Superscript]</x:expect>
     </x:scenario>
+    <x:scenario label="table">
+      <x:context>
+        <table>
+          <header>
+            <row>
+              <cell>Head</cell>
+            </row>
+          </header>
+          <body>
+            <row>
+              <cell>Cell</cell>
+            </row>
+          </body>
+        </table>
+      </x:context>
+      <x:expect label="super">#table(columns: 1, table.header([Head], ), [Cell], 
+)
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="table multiple columns">
+      <x:context>
+        <table columns="1 2">
+          <header>
+            <row>
+              <cell>Head</cell>
+              <cell>Head</cell>
+            </row>
+          </header>
+          <body>
+            <row>
+              <cell>Cell</cell>
+              <cell>Cell</cell>
+            </row>
+          </body>
+        </table>
+      </x:context>
+      <x:expect label="super">#table(columns: (1fr, 2fr), 
+table.header([Head], [Head], ), [Cell], [Cell]
+)
+
+</x:expect>
+    </x:scenario>
+    <x:scenario label="table with spans">
+      <x:context>
+        <table>
+          <body>
+            <row>
+              <cell colspan="2">Fasting period</cell>
+            </row>
+            <row>
+              <cell>Lunch</cell>
+              <cell rowspan="2">Pasta</cell>
+            </row>
+            <row>
+              <cell>Dinner</cell>
+            </row>
+          </body>
+        </table>
+      </x:context>
+      <x:expect label="super">#table(columns: 2, 
+table.cell(colspan: 2)[Fasting period],
+[Lunch],
+table.cell(rowspan: 2)[Pasta],
+[Dinner]
+)
+
+</x:expect>
+    </x:scenario>
   </x:scenario>
   
 </x:description>

@@ -9,6 +9,8 @@
                 version="3.0"
                 default-mode="model">
 
+  <xsl:include href="table.xsl"/>
+
   <xsl:mode name="model"/>
 
   <xsl:strip-space elements="topic concept task reference body conbody taskbody refbody ul ol topic table tgroup row dl dlentry"/>

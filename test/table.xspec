@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/table.xsl">
+
+  <x:scenario label="Elements">
+    <x:scenario label="simpletable">
+      <x:context mode="model">
+        <simpletable class="- topic/simpletable ">
+          <strow class="- topic/strow ">
+            <stentry class="- topic/stentry ">Cell</stentry>
+          </strow>
+        </simpletable>
+      </x:context>
+      <x:expect label="table">
+        <table>
+          <body>
+            <row>
+              <cell>Cell</cell>
+            </row>
+          </body>
+        </table>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="simpletable with relcolwidth">
+      <x:context mode="model">
+        <simpletable class="- topic/simpletable " relcolwidth="1* 2*">
+          <strow class="- topic/strow ">
+            <stentry class="- topic/stentry ">Cell</stentry>
+            <stentry class="- topic/stentry ">Cell</stentry>
+          </strow>
+        </simpletable>
+      </x:context>
+      <x:expect label="table">
+        <table columns="1 2">
+          <body>
+            <row>
+              <cell>Cell</cell>
+              <cell>Cell</cell>
+            </row>
+          </body>
+        </table>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="simpletable with header">
+      <x:context mode="model">
+        <simpletable class="- topic/simpletable ">
+          <sthead class="- topic/sthead ">
+            <stentry class="- topic/stentry ">Head</stentry>
+          </sthead>
+          <strow class="- topic/strow ">
+            <stentry class="- topic/stentry ">Cell</stentry>
+          </strow>
+        </simpletable>
+      </x:context>
+      <x:expect label="table">
+        <table>
+          <header>
+            <row>
+              <cell>Head</cell>
+            </row>
+          </header>
+          <body>
+            <row>
+              <cell>Cell</cell>
+            </row>
+          </body>
+        </table>
+      </x:expect>
+    </x:scenario>
+  </x:scenario>
+
+</x:description>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:opentopic-i18n="http://www.idiominc.com/opentopic/i18n"
                 xmlns:opentopic-index="http://www.idiominc.com/opentopic/index"
                 xmlns:opentopic="http://www.idiominc.com/opentopic"
@@ -141,6 +142,63 @@
     <xsl:text>#super[</xsl:text>
     <xsl:apply-templates/>
     <xsl:text>]</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="table">
+    <xsl:text>#table(</xsl:text>
+    <xsl:text>columns: </xsl:text>
+    <xsl:choose>
+      <xsl:when test="@columns">
+        <xsl:text>(</xsl:text>
+        <xsl:for-each select="tokenize(@columns, '\s+')">
+          <xsl:if test="position() ne 1">, </xsl:if>
+          <xsl:value-of select="."/>
+          <xsl:text>fr</xsl:text>
+        </xsl:for-each>
+        <xsl:text>)</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="sum(for $cell in body/row[1]/cell
+                                  return if ($cell/@colspan)
+                                         then xs:integer($cell/@colspan)
+                                         else 1)"/>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>,&#xA;</xsl:text>
+    <xsl:apply-templates select="header"/>
+    <xsl:apply-templates select="body"/>
+    <xsl:text>)</xsl:text>
+    <xsl:text>&#xA;&#xA;</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="body">
+    <xsl:apply-templates select="*"/>
+  </xsl:template>
+
+  <xsl:template match="header">
+    <xsl:text>table.header(</xsl:text>
+    <xsl:apply-templates select="*"/>
+    <xsl:text>),</xsl:text>
+    <xsl:text>&#xA;</xsl:text>
+  </xsl:template>
+  
+
+  <xsl:template match="row">
+    <xsl:apply-templates select="*"/>
+    <xsl:text>&#xA;</xsl:text>
+  </xsl:template>
+  
+  <xsl:template match="cell">
+    <xsl:if test="@colspan | @rowspan">
+      <xsl:text>table.cell(</xsl:text>
+      <xsl:if test="@rowspan">rowspan: <xsl:value-of select="@rowspan"/>, </xsl:if>
+      <xsl:if test="@colspan">colspan: <xsl:value-of select="@colspan"/>, </xsl:if>
+      <xsl:text>)</xsl:text>
+    </xsl:if>
+    <xsl:text>[</xsl:text>
+    <xsl:apply-templates/>
+    <xsl:text>]</xsl:text>
+    <xsl:text>, </xsl:text>
   </xsl:template>
 
   <xsl:template match="text()">
