@@ -2,7 +2,7 @@
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2model.xsl">
 
   <x:scenario label="Topic structure">
-    <x:context>
+    <x:context mode="model">
       <bookmap class="- map/map bookmap/bookmap ">
         <topic class="- topic/topic ">
           <title class="- topic/title ">Title</title>
@@ -24,7 +24,7 @@
 
   <x:scenario label="Elements">
     <x:scenario label="p">
-      <x:context>
+       <x:context mode="model">
         <p class="- topic/p ">Paragraph.</p>
       </x:context>
       <x:expect label="pre">
@@ -32,7 +32,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="shortdesc">
-      <x:context>
+       <x:context mode="model">
         <shortdesc class="- topic/shortdesc ">Shortdesc.</shortdesc>
       </x:context>
       <x:expect label="pre">
@@ -40,7 +40,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="fig">
-      <x:context>
+       <x:context mode="model">
         <fig class="- topic/fig ">Figure.</fig>
       </x:context>
       <x:expect label="figure">
@@ -50,7 +50,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="fig with id">
-      <x:context>
+       <x:context mode="model">
         <fig class="- topic/fig " id="figure">Figure.</fig>
       </x:context>
       <x:expect label="figure">
@@ -60,7 +60,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="fig with title">
-      <x:context>
+       <x:context mode="model">
         <fig class="- topic/fig ">
           <title class="- topic/title ">Caption</title>Figure.</fig>
       </x:context>
@@ -72,7 +72,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="ol">
-      <x:context>
+       <x:context mode="model">
         <ol class="- topic/ol "/>
       </x:context>
       <x:expect label="enum">
@@ -80,7 +80,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="ul">
-      <x:context>
+       <x:context mode="model">
         <ul class="- topic/ul "/>
       </x:context>
       <x:expect label="list">
@@ -88,7 +88,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="li">
-      <x:context>
+       <x:context mode="model">
         <li class="- topic/li ">Item</li>
       </x:context>
       <x:expect label="item">
@@ -96,7 +96,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="dl">
-      <x:context>
+       <x:context mode="model">
         <dl class="- topic/dl "/>
       </x:context>
       <x:expect label="terms">
@@ -104,7 +104,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="dlentry">
-      <x:context>
+       <x:context mode="model">
         <dlentry class="- topic/dlentry ">
           <dt class="- topic/dt ">Term</dt>
           <dd class="- topic/dd ">Definition.</dd>
@@ -118,7 +118,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="b">
-      <x:context>
+       <x:context mode="model">
         <b class="- topic/keyword hi-d/b ">Bold</b>
       </x:context>
       <x:expect label="strong">
@@ -126,7 +126,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="i">
-      <x:context>
+       <x:context mode="model">
         <i class="- topic/keyword hi-d/i ">Italic</i>
       </x:context>
       <x:expect label="emph">
@@ -134,7 +134,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="sub">
-      <x:context>
+       <x:context mode="model">
         <sub class="- topic/keyword hi-d/sub ">Subscript</sub>
       </x:context>
       <x:expect label="sub">
@@ -142,7 +142,7 @@
       </x:expect>
     </x:scenario>
     <x:scenario label="sup">
-      <x:context>
+       <x:context mode="model">
         <sup class="- topic/keyword hi-d/sup ">Superscript</sup>
       </x:context>
       <x:expect label="super">
