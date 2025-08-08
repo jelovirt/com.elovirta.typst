@@ -1,33 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
-  <target name="dita2typst.init">
-    <property name="typst.home" location="/opt/homebrew/bin/typst"/>
+  <target name="dita2typst"
+          depends="typst.init,
+                   build-init,
+                   preprocess2,
+                   typst.map2merge,
+                   typst.merge2typ,
+                   typst.typ2pdf"/>
+
+  <target name="typst.init" description="Initialize Typst">
+    <property name="typst.exec" location="/opt/homebrew/bin/typst"/>
     <property name="build-step.copy-image" value="false"/>
+    <property name="build-step.copy-false" value="false"/>
     <property name="build-step.copy-flag" value="false"/>
     <property name="clean-preprocess.use-result-filename" value="false"/>
     <property name="build-step.chunk" value="false"/>
     <property name="args.rellinks" value="nofamily"/>
   </target>
 
-  <target name="dita2typst" depends="dita2typst.init, build-init, preprocess2, map2typst"/>
-
-  <target name="map2typst" description="Merge topics">
+  <target name="typst.map2merge" description="Merge DITA map">
     <dirname property="dita.temp.dir.fullpath" file="${dita.temp.dir}${file.separator}dummy.file"/>
-    <local name="merged"/>
-    <property name="merged" location="${dita.temp.dir.fullpath}${file.separator}${dita.map.filename.root}_MERGED.xml"/>
+    <property name="typst.merged" location="${dita.temp.dir.fullpath}${file.separator}${dita.map.filename.root}_MERGED.xml"/>
     <pipeline message="topicmerge" taskname="topic-merge">
-      <!-- inputmap="${dita.temp.dir.fullpath}${file.separator}${user.input.file}" -->
       <module class="org.dita.dost.module.TopicMergeModule">
-        <param name="output" location="${merged}"/>
+        <param name="output" location="${typst.merged}"/>
         <param name="style" location="${dita.plugin.com.elovirta.typst.dir}/xsl/topicmerge.xsl"/>
       </module>
     </pipeline>
+  </target>
 
+  <target name="typst.merge2typ" description="Convert merged DITA to Typst">
+    <property name="typst.output" location="${dita.temp.dir}/stage2.typ"/>
     <pipeline>
       <xslt style="${dita.plugin.com.elovirta.typst.dir}/xsl/topic2typ.xsl"
-            in="${merged}"
-            out="${dita.temp.dir}/stage2.typ">
+            in="${typst.merged}"
+            out="${typst.output}">
       </xslt>
     </pipeline>
+  </target>
+
+  <target name="typst.typ2pdf" description="Convert Typst to PDF">
+    <property name="args.output.base" value="${dita.map.filename.root}"/>
+    <echo level="info">Formatting ${typst.output} to ${dita.output.dir}/${args.output.base}.pdf</echo>
+    <exec executable="${typst.exec}">
+      <arg value="compile"/>
+      <arg file="${typst.output}"/>
+      <arg file="${dita.output.dir}/${args.output.base}.pdf"/>
+    </exec>
   </target>
 </project>

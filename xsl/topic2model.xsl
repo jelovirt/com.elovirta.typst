@@ -35,13 +35,11 @@
 
   <xsl:template match="*[contains(@class, ' topic/topic ')]/*[contains(@class, ' topic/title ')]">
     <heading level="{count(ancestor::*[contains(@class, ' topic/topic ')])}">
-      <xsl:apply-templates/>
       <xsl:if test="../@id">
-        <xsl:text> </xsl:text>
-        <label>
-          <xsl:value-of select="../@id"/>
-        </label>
+        <xsl:attribute name="label" select="../@id"/>
       </xsl:if>
+      <xsl:apply-templates/>
+
     </heading>
   </xsl:template>
   

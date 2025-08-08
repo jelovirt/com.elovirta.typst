@@ -27,7 +27,7 @@
     <xsl:apply-templates/>
     <xsl:if test="@label">
       <xsl:text> &lt;</xsl:text>
-      <xsl:value-of select="@lablel"/>
+      <xsl:value-of select="@label"/>
       <xsl:text>&gt;</xsl:text>
     </xsl:if>
     <xsl:text>&#xA;&#xA;</xsl:text>
