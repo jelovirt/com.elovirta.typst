@@ -212,6 +212,12 @@
     </par>
   </xsl:template>
 
+  <xsl:template match="*[contains(@class, ' ui-d/uicontrol ')]">
+    <strong>
+      <xsl:apply-templates/>
+    </strong>
+  </xsl:template>
+
   <xsl:template match="text()">
     <xsl:value-of select="."/>
   </xsl:template>
