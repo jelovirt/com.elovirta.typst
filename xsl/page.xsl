@@ -9,18 +9,9 @@
     <xsl:text>
 #set page(
   paper: "us-letter",
-  header: align(right)[
-    A fluid dynamic model for
-    glacier flow
-  ],
+  header: align(right)[A fluid dynamic model for glacier flow],
   numbering: "1",
 )
-#set par(justify: true)
-#set text(
-  font: "Libertinus Serif",
-  size: 11pt,
-)
-#show link: underline
 </xsl:text>
   </xsl:template>
 

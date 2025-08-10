@@ -197,15 +197,24 @@
 
   <!-- Inline -->
 
+  <xsl:function name="typ:hasPadding" as="xs:boolean">
+    <xsl:param name="current" as="element()"/>
+    <xsl:sequence select="(empty($current/preceding-sibling::node()) or exists($current/preceding-sibling::node()[1][. instance of text()][matches(., '\s$')])) and
+                          (empty($current/following-sibling::node()) or exists($current/following-sibling::node()[1][. instance of text()][matches(., '^\s')]))"/>
+  </xsl:function>
+
   <xsl:template match="ref">
-    <xsl:if test="preceding-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
-    <xsl:text>@</xsl:text>
-    <xsl:value-of select="@label"/>
-    <xsl:if test="following-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="typ:hasPadding(.)">
+        <xsl:text>@</xsl:text>
+        <xsl:value-of select="@label"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:text>#ref(&lt;</xsl:text>
+        <xsl:value-of select="@label"/>
+        <xsl:text>&gt;)</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="link">
@@ -235,39 +244,48 @@
   </xsl:template>
 
   <xsl:template match="raw[@block = 'false' or empty(@block)]">
-    <xsl:if test="preceding-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
-    <xsl:text>`</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>`</xsl:text>
-    <xsl:if test="following-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="typ:hasPadding(.)">
+        <xsl:text>`</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>`</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:text>#raw("</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>")</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="strong">
-    <xsl:if test="preceding-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
-    <xsl:text>*</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>*</xsl:text>
-    <xsl:if test="following-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="typ:hasPadding(.)">
+        <xsl:text>*</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>*</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:text>#strong[</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>]</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="emph">
-    <xsl:if test="preceding-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
-    <xsl:text>_</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>_</xsl:text>
-    <xsl:if test="following-sibling::node()">
-      <xsl:text> </xsl:text>
-    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="typ:hasPadding(.)">
+        <xsl:text>_</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>_</xsl:text>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:text>#emph[</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>]</xsl:text>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="sub">

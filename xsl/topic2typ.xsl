@@ -6,11 +6,13 @@
   <xsl:import href="model2typ.xsl"/>
   <xsl:import href="utils.xsl"/>
   <xsl:import href="page.xsl"/>
+  <xsl:import href="style.xsl"/>
 
   <xsl:output method="text"/>
 
   <xsl:template match="/">
     <xsl:apply-templates select="*" mode="page"/>
+    <xsl:apply-templates select="*" mode="style"/>
 
     <xsl:variable name="flatten" as="document-node()">
       <xsl:document>
