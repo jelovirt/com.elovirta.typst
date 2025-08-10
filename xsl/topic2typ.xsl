@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-                xmlns:opentopic-i18n="http://www.idiominc.com/opentopic/i18n"
-                xmlns:opentopic-index="http://www.idiominc.com/opentopic/index"
-                xmlns:opentopic="http://www.idiominc.com/opentopic"
-                xmlns:opentopic-func="http://www.idiominc.com/opentopic/exsl/function"
-                xmlns:ditaarch="http://dita.oasis-open.org/architecture/2005/"
-                exclude-result-prefixes="opentopic-index opentopic opentopic-i18n opentopic-func"
                 version="3.0">
 
   <xsl:import href="topic2model.xsl"/>
@@ -17,9 +11,18 @@
 
   <xsl:template match="/">
     <xsl:apply-templates select="*" mode="page"/>
+
+    <xsl:variable name="flatten" as="document-node()">
+      <xsl:document>
+        <xsl:apply-templates select="*" mode="flatten"/>
+      </xsl:document>
+    </xsl:variable>
+    <xsl:result-document href="/Users/jarno.elovirta/Downloads/tmp/flatten.xml" method="xml">
+      <xsl:sequence select="$flatten"/>
+    </xsl:result-document>
     <xsl:variable name="model" as="document-node()">
       <xsl:document>
-        <xsl:apply-templates select="*" mode="model"/>
+        <xsl:apply-templates select="$flatten/*" mode="model"/>
       </xsl:document>
     </xsl:variable>
     <xsl:variable name="model-trimmed" as="document-node()">
@@ -27,6 +30,9 @@
         <xsl:apply-templates select="$model/*" mode="whitespace"/>
       </xsl:document>
     </xsl:variable>
+    <xsl:result-document href="/Users/jarno.elovirta/Downloads/tmp/model.xml" method="xml">
+      <xsl:sequence select="$model-trimmed"/>
+    </xsl:result-document>
     <xsl:apply-templates select="$model-trimmed/*"/>
   </xsl:template>
 

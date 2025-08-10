@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-                version="3.0">
+                version="3.0"
+                default-mode="page">
 
   <xsl:mode name="page"/>
 
-  <xsl:template match="*" mode="page">
+  <xsl:template match="*">
     <xsl:text>
 #set page(
   paper: "us-letter",

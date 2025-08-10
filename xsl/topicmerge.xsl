@@ -20,10 +20,10 @@
   <xsl:key name="topicref" match="//*[contains(@class, ' map/topicref ')]" use="generate-id()"/>
 
   <xsl:template match="/">
-    <xsl:variable name="updatedMap" as="document-node()">
-      <xsl:document>
-        <xsl:choose>
-          <xsl:when test="/dita-merge/dita">
+    <xsl:choose>
+      <xsl:when test="/dita-merge/dita">
+        <xsl:variable name="updatedMap" as="document-node()">
+          <xsl:document>
             <xsl:apply-templates select="/dita-merge" mode="resolve-root-dita">
               <xsl:with-param name="ditaDocs" as="element()">
                 <root>
@@ -31,14 +31,14 @@
                 </root>
               </xsl:with-param>
             </xsl:apply-templates>
-          </xsl:when>
-          <xsl:otherwise>
-            <xsl:sequence select="/*"/>
-          </xsl:otherwise>
-        </xsl:choose>
-      </xsl:document>
-    </xsl:variable>
-    <xsl:apply-templates select="$updatedMap/*"/>
+          </xsl:document>
+        </xsl:variable>
+        <xsl:apply-templates select="$updatedMap/*"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="/*"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="dita-merge">
@@ -223,11 +223,11 @@
       <!--for-each is used to change context.  There's only one entry with a key of $parentId-->
       <xsl:for-each select="key('topicref',$parentId)">
         <xsl:value-of
-          select="count(preceding::*[@href = current()/@href][not(ancestor::*[contains(@class, ' map/reltable ')])]) + count(ancestor::*[@href = current()/@href])"/>
+          select="count(preceding::*[@href = current()/@href][empty(ancestor::*[contains(@class, ' map/reltable ')])]) + count(ancestor::*[@href = current()/@href])"/>
       </xsl:for-each>
     </xsl:variable>
     <xsl:copy>
-      <xsl:apply-templates select="@*[name() != 'id']"/>
+      <xsl:apply-templates select="@* except @id"/>
       <xsl:variable name="new_id">
         <xsl:choose>
           <xsl:when test="number($idcount) &gt; 0">
@@ -247,7 +247,7 @@
   </xsl:template>
 
   <!-- Linkless topicref or topichead -->
-  <xsl:template match="*[contains(@class, ' map/topicref ')][not(@href)]" priority="5">
+  <xsl:template match="*[contains(@class, ' map/topicref ')][empty(@href)]" priority="5">
     <xsl:param name="newid"/>
     <xsl:copy>
       <xsl:attribute name="id" select="generate-id()"/>
@@ -288,7 +288,7 @@
     <xsl:attribute name="id">
       <xsl:variable name="fragmentId" select="substring-after(., '#')"/>
       <xsl:variable name="idcount"
-                    select="count(../preceding::*[@href = current()][not(ancestor::*[contains(@class, ' map/reltable ')])]) + count(../ancestor::*[@href = current()])"/>
+                    select="count(../preceding::*[@href = current()][empty(ancestor::*[contains(@class, ' map/reltable ')])]) + count(../ancestor::*[@href = current()])"/>
       <xsl:choose>
         <xsl:when test="$idcount &gt; 0">
           <xsl:value-of select="concat($fragmentId, '_ssol',$idcount)"/>
@@ -331,7 +331,7 @@
            match="*[not(contains(@class, ' topic/topic '))]/@id"
            use="concat(ancestor::*[contains(@class, ' topic/topic ')][1]/@id, '|', .)"/>
 
-  <xsl:template match="*[namespace-uri() = '']/@id[not(parent::*[contains(@class, ' topic/topic ')])]">
+  <xsl:template match="*[namespace-uri() = '']/@id[empty(parent::*[contains(@class, ' topic/topic ')])]">
     <xsl:param name="newid"/>
     <xsl:attribute name="id">
       <xsl:value-of select="concat($newid, $separator, .)"/>

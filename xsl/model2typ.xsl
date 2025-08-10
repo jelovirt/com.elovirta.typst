@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
-                xmlns:opentopic-i18n="http://www.idiominc.com/opentopic/i18n"
-                xmlns:opentopic-index="http://www.idiominc.com/opentopic/index"
-                xmlns:opentopic="http://www.idiominc.com/opentopic"
-                xmlns:opentopic-func="http://www.idiominc.com/opentopic/exsl/function"
-                xmlns:ditaarch="http://dita.oasis-open.org/architecture/2005/"
-                exclude-result-prefixes="opentopic-index opentopic opentopic-i18n opentopic-func"
+                xmlns:typ="com.elovirta.typst"
+                exclude-result-prefixes="xs typ"
                 version="3.0">
 
   <xsl:output method="text"/>
@@ -16,8 +12,12 @@
   </xsl:template>
 
   <xsl:template match="document">
-    <xsl:apply-templates select="*"/>
+    <xsl:apply-templates select="*">
+      <xsl:with-param name="indent" select="0" as="xs:integer" tunnel="yes"/>
+    </xsl:apply-templates>
   </xsl:template>
+
+  <!-- Block -->
 
   <xsl:template match="heading">
     <xsl:for-each select="1 to @level">
@@ -68,83 +68,40 @@
   </xsl:template>
 
   <xsl:template match="list/item">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
     <xsl:text>- </xsl:text>
-    <xsl:apply-templates/>
+    <xsl:apply-templates>
+      <xsl:with-param name="indent" select="$indent + 1" as="xs:integer" tunnel="yes"/>
+    </xsl:apply-templates>
     <xsl:text>&#xA;</xsl:text>
   </xsl:template>
   
   <xsl:template match="enum/item">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
     <xsl:text>+ </xsl:text>
-    <xsl:apply-templates/>
+    <xsl:apply-templates>
+      <xsl:with-param name="indent" select="$indent + 1" as="xs:integer" tunnel="yes"/>
+    </xsl:apply-templates>
+    <xsl:text>&#xA;</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="terms/item">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:apply-templates select="*">
+      <xsl:with-param name="indent" select="$indent + 1" as="xs:integer" tunnel="yes"/>
+    </xsl:apply-templates>
     <xsl:text>&#xA;</xsl:text>
   </xsl:template>
 
   <xsl:template match="terms/item/term">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
     <xsl:text>/ </xsl:text>
     <xsl:apply-templates/>
     <xsl:text>: </xsl:text>
   </xsl:template>
 
-  <xsl:template match="terms/item">
-    <xsl:apply-templates select="*"/>
-    <xsl:text>&#xA;</xsl:text>
-  </xsl:template>
-
-  <xsl:template match="ref">
-    <xsl:text>@</xsl:text>
-    <xsl:value-of select="@label"/>
-  </xsl:template>
-
-  <xsl:template match="link">
-    <xsl:text>#link(</xsl:text>
-    <xsl:choose>
-      <xsl:when test="@dest">
-        <xsl:text>"</xsl:text>
-        <xsl:value-of select="@dest"/>
-        <xsl:text>"</xsl:text>
-      </xsl:when>
-      <xsl:when test="@label">
-        <xsl:text>&lt;</xsl:text>
-        <xsl:value-of select="@label"/>
-        <xsl:text>&gt;</xsl:text>
-      </xsl:when>
-    </xsl:choose>
-    <xsl:text>)[</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>]</xsl:text>
-  </xsl:template>
-
-  <xsl:template match="raw[@block = 'false' or empty(@block)]">
-    <xsl:text>`</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>`</xsl:text>
-  </xsl:template>
-
-  <xsl:template match="strong">
-    <xsl:text> *</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>* </xsl:text>
-  </xsl:template>
-
-  <xsl:template match="emph">
-    <xsl:text> _</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>_ </xsl:text>
-  </xsl:template>
-
-  <xsl:template match="sub">
-    <xsl:text>#sub[</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>]</xsl:text>
-  </xsl:template>
-
-  <xsl:template match="super">
-    <xsl:text>#super[</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>]</xsl:text>
-  </xsl:template>
-
   <xsl:template match="table">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
     <xsl:text>#table(</xsl:text>
     <xsl:text>columns: </xsl:text>
     <xsl:choose>
@@ -165,8 +122,12 @@
       </xsl:otherwise>
     </xsl:choose>
     <xsl:text>,&#xA;</xsl:text>
-    <xsl:apply-templates select="header"/>
-    <xsl:apply-templates select="body"/>
+    <xsl:apply-templates select="header">
+      <xsl:with-param name="indent" select="0" as="xs:integer" tunnel="yes"/>
+    </xsl:apply-templates>
+    <xsl:apply-templates select="body">
+      <xsl:with-param name="indent" select="0" as="xs:integer" tunnel="yes"/>
+    </xsl:apply-templates>
     <xsl:text>)</xsl:text>
     <xsl:text>&#xA;&#xA;</xsl:text>
   </xsl:template>
@@ -181,13 +142,12 @@
     <xsl:text>),</xsl:text>
     <xsl:text>&#xA;</xsl:text>
   </xsl:template>
-  
 
   <xsl:template match="row">
     <xsl:apply-templates select="*"/>
     <xsl:text>&#xA;</xsl:text>
   </xsl:template>
-  
+
   <xsl:template match="cell">
     <xsl:if test="@colspan | @rowspan">
       <xsl:text>table.cell(</xsl:text>
@@ -201,8 +161,102 @@
     <xsl:text>, </xsl:text>
   </xsl:template>
 
-  <xsl:template match="text()">
-    <xsl:value-of select="replace(., '[`@#\[\]*_]', '\\$0')"/>
+  <!-- Inline -->
+
+  <xsl:template match="ref">
+    <xsl:if test="preceding-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
+    <xsl:text>@</xsl:text>
+    <xsl:value-of select="@label"/>
+    <xsl:if test="following-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
   </xsl:template>
-  
+
+  <xsl:template match="link">
+    <xsl:text>#link(</xsl:text>
+    <xsl:choose>
+      <xsl:when test="@dest">
+        <xsl:text>"</xsl:text>
+        <xsl:value-of select="@dest"/>
+        <xsl:text>"</xsl:text>
+      </xsl:when>
+      <xsl:when test="@label">
+        <xsl:text>&lt;</xsl:text>
+        <xsl:value-of select="@label"/>
+        <xsl:text>&gt;</xsl:text>
+      </xsl:when>
+    </xsl:choose>
+    <xsl:text>)[</xsl:text>
+    <xsl:choose>
+      <xsl:when test="normalize-space()">
+        <xsl:apply-templates/>
+      </xsl:when>
+      <xsl:when test="@dest">
+        <xsl:value-of select="typ:escape(@dest)"/>
+      </xsl:when>
+    </xsl:choose>
+    <xsl:text>]</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="raw[@block = 'false' or empty(@block)]">
+    <xsl:if test="preceding-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
+    <xsl:text>`</xsl:text>
+    <xsl:apply-templates/>
+    <xsl:text>`</xsl:text>
+    <xsl:if test="following-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="strong">
+    <xsl:if test="preceding-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
+    <xsl:text>*</xsl:text>
+    <xsl:apply-templates/>
+    <xsl:text>*</xsl:text>
+    <xsl:if test="following-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="emph">
+    <xsl:if test="preceding-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
+    <xsl:text>_</xsl:text>
+    <xsl:apply-templates/>
+    <xsl:text>_</xsl:text>
+    <xsl:if test="following-sibling::node()">
+      <xsl:text> </xsl:text>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="sub">
+    <xsl:text>#sub[</xsl:text>
+    <xsl:apply-templates/>
+    <xsl:text>]</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="super">
+    <xsl:text>#super[</xsl:text>
+    <xsl:apply-templates/>
+    <xsl:text>]</xsl:text>
+  </xsl:template>
+
+  <xsl:template match="text()">
+    <xsl:value-of select="typ:escape(.)"/>
+  </xsl:template>
+
+  <!-- Utils -->
+
+  <xsl:function name="typ:escape" as="xs:string">
+    <xsl:param name="text" as="xs:string"/>
+    <xsl:sequence select="replace($text, '[`@#\[\]*_]', '\\$0')"/>
+  </xsl:function>
+
 </xsl:stylesheet>

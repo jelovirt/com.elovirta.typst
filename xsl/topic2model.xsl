@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-                xmlns:opentopic-i18n="http://www.idiominc.com/opentopic/i18n"
-                xmlns:opentopic-index="http://www.idiominc.com/opentopic/index"
-                xmlns:opentopic="http://www.idiominc.com/opentopic"
-                xmlns:opentopic-func="http://www.idiominc.com/opentopic/exsl/function"
-                xmlns:ditaarch="http://dita.oasis-open.org/architecture/2005/"
-                exclude-result-prefixes="opentopic-index opentopic opentopic-i18n opentopic-func"
                 version="3.0"
                 default-mode="model">
 
@@ -39,7 +33,6 @@
         <xsl:attribute name="label" select="../@id"/>
       </xsl:if>
       <xsl:apply-templates/>
-
     </heading>
   </xsl:template>
   
@@ -180,9 +173,9 @@
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' sw-d/filepath ')]">
-    <xsl:text>#text(font: "Cascadia Mono")[</xsl:text>
-    <xsl:apply-templates/>
-    <xsl:text>]</xsl:text>
+    <raw>
+      <xsl:apply-templates/>
+    </raw>>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/keyword ')]">
@@ -211,6 +204,12 @@
     <super>
       <xsl:apply-templates/>
     </super>
+  </xsl:template>
+
+  <xsl:template match="*[contains(@class, ' task/cmd ')]">
+    <par>
+      <xsl:apply-templates/>
+    </par>
   </xsl:template>
 
   <xsl:template match="text()">
