@@ -34,11 +34,25 @@
   </xsl:template>
   
   <xsl:template match="par">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:if test="$indent gt 0">
+      <xsl:for-each select="0 to $indent">
+        <xsl:text>  </xsl:text>
+      </xsl:for-each>
+    </xsl:if>
+
     <xsl:apply-templates/>
     <xsl:text>&#xA;&#xA;</xsl:text>
   </xsl:template>
   
   <xsl:template match="figure">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:if test="$indent gt 0">
+      <xsl:for-each select="0 to $indent">
+        <xsl:text>  </xsl:text>
+      </xsl:for-each>
+    </xsl:if>
+
     <xsl:text>#figure(</xsl:text>
     <xsl:apply-templates select="content/node()"/>
     <xsl:if test="caption">
@@ -56,6 +70,13 @@
   </xsl:template>
 
   <xsl:template match="raw[@block = 'true']">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:if test="$indent gt 0">
+      <xsl:for-each select="0 to $indent">
+        <xsl:text>  </xsl:text>
+      </xsl:for-each>
+    </xsl:if>
+
     <xsl:text>```&#xA;</xsl:text>
     <xsl:apply-templates/>
     <xsl:text>&#xA;```</xsl:text>
@@ -63,6 +84,13 @@
   </xsl:template>  
 
   <xsl:template match="enum | list | terms">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:if test="$indent gt 0">
+      <xsl:for-each select="0 to $indent">
+        <xsl:text>  </xsl:text>
+      </xsl:for-each>
+    </xsl:if>
+
     <xsl:apply-templates select="*"/>
     <xsl:text>&#xA;&#xA;</xsl:text>
   </xsl:template>
@@ -102,6 +130,12 @@
 
   <xsl:template match="table">
     <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:if test="$indent gt 0">
+      <xsl:for-each select="0 to $indent">
+        <xsl:text>  </xsl:text>
+      </xsl:for-each>
+    </xsl:if>
+
     <xsl:text>#table(</xsl:text>
     <xsl:text>columns: </xsl:text>
     <xsl:choose>
