@@ -22,6 +22,19 @@
     <xsl:sequence select="string-join($value)"/>
   </xsl:function>
 
+  <!-- Get a generated text that only the pdf2 plug-in has. Returns the ID if there is no text for the language. -->
+  <xsl:function name="typ:pdf-variable" as="xs:string">
+    <xsl:param name="ctx" as="node()"/>
+    <xsl:param name="id" as="xs:string"/>
+    <xsl:variable name="language" as="xs:string"
+                  select="lower-case(replace(($ctx/ancestor-or-self::*/@xml:lang)[last()], '-', '_'))"/>
+    <xsl:variable name="files" as="xs:string*"
+                  select="(replace($language, '_.*$', '') || upper-case(replace($language, '^[a-z]+', '')),
+                           replace($language, '_.*$', ''))
+                          ! ('plugin:org.dita.pdf2:cfg/common/vars/' || . || '.xml')"/>
+    <xsl:sequence select="($files[doc-available(.)] ! doc(.)//*[local-name() = 'variable'][@id = $id]/string(), $id)[1]"/>
+  </xsl:function>
+
   <xsl:template name="typ:warn">
     <xsl:param name="message" as="xs:string"/>
     <xsl:message>

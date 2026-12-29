@@ -11,6 +11,7 @@
   <xsl:include href="table.xsl"/>
   <xsl:include href="index.xsl"/>
   <xsl:include href="domains.xsl"/>
+  <xsl:include href="flagging.xsl"/>
 
   <!-- Link roles to output, separated by spaces -->
   <xsl:param name="include.rellinks" select="'#default friend sample external other'" as="xs:string"/>
@@ -97,22 +98,86 @@
     <xsl:call-template name="typ:index-markers">
       <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')], *[contains(@class, ' topic/prolog ')]"/>
     </xsl:call-template>
-    <xsl:apply-templates select="*[contains(@class, ' topic/abstract ')]"/>
-    <xsl:apply-templates select="*[contains(@class, ' topic/shortdesc ')]"/>
-    <xsl:apply-templates select="*[contains(@class, ' topic/body ')]"/>
-    <xsl:apply-templates select="*[contains(@class, ' topic/related-links ')]"/>
-    <xsl:apply-templates select="*[contains(@class, ' topic/topic ')] | ot-placeholder:*"/>
+    <xsl:variable name="content" as="node()*">
+      <xsl:apply-templates select="*[contains(@class, ' topic/abstract ')]"/>
+      <xsl:apply-templates select="*[contains(@class, ' topic/shortdesc ')]"/>
+      <xsl:apply-templates select="*[contains(@class, ' topic/body ')]"/>
+      <xsl:apply-templates select="*[contains(@class, ' topic/related-links ')]"/>
+    </xsl:variable>
+    <xsl:variable name="topic" select="." as="element()"/>
+    <xsl:sequence select="fold-right(typ:flagged-topics(.), $content, function($flagged, $result) {
+                            typ:wrap-flag($result, $flagged, $flagged is $topic, $flagged is $topic)
+                          })"/>
+    <xsl:call-template name="typ:topics"/>
+  </xsl:template>
+
+  <!-- Get the topics whose flags apply to a topic, because a flag includes nested topics -->
+  <xsl:function name="typ:flagged-topics" as="element()*">
+    <xsl:param name="topic" as="element()"/>
+    <xsl:sequence select="$topic/ancestor-or-self::*[contains(@class, ' topic/topic ')][@typ:flag]"/>
+  </xsl:function>
+
+  <!-- Write child topics. In a glossary list, glossary entries are a definition list. -->
+  <xsl:template name="typ:topics">
+    <xsl:for-each-group select="*[contains(@class, ' topic/topic ')] | ot-placeholder:*"
+                        group-adjacent="contains(@class, ' glossentry/glossentry ') and
+                                        exists(ancestor::ot-placeholder:glossarylist)">
+      <xsl:choose>
+        <xsl:when test="current-grouping-key()">
+          <terms>
+            <xsl:for-each select="current-group()">
+              <xsl:variable name="item" as="element()">
+                <item>
+                  <xsl:apply-templates select="@id"/>
+                  <term>
+                    <xsl:for-each select="*[contains(@class, ' glossentry/glossterm ')]">
+                      <xsl:call-template name="typ:flagged-content"/>
+                    </xsl:for-each>
+                  </term>
+                  <description>
+                    <xsl:call-template name="typ:index-markers">
+                      <xsl:with-param name="content"
+                                      select="*[contains(@class, ' topic/title ') or contains(@class, ' topic/prolog ')]"/>
+                    </xsl:call-template>
+                    <xsl:for-each select="*[contains(@class, ' glossentry/glossdef ')]">
+                      <xsl:call-template name="typ:flagged-content"/>
+                    </xsl:for-each>
+                  </description>
+                </item>
+              </xsl:variable>
+              <xsl:sequence select="if (@typ:flag) then typ:add-flag($item, .) else $item"/>
+            </xsl:for-each>
+          </terms>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:apply-templates select="current-group()"/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each-group>
+  </xsl:template>
+
+  <xsl:template match="ot-placeholder:glossarylist">
+    <heading level="{typ:topic-level(.) + 1}">
+      <xsl:value-of select="typ:pdf-variable(., 'Glossary')"/>
+    </heading>
+    <xsl:call-template name="typ:topics"/>
   </xsl:template>
 
   <xsl:function name="typ:topic-level" as="xs:integer">
     <xsl:param name="node" as="node()"/>
-    <xsl:sequence select="count($node/ancestor-or-self::*[contains(@class, ' topic/topic ')])"/>
+    <xsl:sequence select="count($node/(ancestor-or-self::*[contains(@class, ' topic/topic ')] |
+                                       ancestor::ot-placeholder:glossarylist))"/>
   </xsl:function>
 
   <xsl:template match="*[contains(@class, ' topic/topic ')]/*[contains(@class, ' topic/title ')]">
+    <xsl:variable name="content" as="node()*">
+      <xsl:apply-templates/>
+    </xsl:variable>
     <heading level="{typ:topic-level(.)}">
       <xsl:apply-templates select="../@id"/>
-      <xsl:apply-templates/>
+      <xsl:sequence select="fold-right(typ:flagged-topics(..), $content, function($flagged, $result) {
+                              typ:wrap-flag($result, $flagged, false(), false())
+                            })"/>
     </heading>
   </xsl:template>
 
@@ -151,7 +216,9 @@
           <xsl:apply-templates select="@id"/>
           <xsl:choose>
             <xsl:when test="*[contains(@class, ' topic/title ')]">
-              <xsl:apply-templates select="*[contains(@class, ' topic/title ')]/node()"/>
+              <xsl:for-each select="*[contains(@class, ' topic/title ')]">
+                <xsl:call-template name="typ:flagged-content"/>
+              </xsl:for-each>
             </xsl:when>
             <xsl:otherwise>
               <xsl:value-of select="$generated-title"/>
@@ -239,7 +306,9 @@
         <par>
           <xsl:apply-templates select="@id"/>
           <strong>
-            <xsl:apply-templates select="*[contains(@class, ' topic/title ')]/node()"/>
+            <xsl:for-each select="*[contains(@class, ' topic/title ')]">
+              <xsl:call-template name="typ:flagged-content"/>
+            </xsl:for-each>
           </strong>
         </par>
       </xsl:when>
@@ -472,7 +541,7 @@
       <xsl:if test="@id and exists(key('typ:link', @id))">
         <anchor label="{@id}"/>
       </xsl:if>
-      <xsl:apply-templates/>
+      <xsl:call-template name="typ:flagged-content"/>
     </xsl:for-each>
   </xsl:template>
 
@@ -534,7 +603,7 @@
           <xsl:if test="@id and exists(key('typ:link', @id))">
             <anchor label="{@id}"/>
           </xsl:if>
-          <xsl:apply-templates/>
+          <xsl:call-template name="typ:flagged-content"/>
         </xsl:for-each>
       </term>
       <description>
@@ -542,7 +611,7 @@
           <xsl:if test="@id and exists(key('typ:link', @id))">
             <anchor label="{@id}"/>
           </xsl:if>
-          <xsl:apply-templates/>
+          <xsl:call-template name="typ:flagged-content"/>
         </xsl:for-each>
         <xsl:for-each select="*[contains(@class, ' topic/ddhd ')]">
           <par>
@@ -856,7 +925,9 @@
 
   <xsl:template match="*[contains(@class, ' topic/indexterm ') or
                          contains(@class, ' topic/draft-comment ') or
-                         contains(@class, ' topic/fn ')]"
+                         contains(@class, ' topic/fn ') or
+                         contains(@class, ' ditaot-d/ditaval-startprop ') or
+                         contains(@class, ' ditaot-d/ditaval-endprop ')]"
                 mode="text-only"/>
 
 </xsl:stylesheet>

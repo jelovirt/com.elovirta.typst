@@ -194,7 +194,9 @@
         <figure kind="table">
           <xsl:apply-templates select="@id"/>
           <caption>
-            <xsl:apply-templates select="*[contains(@class, ' topic/title ')]/node()"/>
+            <xsl:for-each select="*[contains(@class, ' topic/title ')]">
+              <xsl:call-template name="typ:flagged-content"/>
+            </xsl:for-each>
           </caption>
           <content>
             <xsl:sequence select="$table"/>

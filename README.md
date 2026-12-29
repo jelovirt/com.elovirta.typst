@@ -43,6 +43,7 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Table of contents, and lists in a bookmap |
 | `index-list(title, see, see-also, groups)` | Index. The template comments describe `groups`. |
 | `note(type, label, body)` | Notes |
+| `flag(color, background, style, bar, block, body)` | Content with DITAVAL flags. `document-template` draws the change bars. |
 | `header-cell(body)` | Content of table header cells |
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
 
@@ -109,8 +110,8 @@ To test the whole process, publish the source files in `test/dita`:
 |---|---|---|
 | 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
 | 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
-| 3 | `xsl/utils.xsl`, mode `flatten` | Blocks moved out of paragraphs |
-| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
+| 3 | `xsl/flagging.xsl`, mode `flags`, and `xsl/utils.xsl`, mode `flatten` | DITAVAL flags as attributes, and blocks moved out of paragraphs |
+| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/flagging.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
 | 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
 | 6 | `xsl/model2typ.xsl` | Typst markup |
 | 7 | `typst compile` | PDF |

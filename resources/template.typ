@@ -84,6 +84,47 @@
   outline(depth: contents-depth)
 }
 
+// Setting. Distance of change bars from the left edge of the page.
+#let change-bar-position = 1.8cm
+
+// Get the change bars on each page, as a dictionary from the page number to an
+// array. Typst calls this only once, because the arguments are always the same.
+#let change-bars-by-page(markers) = {
+  let pages = (:)
+  let open = ()
+  for marker in markers {
+    let (page, y) = marker.location().position()
+    if marker.value != none {
+      open.push((color: marker.value.color, page: page, y: if marker.value.block { y } else { y - 0.8em }))
+    } else if open.len() > 0 {
+      let start = open.pop()
+      for number in range(start.page, page + 1) {
+        let key = str(number)
+        if key not in pages {
+          pages.insert(key, ())
+        }
+        pages.at(key).push((
+          color: start.color,
+          start: if number == start.page { start.y } else { none },
+          end: if number == page { y } else { none },
+        ))
+      }
+    }
+  }
+  pages
+}
+
+// Draw the change bars of a page. Bars continue on the next page if the content does.
+#let change-bars() = {
+  let margin = 2.5cm
+  let bars = change-bars-by-page(query(<dita-change-bar>)).at(str(here().page()), default: ())
+  for bar in bars {
+    let start = if bar.start == none { margin } else { bar.start }
+    let end = if bar.end == none { page.height - margin } else { bar.end + 0.3em }
+    place(top + left, dx: change-bar-position, dy: start, line(angle: 90deg, length: end - start, stroke: 2pt + rgb(bar.color)))
+  }
+}
+
 // Required. Applies the document layout.
 //
 // - title (content): Title of the map, or of the first topic.
@@ -106,6 +147,7 @@
   // Keep quotation marks as they are in the source.
   set smartquote(enabled: false)
   set page(paper: "a4", numbering: none)
+  set page(background: context change-bars())
   set par(justify: true)
 
   show link: set text(fill: rgb("#0b4f8a"))
@@ -273,6 +315,43 @@
 // Typst uses the file extension to select the format of a file, but detects the
 // format of data. Reading the data allows files that have a wrong extension.
 #let dita-image(path, ..args) = image(read(path, encoding: none), ..args)
+
+// Required. Content with a DITAVAL flag.
+//
+// - color (str), background (str): Colors of the text and the background, such as "#0000ff".
+// - style (array): Values of the style attribute: bold, italics, underline,
+//   double-underline, or overline.
+// - bar (str): Color of the change bar.
+// - block (bool): Whether the content is blocks or text.
+#let flag(color: none, background: none, style: (), bar: none, block: false, body) = {
+  set text(fill: rgb(color)) if color != none
+  set text(weight: "bold") if "bold" in style
+  set text(style: "italic") if "italics" in style or "italic" in style
+  let content = body
+  if "underline" in style or "double-underline" in style {
+    content = underline(content)
+  }
+  if "double-underline" in style {
+    content = underline(offset: 3.5pt, content)
+  }
+  if "overline" in style {
+    content = overline(content)
+  }
+  if background != none {
+    content = if block {
+      std.block(width: 100%, fill: rgb(background), outset: (y: 3pt), content)
+    } else {
+      highlight(fill: rgb(background), content)
+    }
+  }
+  if bar != none {
+    content = [#metadata((color: bar, block: block))<dita-change-bar>#content#metadata(none)<dita-change-bar>]
+    if block {
+      content = std.block(width: 100%, content)
+    }
+  }
+  content
+}
 
 // Required. A note, such as a tip or a warning.
 //

@@ -129,6 +129,14 @@
     <x:context><quote>a</quote></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#quote[a]'"/>
   </x:scenario>
+  <x:scenario label="inline flag">
+    <x:context><par><flag color="#008000" style="bold underline">a</flag>(b)</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#flag(color: &quot;#008000&quot;, style: (&quot;bold&quot;,&quot;underline&quot;,))[a];(b)'"/>
+  </x:scenario>
+  <x:scenario label="block flag">
+    <x:context><flag bar="#008000" block="true"><par>a</par></flag></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#flag(bar: &quot;#008000&quot;, block: true)[&#xA;a&#xA;]'"/>
+  </x:scenario>
   <x:scenario label="footnote">
     <x:context><par>a<footnote><par>b</par></footnote>.</par></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'a#footnote[b].'"/>

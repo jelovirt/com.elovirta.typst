@@ -2,7 +2,8 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:x="org.elovirta.typst"
-                exclude-result-prefixes="x xs"
+                xmlns:typ="com.elovirta.typst"
+                exclude-result-prefixes="x xs typ"
                 version="3.0">
 
   <xsl:mode name="whitespace" on-no-match="shallow-copy"/>
@@ -148,6 +149,20 @@
         <xsl:copy-of select="@id"/>
       </ph>
     </xsl:if>
+  </xsl:template>
+
+  <!-- A flag applies to the whole paragraph, also when the paragraph is divided or removed -->
+  <xsl:template match="*[contains(@class, ' topic/p ')][@typ:flag][descendant::*[x:is-block(.) or x:block-content(.)]]"
+                mode="flatten" priority="110">
+    <xsl:variable name="paragraph" as="element()">
+      <xsl:copy>
+        <xsl:copy-of select="@* except @typ:*, node()"/>
+      </xsl:copy>
+    </xsl:variable>
+    <div class="- topic/div ">
+      <xsl:copy-of select="@typ:*"/>
+      <xsl:apply-templates select="$paragraph" mode="flatten"/>
+    </div>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/p ')]" mode="flatten" name="flatten.p"

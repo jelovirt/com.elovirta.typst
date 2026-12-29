@@ -15,9 +15,14 @@
   <xsl:template match="/">
     <xsl:apply-templates select="*" mode="preamble"/>
 
+    <xsl:variable name="flags" as="document-node()">
+      <xsl:document>
+        <xsl:apply-templates select="*" mode="flags"/>
+      </xsl:document>
+    </xsl:variable>
     <xsl:variable name="flatten" as="document-node()">
       <xsl:document>
-        <xsl:apply-templates select="*" mode="flatten"/>
+        <xsl:apply-templates select="$flags/*" mode="flatten"/>
       </xsl:document>
     </xsl:variable>
     <xsl:variable name="model" as="document-node()">

@@ -42,7 +42,9 @@
   <!-- Hazard statement -->
 
   <xsl:template match="*[contains(@class, ' hazard-d/messagepanel ')]" priority="40">
-    <xsl:apply-templates select="*/node()"/>
+    <xsl:for-each select="*">
+      <xsl:call-template name="typ:flagged-content"/>
+    </xsl:for-each>
   </xsl:template>
 
   <!-- Image map -->

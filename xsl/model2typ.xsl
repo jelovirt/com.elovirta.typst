@@ -26,7 +26,7 @@
     <xsl:sequence select="exists($node[self::par | self::heading | self::figure | self::list | self::enum | self::terms |
                                        self::note | self::table | self::outline | self::index |
                                        self::raw[@block = 'true'] | self::quote[@block = 'true'] |
-                                       self::image[@block = 'true']])"/>
+                                       self::image[@block = 'true'] | self::flag[@block = 'true']])"/>
   </xsl:function>
 
   <!--
@@ -324,7 +324,7 @@
 
   <xsl:template match="cell">
     <xsl:variable name="arguments" as="xs:string*"
-                  select="(@colspan, @rowspan, @align) ! (name() || ': ' || .)"/>
+                  select="(@colspan, @rowspan, @align) ! (name() || ': ' || .), @fill ! ('fill: rgb(' || typ:string(.) || ')')"/>
     <xsl:variable name="content">
       <!-- Typst ignores show rules for table.header in PDF output, so the template styles each header cell -->
       <xsl:if test="ancestor::header or @header">header-cell</xsl:if>
@@ -383,6 +383,9 @@
       </xsl:when>
       <xsl:when test="$target/self::heading">
         <xsl:value-of select="typ:escape($target)"/>
+      </xsl:when>
+      <xsl:when test="$target/term">
+        <xsl:value-of select="typ:escape($target/term)"/>
       </xsl:when>
       <xsl:when test="$target/caption">
         <xsl:value-of select="typ:escape($target/caption)"/>
@@ -482,6 +485,27 @@
     <xsl:call-template name="call">
       <xsl:with-param name="function" select="name()"/>
     </xsl:call-template>
+  </xsl:template>
+
+  <!-- DITAVAL flag -->
+  <xsl:template match="flag">
+    <xsl:text>#flag(</xsl:text>
+    <xsl:value-of select="(@color, @background, @bar) ! (name() || ': ' || typ:string(.)),
+                          @style ! ('style: (' || string-join(tokenize(.) ! (typ:string(.) || ',')) || ')'),
+                          @block ! 'block: true'"
+                  separator=", "/>
+    <xsl:text>)</xsl:text>
+    <xsl:choose>
+      <xsl:when test="@block = 'true'">
+        <xsl:call-template name="body-block"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:text>[</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>]</xsl:text>
+        <xsl:call-template name="end-call"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="footnote">

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="tk"><title>Task</title><taskbody><steps product="p1"><step audience="admin"><cmd>Only step</cmd><info>Info</info></step></steps></taskbody></task>

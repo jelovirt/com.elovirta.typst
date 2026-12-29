@@ -4,14 +4,19 @@
 
 | Content | Result | Warning in the log |
 |---|---|---|
-| Generated glossary list in a bookmap: `glossarylist` without `href` | Left out | Yes |
 | MathML, and other `foreign` or `unknown` content except SVG | Left out | Yes |
 | Embedded SVG in a publication of a single topic, without a map | Left out | Yes |
 | `object`, such as video | Left out, including its description | No |
 | `longdescref` and `longquoteref` | Left out | No |
 | Image maps | Image with a numbered list of the links, without clickable areas | No |
 | Syntax diagrams | Text with brackets for optional syntax and braces for choices, not a railroad diagram | No |
-| DITAVAL flagging, such as colors and revision bars. Filtering works. | Content without flags | Yes |
+
+## Glossary and flags
+
+- A generated glossary list shows only terms and definitions, in the order of the map. Glossary entries elsewhere in the map show all their content.
+- Flags inside code, such as on a phrase in a code block, have no effect. Flags on the whole code block work.
+- Flag colors must be hexadecimal, or one of the 18 basic color names such as `red`. Other colors are ignored, with a warning in the log.
+- All change bars have the same style. The value of `changebar` has no effect, and the color comes from `color`.
 
 ## Index
 

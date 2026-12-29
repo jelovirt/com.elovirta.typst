@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="flags"><title>Flags <ph audience="admin">INTITLE</ph></title><shortdesc rev="r1">Short</shortdesc><body>
+<p audience="admin">Blue paragraph. <ph audience="user">Yellow phrase</ph> and more.</p><p audience="user">Yellow paragraph</p><p audience="admin user">Both</p>
+<p>Inline <ph platform="linux">bold</ph>, <ph platform="mac">italic</ph>, <b platform="win">underline</b>, <ph product="p1">images</ph>, <ph product="p2">texts</ph>, <ph rev="r1">green rev</ph>, <codeph audience="admin">blue code</codeph>, <xref href="http://example.com" scope="external" format="html" audience="user">link</xref>. <ph audience="hidden">HIDDEN</ph></p>
+<p product="p1">P with images</p><p product="p2">P with texts <ul><li>nested in p</li></ul> tail</p>
+<ul rev="r2"><li>rev list</li><li audience="admin">Blue item</li><li product="p1">Image item</li></ul><ul product="p1"><li>list flag</li></ul>
+<ol><li>a</li><li audience="user"><p>Yellow li p1</p><p>p2</p></li></ol>
+<dl><dlentry audience="admin"><dt>Term</dt><dd>Def</dd></dlentry><dlentry><dt product="p1">T2</dt><dd audience="user">D2</dd></dlentry></dl>
+<table audience="admin"><title>Tab</title><tgroup cols="2"><tbody><row audience="user" product="p1"><entry>a</entry><entry>b</entry></row><row><entry>c</entry><entry rev="r1">d</entry></row></tbody></tgroup></table>
+<simpletable><strow audience="user" rev="r2"><stentry>s1</stentry><stentry>s2</stentry></strow></simpletable>
+<fig product="p1"><title>FigT</title><image href="../images/box.svg"/></fig><image href="../images/box.svg" placement="break" product="p1"/>
+<codeblock rev="r1">code line
+second</codeblock><note audience="admin">Blue note</note><section audience="user"><title>Yellow section</title><p>text</p></section><example rev="r1"><title>Rev example</title><p>One</p><p>Two</p></example>
+</body></topic>
