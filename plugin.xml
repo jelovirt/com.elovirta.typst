@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<plugin id="com.elovirta.typst" version="0.1.0">
+<plugin id="com.elovirta.typst" version="${version}">
   <require plugin="org.dita.index"/>
   <!-- Language detection, and generated texts for the index -->
   <require plugin="org.dita.pdf2"/>
