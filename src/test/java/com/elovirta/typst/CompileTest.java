@@ -33,6 +33,7 @@ class CompileTest {
     assumeTrue(isTypstInstalled(), "typst is not on PATH");
     var typ = temp.resolve("document.typ");
     convert(fixture, typ);
+    Files.copy(Path.of("resources/template.typ"), temp.resolve("template.typ"));
 
     var log = temp.resolve("typst.log").toFile();
     var exit = new ProcessBuilder("typst", "compile", typ.toString(), temp.resolve("document.pdf").toString())
@@ -46,7 +47,7 @@ class CompileTest {
 
   private static void convert(Path merged, Path typ) throws SaxonApiException {
     var processor = new Processor(false);
-    var stylesheet = processor.newXsltCompiler().compile(new File("xsl/topic2typ.xsl"));
+    var stylesheet = Stylesheets.newCompiler(processor).compile(new File("xsl/topic2typ.xsl"));
     var source = processor.newDocumentBuilder().build(new StreamSource(merged.toFile()));
     var transformer = stylesheet.load30();
     transformer.setGlobalContextItem(source);

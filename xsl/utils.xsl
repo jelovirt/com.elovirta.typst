@@ -7,6 +7,10 @@
 
   <xsl:mode name="whitespace" on-no-match="shallow-copy"/>
 
+  <xsl:template match="raw" mode="whitespace">
+    <xsl:copy-of select="."/>
+  </xsl:template>
+
   <xsl:template match="text()" mode="whitespace">
     <xsl:if test="preceding-sibling::node() and matches(., '^\s')">
       <xsl:text> </xsl:text>
@@ -21,6 +25,7 @@
                 select="
       (
       ' topic/body ',
+      ' topic/bodydiv ',
       ' topic/abstract ',
       ' topic/note ',
       ' topic/fig ',
@@ -54,6 +59,7 @@
   <xsl:variable name="x:is-block-classes" as="xs:string*"
                 select="' topic/body ',
                         ' topic/bodydiv ',
+                        ' topic/draft-comment ',
                         ' topic/shortdesc ',
                         ' topic/abstract ',
                         ' topic/title ',
@@ -98,7 +104,8 @@
       select="
         some $c in $x:is-block-classes
           satisfies contains($class, $c) or
-          (contains($class, ' topic/image ') and $element/@placement = 'break')"
+          (contains($class, ' topic/image ') and $element/@placement = 'break') or
+          (contains($class, ' topic/desc ') and exists($element/parent::*[contains(@class, ' topic/fig ')]))"
     />
   </xsl:function>
 

@@ -8,6 +8,7 @@
       <val>yes</val>
       <val default="true">no</val>
     </param>
+    <param name="typst.template" type="file" desc="Specifies the Typst template file that sets the layout and styles."/>
   </transtype>
   <feature extension="dita.transtype.print" value="typst"/>
   <feature extension="ant.import" file="build.xml"/>

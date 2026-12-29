@@ -53,7 +53,7 @@
         <par>One <strong>two</strong> three</par>
       </x:expect>
     </x:scenario>
-    <x:scenario label="raw text is kept" pending="Step 3: keep line breaks in code">
+    <x:scenario label="raw text is kept">
       <x:context mode="whitespace">
         <raw block="true">a
   b</raw>

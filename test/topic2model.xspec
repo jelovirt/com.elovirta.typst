@@ -14,11 +14,9 @@
       </bookmap>
     </x:context>
     <x:expect label="simple model">
-      <document>
         <heading level="1">Title</heading>
         <par>Shortdesc.</par>
         <par>Paragraph.</par>
-      </document>
     </x:expect>
   </x:scenario>
 
@@ -44,7 +42,7 @@
         <fig class="- topic/fig ">Figure.</fig>
       </x:context>
       <x:expect label="figure">
-        <figure>
+        <figure kind="image">
           <content>Figure.</content>
         </figure>
       </x:expect>
@@ -54,7 +52,7 @@
         <fig class="- topic/fig " id="figure">Figure.</fig>
       </x:context>
       <x:expect label="figure">
-        <figure label="figure">
+        <figure kind="image" label="figure">
           <content>Figure.</content>
         </figure>
       </x:expect>
@@ -65,7 +63,7 @@
           <title class="- topic/title ">Caption</title>Figure.</fig>
       </x:context>
       <x:expect label="figure">
-        <figure>
+        <figure kind="image">
           <caption>Caption</caption>
           <content>Figure.</content>
         </figure>
@@ -148,6 +146,161 @@
       <x:expect label="super">
         <super>Superscript</super>
       </x:expect>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="More elements">
+    <x:scenario label="empty p">
+      <x:context mode="model"><p class="- topic/p "></p></x:context>
+      <x:expect label="model" select="()"/>
+    </x:scenario>
+    <x:scenario label="unknown specialization keeps content">
+      <x:context mode="model"><x class="+ topic/ph x-d/x ">Text</x></x:context>
+      <x:expect label="model">Text</x:expect>
+    </x:scenario>
+    <x:scenario label="section with title">
+      <x:context mode="model"><topic class="- topic/topic "><body class="- topic/body "><section class="- topic/section " id="s"><title class="- topic/title ">T</title><p class="- topic/p ">A</p></section></body></topic></x:context>
+      <x:expect label="model"><heading level="2" outlined="false" label="s">T</heading><par>A</par></x:expect>
+    </x:scenario>
+    <x:scenario label="section without title moves ID to first block">
+      <x:context mode="model"><section class="- topic/section " id="s"><p class="- topic/p ">A</p><p class="- topic/p ">B</p></section></x:context>
+      <x:expect label="model"><par label="s">A</par><par>B</par></x:expect>
+    </x:scenario>
+    <x:scenario label="note">
+      <x:context mode="model"><note class="- topic/note " type="warning"><p class="- topic/p ">A</p></note></x:context>
+      <x:expect label="model"><note type="warning" label-text="Warning"><par>A</par></note></x:expect>
+    </x:scenario>
+    <x:scenario label="note without type">
+      <x:context mode="model"><note class="- topic/note "><p class="- topic/p ">A</p></note></x:context>
+      <x:expect label="model"><note type="note" label-text="Note"><par>A</par></note></x:expect>
+    </x:scenario>
+    <x:scenario label="note with other type">
+      <x:context mode="model"><note class="- topic/note " type="other" othertype="Custom"><p class="- topic/p ">A</p></note></x:context>
+      <x:expect label="model"><note type="other" label-text="Custom"><par>A</par></note></x:expect>
+    </x:scenario>
+    <x:scenario label="codeblock">
+      <x:context mode="model"><codeblock class="+ topic/pre pr-d/codeblock " outputclass="language-java">&#xA;a&#xA;  <b class="+ topic/ph hi-d/b ">b</b>&#xA;</codeblock></x:context>
+      <x:expect label="model"><raw block="true" lang="java">a&#xA;  b</raw></x:expect>
+    </x:scenario>
+    <x:scenario label="lines">
+      <x:context mode="model"><lines class="- topic/lines ">&#xA;A&#xA;B&#xA;</lines></x:context>
+      <x:expect label="model"><par>A<linebreak/>B</par></x:expect>
+    </x:scenario>
+    <x:scenario label="lq">
+      <x:context mode="model"><lq class="- topic/lq "><p class="- topic/p ">A</p></lq></x:context>
+      <x:expect label="model"><quote block="true"><par>A</par></quote></x:expect>
+    </x:scenario>
+    <x:scenario label="q">
+      <x:context mode="model"><q class="- topic/q ">A</q></x:context>
+      <x:expect label="model"><quote>A</quote></x:expect>
+    </x:scenario>
+    <x:scenario label="sl">
+      <x:context mode="model"><sl class="- topic/sl "><sli class="- topic/sli "><p class="- topic/p ">A</p></sli></sl></x:context>
+      <x:expect label="model"><list><item><par>A</par></item></list></x:expect>
+    </x:scenario>
+    <x:scenario label="step with importance">
+      <x:context mode="model"><step class="+ topic/li task/step " importance="optional"><cmd class="+ topic/ph task/cmd ">A</cmd></step></x:context>
+      <x:expect label="model"><item><par><strong>Optional:</strong> A</par></item></x:expect>
+    </x:scenario>
+    <x:scenario label="stepsection divides steps">
+      <x:context mode="model"><steps class="+ topic/ol task/steps "><step class="+ topic/li task/step "><cmd class="+ topic/ph task/cmd ">A</cmd></step><stepsection class="+ topic/li task/stepsection "><p class="- topic/p ">S</p></stepsection><step class="+ topic/li task/step "><cmd class="+ topic/ph task/cmd ">B</cmd></step></steps></x:context>
+      <x:expect label="model"><enum><item><par>A</par></item></enum><par>S</par><enum start="2"><item><par>B</par></item></enum></x:expect>
+    </x:scenario>
+    <x:scenario label="dlentry with many dt and dd">
+      <x:context mode="model"><dlentry class="- topic/dlentry "><dt class="- topic/dt ">A</dt><dt class="- topic/dt ">B</dt><dd class="- topic/dd "><p class="- topic/p ">C</p></dd><dd class="- topic/dd "><p class="- topic/p ">D</p></dd></dlentry></x:context>
+      <x:expect label="model"><item><term>A, B</term><description><par>C</par><par>D</par></description></item></x:expect>
+    </x:scenario>
+    <x:scenario label="fn">
+      <x:context mode="model"><fn class="- topic/fn "><p class="- topic/p ">A</p></fn></x:context>
+      <x:expect label="model"><footnote><par>A</par></footnote></x:expect>
+    </x:scenario>
+    <x:scenario label="footnote reference">
+      <x:context mode="model"><p class="- topic/p "><fn class="- topic/fn " id="f"><p class="- topic/p ">A</p></fn><xref class="- topic/xref " type="fn" href="#t/f">1</xref></p></x:context>
+      <x:expect label="model"><par><footnote><par>A</par></footnote></par></x:expect>
+    </x:scenario>
+    <x:scenario label="block image">
+      <x:context mode="model"><image class="- topic/image " href="a.svg" placement="break" align="center" width="2in" height="10"><alt class="- topic/alt ">Alt</alt></image></x:context>
+      <x:expect label="model"><image src="a.svg" block="true" alt="Alt" align="center" width="2in" height="7.5pt"/></x:expect>
+    </x:scenario>
+    <x:scenario label="image with scale">
+      <x:context mode="model"><image class="- topic/image " href="a.png" scale="50"></image></x:context>
+      <x:expect label="model"><image src="a.png" scale="50"/></x:expect>
+    </x:scenario>
+    <x:scenario label="image in unsupported format">
+      <x:context mode="model"><image class="- topic/image " href="a.tiff"><alt class="- topic/alt ">Alt</alt></image></x:context>
+      <x:expect label="model">Alt</x:expect>
+    </x:scenario>
+    <x:scenario label="image in fig is a block">
+      <x:context mode="model"><fig class="- topic/fig "><p class="- topic/p "><image class="- topic/image " href="a.svg"></image></p></fig></x:context>
+      <x:expect label="model"><figure kind="image"><content><image src="a.svg" block="true"/></content></figure></x:expect>
+    </x:scenario>
+    <x:scenario label="fig with description">
+      <x:context mode="model"><fig class="- topic/fig "><desc class="- topic/desc ">A</desc><p class="- topic/p "><image class="- topic/image " href="a.svg"/></p></fig></x:context>
+      <x:expect label="model"><figure kind="image"><content><image src="a.svg" block="true"/><par>A</par></content></figure></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to topic">
+      <x:context mode="model"><xref class="- topic/xref " href="#t">A</xref></x:context>
+      <x:expect label="model"><link label="t">A</link></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to element">
+      <x:context mode="model"><xref class="- topic/xref " href="#t/t_e">A</xref></x:context>
+      <x:expect label="model"><link label="t_e">A</link></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to figure with generated text">
+      <x:context mode="model"><xref class="- topic/xref " href="#t/f" type="fig"><?ditaot gentext?>Figure 1</xref></x:context>
+      <x:expect label="model"><ref label="f">Figure 1</ref></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to figure with own text">
+      <x:context mode="model"><xref class="- topic/xref " href="#t/f" type="fig"><?ditaot usertext?>A</xref></x:context>
+      <x:expect label="model"><link label="f">A</link></x:expect>
+    </x:scenario>
+    <x:scenario label="external xref">
+      <x:context mode="model"><xref class="- topic/xref " href="https://example.com/" scope="external">A</xref></x:context>
+      <x:expect label="model"><link dest="https://example.com/">A</link></x:expect>
+    </x:scenario>
+    <x:scenario label="external xref with URL as text">
+      <x:context mode="model"><xref class="- topic/xref " href="https://example.com/" scope="external">https://example.com/</xref></x:context>
+      <x:expect label="model"><link dest="https://example.com/"/></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to a file that is not in output">
+      <x:context mode="model"><xref class="- topic/xref " href="other.dita">A</xref></x:context>
+      <x:expect label="model">A</x:expect>
+    </x:scenario>
+    <x:scenario label="related links">
+      <x:context mode="model"><related-links class="- topic/related-links "><link class="- topic/link " href="#p" role="parent"></link><link class="- topic/link " href="#t" role="friend"><linktext class="- topic/linktext ">A</linktext></link></related-links></x:context>
+      <x:expect label="model"><par><strong>Related information</strong></par><list><item><par><link label="t">A</link></par></item></list></x:expect>
+    </x:scenario>
+    <x:scenario label="codeph">
+      <x:context mode="model"><codeph class="+ topic/ph pr-d/codeph ">a_b</codeph></x:context>
+      <x:expect label="model"><raw>a_b</raw></x:expect>
+    </x:scenario>
+    <x:scenario label="filepath">
+      <x:context mode="model"><filepath class="+ topic/ph sw-d/filepath ">/a</filepath></x:context>
+      <x:expect label="model"><raw>/a</raw></x:expect>
+    </x:scenario>
+    <x:scenario label="xmlelement">
+      <x:context mode="model"><xmlelement class="+ topic/keyword markup-d/markupname xml-d/xmlelement ">p</xmlelement></x:context>
+      <x:expect label="model"><raw>&lt;p></raw></x:expect>
+    </x:scenario>
+    <x:scenario label="menucascade">
+      <x:context mode="model"><menucascade class="+ topic/ph ui-d/menucascade "><uicontrol class="+ topic/ph ui-d/uicontrol ">A</uicontrol><uicontrol class="+ topic/ph ui-d/uicontrol ">B</uicontrol></menucascade></x:context>
+      <x:expect label="model"><strong>A</strong> > <strong>B</strong></x:expect>
+    </x:scenario>
+    <x:scenario label="u">
+      <x:context mode="model"><u class="+ topic/ph hi-d/u ">A</u></x:context>
+      <x:expect label="model"><underline>A</underline></x:expect>
+    </x:scenario>
+    <x:scenario label="line-through">
+      <x:context mode="model"><line-through class="+ topic/ph hi-d/line-through ">A</line-through></x:context>
+      <x:expect label="model"><strike>A</strike></x:expect>
+    </x:scenario>
+    <x:scenario label="term">
+      <x:context mode="model"><term class="- topic/term ">A</term></x:context>
+      <x:expect label="model"><emph>A</emph></x:expect>
+    </x:scenario>
+    <x:scenario label="indexterm">
+      <x:context mode="model"><p class="- topic/p ">A<indexterm class="- topic/indexterm ">B</indexterm></p></x:context>
+      <x:expect label="model"><par>A</par></x:expect>
     </x:scenario>
   </x:scenario>
 

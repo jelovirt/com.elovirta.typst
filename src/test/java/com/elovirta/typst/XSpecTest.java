@@ -48,8 +48,8 @@ class XSpecTest {
       compile.applyTemplates(source, compiled);
 
       var report = new XdmDestination();
-      processor
-        .newXsltCompiler()
+      Stylesheets
+        .newCompiler(processor)
         .compile(compiled.getXdmNode().asSource())
         .load30()
         .callTemplate(new QName(XSPEC_NS, "main"), report);

@@ -1,24 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                xmlns:typ="com.elovirta.typst"
+                exclude-result-prefixes="xs typ"
                 version="3.0"
                 default-mode="model">
 
   <xsl:mode name="model"/>
 
-  <xsl:template match="*[contains(@class, ' topic/simpletable ')]">
+  <!-- CALS table -->
+
+  <xsl:template match="*[contains(@class, ' topic/table ')]">
+    <xsl:choose>
+      <xsl:when test="*[contains(@class, ' topic/title ')]">
+        <figure kind="table">
+          <xsl:apply-templates select="@id"/>
+          <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
+          <content>
+            <xsl:apply-templates select="*[contains(@class, ' topic/tgroup ')]"/>
+          </content>
+        </figure>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="*[contains(@class, ' topic/tgroup ')]"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="*[contains(@class, ' topic/tgroup ')]">
+    <xsl:variable name="colspecs" select="*[contains(@class, ' topic/colspec ')]" as="element()*"/>
+    <xsl:variable name="cols" select="if (@cols castable as xs:integer) then xs:integer(@cols) else count($colspecs)" as="xs:integer"/>
     <table>
-      <xsl:choose>
-        <xsl:when test="@relcolwidth">
-          <xsl:attribute name="columns" select="normalize-space(translate(@relcolwidth, '*', ''))"/>
-        </xsl:when>
-      </xsl:choose>
-      <xsl:apply-templates select="*[contains(@class, ' topic/sthead ')]"/>
+      <xsl:attribute name="columns" separator=" ">
+        <xsl:for-each select="1 to $cols">
+          <xsl:variable name="position" select="." as="xs:integer"/>
+          <xsl:sequence select="typ:column-width($colspecs[$position]/@colwidth)"/>
+        </xsl:for-each>
+      </xsl:attribute>
+      <xsl:if test="not(../*[contains(@class, ' topic/title ')])">
+        <xsl:apply-templates select="../@id"/>
+      </xsl:if>
+      <xsl:for-each select="*[contains(@class, ' topic/thead ')]">
+        <header>
+          <xsl:apply-templates select="*"/>
+        </header>
+      </xsl:for-each>
       <body>
-        <xsl:apply-templates select="*[contains(@class, ' topic/strow ')]"/>
+        <xsl:apply-templates select="*[contains(@class, ' topic/tbody ')]/*"/>
       </body>
     </table>
   </xsl:template>
-  
+
+  <xsl:template match="*[contains(@class, ' topic/row ')]">
+    <row>
+      <xsl:apply-templates select="*[contains(@class, ' topic/entry ')]"/>
+    </row>
+  </xsl:template>
+
+  <xsl:template match="*[contains(@class, ' topic/entry ')]">
+    <xsl:variable name="tgroup" select="ancestor::*[contains(@class, ' topic/tgroup ')][1]" as="element()"/>
+    <xsl:variable name="names" select="$tgroup/*[contains(@class, ' topic/colspec ')]/@colname/string()" as="xs:string*"/>
+    <xsl:variable name="start" select="index-of($names, string(@namest))[1]" as="xs:integer?"/>
+    <xsl:variable name="end" select="index-of($names, string(@nameend))[1]" as="xs:integer?"/>
+    <xsl:variable name="colspec" as="element()?"
+                  select="$tgroup/*[contains(@class, ' topic/colspec ')][@colname = (current()/@colname, current()/@namest)[1]][1]"/>
+    <xsl:variable name="align" select="(@align, $colspec/@align, $tgroup/@align)[1]" as="xs:string?"/>
+    <xsl:variable name="valign" select="(@valign, ../@valign, ../../@valign)[1]" as="xs:string?"/>
+    <xsl:variable name="alignment" as="xs:string*"
+                  select="$align[. = ('left', 'center', 'right')],
+                          if ($valign = 'middle') then 'horizon' else $valign[. = ('top', 'bottom')]"/>
+    <cell>
+      <xsl:if test="exists($start) and $end gt $start">
+        <xsl:attribute name="colspan" select="$end - $start + 1"/>
+      </xsl:if>
+      <xsl:if test="@morerows castable as xs:integer and xs:integer(@morerows) gt 0">
+        <xsl:attribute name="rowspan" select="xs:integer(@morerows) + 1"/>
+      </xsl:if>
+      <xsl:if test="exists($alignment)">
+        <xsl:attribute name="align" select="$alignment" separator=" + "/>
+      </xsl:if>
+      <xsl:apply-templates select="@id"/>
+      <xsl:apply-templates/>
+    </cell>
+  </xsl:template>
+
+  <!-- Convert a CALS column width to a Typst column width -->
+  <xsl:function name="typ:column-width" as="xs:string">
+    <xsl:param name="width" as="xs:string?"/>
+    <xsl:variable name="value" select="lower-case(replace($width, '\s', ''))" as="xs:string"/>
+    <xsl:choose>
+      <xsl:when test="matches($value, '^\d*\.?\d+\*$')">
+        <xsl:sequence select="xs:decimal(substring-before($value, '*')) || 'fr'"/>
+      </xsl:when>
+      <xsl:when test="matches($value, '^\d*\.?\d+(pt|cm|mm|in)$')">
+        <xsl:sequence select="xs:decimal(replace($value, '[a-z]', '')) || replace($value, '[\d.]', '')"/>
+      </xsl:when>
+      <xsl:when test="matches($value, '^\d*\.?\d+(pi|pc)$')">
+        <xsl:sequence select="(xs:decimal(replace($value, '[a-z]', '')) * 12) || 'pt'"/>
+      </xsl:when>
+      <xsl:when test="matches($value, '^\d*\.?\d+(px)?$')">
+        <xsl:sequence select="(xs:decimal(replace($value, '[a-z]', '')) * 0.75) || 'pt'"/>
+      </xsl:when>
+      <xsl:otherwise>1fr</xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+
+  <!-- Simple table -->
+
+  <xsl:template match="*[contains(@class, ' topic/simpletable ')]">
+    <xsl:variable name="columns" as="xs:integer"
+                  select="max((1, * ! sum(*[contains(@class, ' topic/stentry ')] ! (@colspan, 1)[1] ! xs:integer(.))))"/>
+    <xsl:variable name="widths" select="tokenize(@relcolwidth)" as="xs:string*"/>
+    <xsl:variable name="table" as="element()">
+      <table>
+        <xsl:attribute name="columns" separator=" "
+                       select="if (count($widths) eq $columns)
+                               then $widths ! typ:column-width(.)
+                               else (1 to $columns) ! 'auto'"/>
+        <xsl:if test="not(*[contains(@class, ' topic/title ')])">
+          <xsl:apply-templates select="@id"/>
+        </xsl:if>
+        <xsl:apply-templates select="*[contains(@class, ' topic/sthead ')]"/>
+        <body>
+          <xsl:apply-templates select="*[contains(@class, ' topic/strow ')]"/>
+        </body>
+      </table>
+    </xsl:variable>
+    <xsl:choose>
+      <xsl:when test="*[contains(@class, ' topic/title ')]">
+        <figure kind="table">
+          <xsl:apply-templates select="@id"/>
+          <caption>
+            <xsl:apply-templates select="*[contains(@class, ' topic/title ')]/node()"/>
+          </caption>
+          <content>
+            <xsl:sequence select="$table"/>
+          </content>
+        </figure>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="$table"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="*[contains(@class, ' topic/sthead ')]">
     <header>
       <row>
@@ -26,7 +151,7 @@
       </row>
     </header>
   </xsl:template>
-  
+
   <xsl:template match="*[contains(@class, ' topic/strow ')]">
     <row>
       <xsl:apply-templates select="*[contains(@class, ' topic/stentry ')]"/>
@@ -35,13 +160,10 @@
 
   <xsl:template match="*[contains(@class, ' topic/stentry ')]">
     <cell>
-      <xsl:if test="@rowspan">
-        <xsl:attribute name="rowspan" select="@rowspan"/>
-      </xsl:if>
-      
+      <xsl:copy-of select="@rowspan, @colspan"/>
+      <xsl:apply-templates select="@id"/>
       <xsl:apply-templates/>
     </cell>
   </xsl:template>
-  
 
 </xsl:stylesheet>

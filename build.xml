@@ -13,6 +13,12 @@
 
   <target name="typst.init" description="Initialize Typst">
     <property name="typst.exec" value="typst"/>
+    <property name="typst.template" location="${dita.plugin.com.elovirta.typst.dir}/resources/template.typ"/>
+    <fail message="The Typst template ${typst.template} does not exist. Check the typst.template parameter.">
+      <condition>
+        <not><available file="${typst.template}" type="file"/></not>
+      </condition>
+    </fail>
     <condition property="typst.keep.source.enabled">
       <istrue value="${typst.keep.source}"/>
     </condition>
@@ -52,11 +58,14 @@
   </target>
 
   <target name="typst.merge2typ" description="Convert merged DITA to Typst">
+    <copy file="${typst.template}" tofile="${typst.root.dir}/template.typ" overwrite="true"/>
     <property name="typst.output" location="${typst.root.dir}/document.typ"/>
     <pipeline>
       <xslt style="${dita.plugin.com.elovirta.typst.dir}/xsl/topic2typ.xsl"
             in="${typst.merged}"
-            out="${typst.output}"/>
+            out="${typst.output}">
+        <param name="include.rellinks" expression="${include.rellinks}" if:set="include.rellinks"/>
+      </xslt>
     </pipeline>
   </target>
 

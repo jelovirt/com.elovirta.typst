@@ -6,9 +6,9 @@
   <frontmatter>
     <booklists><toc/><figurelist/><tablelist/></booklists>
   </frontmatter>
-  <part href="topics/concept.dita">
-    <chapter href="topics/task.dita" type="task"/>
-  </part>
-  <chapter href="topics/reference.dita" type="reference"/>
+  <chapter href="topics/concept.dita">
+    <topicref href="topics/task.dita" type="task"/>
+  </chapter>
+  <part href="topics/reference.dita" type="reference"/>
   <appendix href="topics/escape.dita"/>
 </bookmap>

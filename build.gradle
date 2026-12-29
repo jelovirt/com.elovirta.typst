@@ -37,6 +37,7 @@ test {
     dependsOn 'unpackXspec'
     useJUnitPlatform()
     inputs.dir 'xsl'
+    inputs.dir 'resources'
     inputs.dir 'test'
     systemProperty 'xspec.dir', layout.buildDirectory.dir('xspec').get().asFile
     testLogging {
