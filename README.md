@@ -84,6 +84,8 @@ Building requires Java 17. With [SDKMAN!](https://sdkman.io/), run `sdk env` to 
 
 The ZIP file is written to `build/distributions`. The version number comes from `build.gradle`, and the task writes it to `plugin.xml` in the ZIP file.
 
+To publish a release, push a tag that is the same as the version in `build.gradle`, such as `0.1.0`. The `dist.yml` workflow builds the ZIP file and uploads it to the GitHub release of the tag. If the release doesn't exist, the workflow creates and publishes it.
+
 ## Develop
 
 ### Set up

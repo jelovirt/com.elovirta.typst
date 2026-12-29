@@ -1,0 +1,30 @@
+name: Distribution
+on:
+  push:
+    tags: ['*']
+permissions:
+  contents: write
+jobs:
+  dist:
+    if: github.repository == 'jelovirt/com.elovirta.typst'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - run: ./gradlew dist --console=plain
+      - name: Check that the tag is the version in build.gradle
+        run: |
+          if [ ! -f "build/distributions/com.elovirta.typst-$GITHUB_REF_NAME.zip" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME is not the version in build.gradle. Built $(ls build/distributions)."
+            exit 1
+          fi
+      - name: Create the release if it doesn't exist
+        run: gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+      - name: Upload the package
+        run: gh release upload "$GITHUB_REF_NAME" "build/distributions/com.elovirta.typst-$GITHUB_REF_NAME.zip" --clobber
