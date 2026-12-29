@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA Reference//EN" "reference.dtd">
+<reference id="reference">
+  <title>Reference</title>
+  <refbody>
+    <table id="table"><title>Table title</title>
+      <tgroup cols="3">
+        <colspec colname="a" colwidth="1*"/><colspec colname="b" colwidth="2*" align="center"/><colspec colname="c" colwidth="1in"/>
+        <thead><row><entry namest="a" nameend="b">Spanned head</entry><entry>C</entry></row></thead>
+        <tbody>
+          <row><entry morerows="1">Two rows</entry><entry>B</entry><entry align="right">C</entry></row>
+          <row><entry>B2<ul><li>Item</li></ul></entry><entry/></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <properties><prophead><proptypehd>Type</proptypehd><propvaluehd>Value</propvaluehd><propdeschd>Description</propdeschd></prophead>
+      <property><proptype>T</proptype><propvalue>V</propvalue><propdesc>D</propdesc></property></properties>
+    <refsyn><codeblock outputclass="language-java">if (a &lt; b) {
+    print("#$*_`\n");
+
+}</codeblock></refsyn>
+    <section><title>Parameters</title><parml><plentry><pt>-x</pt><pd>Option x.</pd></plentry></parml></section>
+  </refbody>
+</reference>

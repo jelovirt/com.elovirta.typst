@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<plugin id="com.elovirta.typst" version="${version}">
+<plugin id="com.elovirta.typst" version="0.1.0">
   <transtype name="typst" desc="Typst">
+    <param name="typst.exec" type="string" desc="Specifies the Typst compiler executable, as a name on the PATH or as an absolute path.">
+      <val default="true">typst</val>
+    </param>
+    <param name="typst.keep.source" type="enum" desc="Specifies whether to copy the Typst source and images to the output directory.">
+      <val>yes</val>
+      <val default="true">no</val>
+    </param>
   </transtype>
   <feature extension="dita.transtype.print" value="typst"/>
   <feature extension="ant.import" file="build.xml"/>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="concept">
+  <title>Concept with <codeph>code</codeph></title>
+  <shortdesc>Short description of a <term>concept</term>.</shortdesc>
+  <conbody>
+    <p>Inline <b>bold</b>, <i>italic</i>, <u>underline</u>, <tt>teletype</tt>, <line-through>struck</line-through>, H<sub>2</sub>O, x<sup>2</sup>, <cite>Citation</cite>, <q>quoted</q>, <uicontrol>OK</uicontrol>, <menucascade><uicontrol>File</uicontrol><uicontrol>Save</uicontrol></menucascade>, <filepath>/etc/hosts</filepath>, <cmdname>ls</cmdname>, <varname>x</varname>, <tm tmtype="reg">Brand</tm>.</p>
+    <p>A footnote<fn>Footnote with <b>bold</b> text.</fn> and an inline image <image href="../images/box.svg" height="10px"><alt>Small "box"</alt></image>.</p>
+    <image href="../images/box.svg" placement="break" align="center"><alt>Box</alt></image>
+    <ul>
+      <li>One</li>
+      <li><p>Two</p><p>Second paragraph</p><ol><li>Nested <b>one</b><codeblock>nested
+  code</codeblock></li><li>Nested two</li></ol></li>
+    </ul>
+    <sl><sli>Simple one</sli><sli>Simple two</sli></sl>
+    <dl><dlentry><dt>Term: colon</dt><dd>Definition.<p>Second.</p></dd></dlentry><dlentry><dt>A</dt><dt>B</dt><dd>One</dd><dd>Two</dd></dlentry></dl>
+    <lq>A long quotation.</lq>
+    <lines>First line
+Second line</lines>
+    <note>Plain note.</note>
+    <note type="warning">Warning with a list.<ul><li>Item</li></ul></note>
+    <note type="other" othertype="Custom">Other note.</note>
+    <p>Links: <xref href="#concept/section"/>, <xref href="#concept/figure"/>, <xref href="reference.dita#reference/table"/>, <xref href="task.dita"/>, <xref href="#concept/figure">a figure</xref>, <xref href="https://example.com/a_b?c=1#d" format="html" scope="external"/>.</p>
+    <section id="section"><title>Section title</title>Text without a paragraph.<p>Section paragraph.</p></section>
+    <example id="example"><title>Example title</title>
+      <fig id="figure"><title>Figure title</title><desc>Figure description.</desc><image href="../images/box.svg" width="2in"/></fig>
+    </example>
+  </conbody>
+</concept>

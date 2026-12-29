@@ -1,24 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<project>
+<project xmlns:if="ant:if">
   <target name="dita2typst"
           depends="typst.init,
                    build-init,
                    preprocess2,
+                   typst.prepare,
                    typst.map2merge,
+                   typst.copy-image,
                    typst.merge2typ,
-                   typst.typ2pdf"/>
+                   typst.typ2pdf,
+                   typst.keep-source"/>
 
   <target name="typst.init" description="Initialize Typst">
-    <property name="typst.exec" location="/opt/homebrew/bin/typst"/>
+    <property name="typst.exec" value="typst"/>
+    <condition property="typst.keep.source.enabled">
+      <istrue value="${typst.keep.source}"/>
+    </condition>
     <property name="build-step.copy-image" value="false"/>
-    <property name="build-step.copy-false" value="false"/>
     <property name="build-step.copy-flag" value="false"/>
     <property name="clean-preprocess.use-result-filename" value="false"/>
     <property name="build-step.chunk" value="false"/>
     <property name="args.rellinks" value="nofamily"/>
   </target>
 
-  <target name="typst.map2merge" description="Merge DITA map">
+  <target name="typst.prepare" description="Create Typst source directory">
+    <!-- The compiler can read only files in this directory -->
+    <property name="typst.root.dir" location="${dita.temp.dir}/typst"/>
+    <mkdir dir="${typst.root.dir}"/>
+    <condition property="typst.merged" value="${dita.temp.dir}/${user.input.file}">
+      <isset property="noMap"/>
+    </condition>
+  </target>
+
+  <target name="typst.map2merge" unless="noMap" description="Merge DITA map">
     <dirname property="dita.temp.dir.fullpath" file="${dita.temp.dir}${file.separator}dummy.file"/>
     <property name="typst.merged" location="${dita.temp.dir.fullpath}${file.separator}${dita.map.filename.root}_MERGED.xml"/>
     <pipeline message="topicmerge" taskname="topic-merge">
@@ -29,23 +43,54 @@
     </pipeline>
   </target>
 
+  <target name="typst.copy-image" description="Copy images for Typst">
+    <!-- Image references in the merged file use temporary file names -->
+    <copy todir="${typst.root.dir}" failonerror="false" overwrite="true">
+      <ditafileset format="image"/>
+      <jobmapper type="temp"/>
+    </copy>
+  </target>
+
   <target name="typst.merge2typ" description="Convert merged DITA to Typst">
-    <property name="typst.output" location="${dita.temp.dir}/stage2.typ"/>
+    <property name="typst.output" location="${typst.root.dir}/document.typ"/>
     <pipeline>
       <xslt style="${dita.plugin.com.elovirta.typst.dir}/xsl/topic2typ.xsl"
             in="${typst.merged}"
-            out="${typst.output}">
-      </xslt>
+            out="${typst.output}"/>
     </pipeline>
   </target>
 
   <target name="typst.typ2pdf" description="Convert Typst to PDF">
     <property name="args.output.base" value="${dita.map.filename.root}"/>
-    <echo level="info">Formatting ${typst.output} to ${dita.output.dir}/${args.output.base}.pdf</echo>
-    <exec executable="${typst.exec}">
+    <property name="typst.pdf" location="${dita.output.dir}/${args.output.base}.pdf"/>
+    <mkdir dir="${dita.output.dir}"/>
+    <echo level="info">Formatting ${typst.output} to ${typst.pdf}</echo>
+    <exec executable="${typst.exec}"
+          searchpath="true"
+          failifexecutionfails="false"
+          resultproperty="typst.result"
+          errorproperty="typst.message">
       <arg value="compile"/>
+      <arg value="--root"/>
+      <arg file="${typst.root.dir}"/>
       <arg file="${typst.output}"/>
-      <arg file="${dita.output.dir}/${args.output.base}.pdf"/>
+      <arg file="${typst.pdf}"/>
     </exec>
+    <fail unless="typst.result">Cannot run the Typst compiler '${typst.exec}'. Install Typst, or set the typst.exec parameter to the path of the compiler.</fail>
+    <fail message="Typst cannot compile ${typst.output}:${line.separator}${typst.message}">
+      <condition>
+        <not><equals arg1="${typst.result}" arg2="0"/></not>
+      </condition>
+    </fail>
+    <condition property="typst.has-warning">
+      <not><equals arg1="${typst.message}" arg2=""/></not>
+    </condition>
+    <echo level="warning" if:set="typst.has-warning">${typst.message}</echo>
+  </target>
+
+  <target name="typst.keep-source" if="typst.keep.source.enabled" description="Copy Typst source to output">
+    <copy todir="${dita.output.dir}/typst" overwrite="true">
+      <fileset dir="${typst.root.dir}"/>
+    </copy>
   </target>
 </project>
