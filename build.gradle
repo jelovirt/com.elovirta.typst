@@ -1,9 +1,11 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
     id 'java'
 }
 
 group = 'com.elovirta.dita'
-version = new groovy.xml.XmlSlurper().parse(file('plugin.xml')).@version.text()
+version = '0.1.0'
 
 java {
     toolchain {
@@ -49,8 +51,13 @@ test {
 tasks.register('dist', Zip) {
     group = 'distribution'
     description = 'Package the plug-in as a ZIP file that DITA-OT can install.'
+    inputs.property 'version', project.version
     from('.') {
-        include 'plugin.xml', 'build.xml', 'LICENSE', 'README.md', 'docs/**', 'resources/**', 'xsl/**'
+        include 'plugin.xml'
+        filter ReplaceTokens, tokens: [version: project.version], beginToken: '${', endToken: '}'
+    }
+    from('.') {
+        include 'build.xml', 'LICENSE', 'README.md', 'docs/**', 'resources/**', 'xsl/**'
         exclude '**/.DS_Store'
     }
     destinationDirectory = layout.buildDirectory.dir('distributions')

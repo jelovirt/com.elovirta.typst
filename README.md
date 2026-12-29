@@ -82,7 +82,7 @@ Building requires Java 17. With [SDKMAN!](https://sdkman.io/), run `sdk env` to 
 ./gradlew dist
 ```
 
-The ZIP file is written to `build/distributions`. The version number comes from `plugin.xml`.
+The ZIP file is written to `build/distributions`. The version number comes from `build.gradle`, and the task writes it to `plugin.xml` in the ZIP file.
 
 ## Develop
 
@@ -96,6 +96,8 @@ ln -s "$PWD" <dita-ot>/plugins/com.elovirta.typst
 ```
 
 Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run `dita`. After you change `plugin.xml`, run `dita install` again.
+
+The `install` command warns that the version `${version}` doesn't follow syntax rules. You can ignore this, because only the `dist` task sets the version.
 
 ### Test
 
