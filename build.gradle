@@ -57,7 +57,7 @@ tasks.register('dist', Zip) {
         filter ReplaceTokens, tokens: [version: project.version], beginToken: '${', endToken: '}'
     }
     from('.') {
-        include 'build.xml', 'LICENSE', 'README.md', 'docs/**', 'resources/**', 'xsl/**'
+        include 'build.xml', 'LICENSE', 'NOTICE', 'README.md', 'docs/**', 'resources/**', 'xsl/**'
         exclude '**/.DS_Store'
     }
     destinationDirectory = layout.buildDirectory.dir('distributions')

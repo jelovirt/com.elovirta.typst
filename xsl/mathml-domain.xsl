@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Converts the DITA equation and MathML domains to the math element of the model, which contains Typst math markup.
-  The conversion of MathML itself is in mathml/mathml2typ.xsl.
+  The conversion of MathML itself is in mathml/content2presentation.xsl and mathml/mathml2typ.xsl.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
@@ -12,6 +12,7 @@
                 version="3.0"
                 default-mode="model">
 
+  <xsl:import href="mathml/content2presentation.xsl"/>
   <xsl:import href="mathml/mathml2typ.xsl"/>
 
   <xsl:mode name="model"/>
@@ -58,7 +59,8 @@
     <xsl:variable name="numbers" as="element()*"
                   select="$equation/descendant::*[contains(@class, ' equation-d/equation-number ')]
                                                  [typ:numbered-equation(.) is current()]"/>
-    <xsl:variable name="unsupported" select="mml:unsupported-elements(.)" as="xs:string*"/>
+    <xsl:variable name="presentation" select="mml:to-presentation(.)" as="element(m:math)"/>
+    <xsl:variable name="unsupported" select="mml:unsupported-elements($presentation)" as="xs:string*"/>
     <xsl:if test="exists($unsupported)">
       <xsl:call-template name="typ:warn">
         <xsl:with-param name="message"
@@ -74,7 +76,7 @@
         <xsl:apply-templates select="$equation/@id"/>
       </xsl:if>
       <source>
-        <xsl:value-of select="mml:to-typst(.)"/>
+        <xsl:value-of select="mml:to-typst($presentation)"/>
       </source>
       <xsl:for-each select="$numbers[1]">
         <number>

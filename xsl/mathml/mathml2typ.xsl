@@ -21,6 +21,10 @@
                         'mtable', 'mtr', 'mlabeledtr', 'mtd', 'mfenced', 'menclose', 'mphantom', 'mstyle', 'merror',
                         'mpadded', 'maction', 'semantics', 'annotation', 'annotation-xml', 'maligngroup', 'malignmark'"/>
 
+  <!-- Presentation elements that are not supported and can be empty -->
+  <xsl:variable name="mml:elementary-elements" as="xs:string+"
+                select="'mstack', 'mlongdiv', 'msgroup', 'msrow', 'mscarries', 'mscarry', 'msline', 'mglyph'"/>
+
   <!-- Invisible function application, times, separator, and plus -->
   <xsl:variable name="mml:invisible" select="'&#x2061;&#x2062;&#x2063;&#x2064;'" as="xs:string"/>
 
@@ -134,6 +138,12 @@
 
   <xsl:template match="m:*" mode="mml:typst" priority="-1" as="xs:string">
     <xsl:sequence select="if (*) then mml:row(mml:items(.)) else mml:token(mml:content(.), .)"/>
+  </xsl:template>
+
+  <!-- The name of an unknown empty element, such as an operator in content MathML, is the only sign of what is missing -->
+  <xsl:template match="m:*[empty(node())][not(local-name() = ($mml:elements, $mml:elementary-elements))]" mode="mml:typst"
+                as="xs:string">
+    <xsl:sequence select="mml:string(local-name())"/>
   </xsl:template>
 
   <xsl:template match="text()" mode="mml:typst" as="xs:string">

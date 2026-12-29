@@ -18,6 +18,12 @@
       <math block="true"><source>x</source></math>
     </x:expect>
   </x:scenario>
+  <x:scenario label="content MathML">
+    <x:context mode="model">
+      <foreign class="- topic/foreign "><m:math><m:apply><m:divide/><m:apply><m:sin/><m:ci>x</m:ci></m:apply><m:ci>y</m:ci></m:apply></m:math></foreign>
+    </x:context>
+    <x:expect label="math" test="starts-with($x:result/source, 'sin ') and contains($x:result/source, '/')"/>
+  </x:scenario>
   <x:scenario label="equation block">
     <x:context mode="model">
       <div class="+ topic/div equation-d/equation-block "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div>
