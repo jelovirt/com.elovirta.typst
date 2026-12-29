@@ -15,7 +15,7 @@
 
   <xsl:mode name="model"/>
 
-  <xsl:key name="id" match="*[contains(@class, ' topic/')]" use="@id"/>
+  <xsl:key name="typ:element" match="*[contains(@class, ' topic/')]" use="@id"/>
 
   <!-- Get the ID that a reference to a topic or an element in the merged file points to -->
   <xsl:function name="typ:target-id" as="xs:string">
@@ -118,11 +118,18 @@
 
   <!-- Related links -->
 
+  <xsl:function name="typ:has-link-target" as="xs:boolean">
+    <xsl:param name="link" as="element()"/>
+    <xsl:sequence select="if (starts-with($link/@href, '#'))
+                          then exists(key('typ:element', typ:target-id($link/@href), root($link)))
+                          else $link/@scope = 'external'"/>
+  </xsl:function>
+
   <xsl:template match="*[contains(@class, ' topic/related-links ')]">
     <xsl:variable name="links" as="element()*"
                   select="descendant::*[contains(@class, ' topic/link ')]
                                        [(@role, '#default')[1] = tokenize($include.rellinks)]
-                                       [not(starts-with(@href, '#')) or exists(key('id', typ:target-id(@href)))]"/>
+                                       [typ:has-link-target(.) or *[contains(@class, ' topic/linktext ')][normalize-space()]]"/>
     <xsl:if test="exists($links)">
       <par>
         <strong>
@@ -474,7 +481,7 @@
 
   <xsl:template match="*[contains(@class, ' topic/xref ')][@type = 'fn']" priority="30">
     <xsl:variable name="fn" as="element()?"
-                  select="key('id', typ:target-id(@href))[contains(@class, ' topic/fn ')][1]"/>
+                  select="key('typ:element', typ:target-id(@href))[contains(@class, ' topic/fn ')][1]"/>
     <xsl:if test="exists($fn)">
       <footnote>
         <xsl:apply-templates select="$fn/node()"/>

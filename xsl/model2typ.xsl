@@ -7,8 +7,8 @@
 
   <xsl:output method="text"/>
 
-  <xsl:key name="target" match="*[@label][not(self::link | self::ref)]" use="@label"/>
-  <xsl:key name="reference" match="link[@label] | ref[@label]" use="@label"/>
+  <xsl:key name="typ:target" match="*[@label][not(self::link | self::ref)]" use="@label"/>
+  <xsl:key name="typ:reference" match="link[@label] | ref[@label]" use="@label"/>
 
   <xsl:template match="/">
     <xsl:apply-templates select="*"/>
@@ -289,8 +289,8 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="link[@label][exists(key('target', @label))]" priority="10">
-    <xsl:variable name="target" select="key('target', @label)[1]" as="element()"/>
+  <xsl:template match="link[@label][exists(key('typ:target', @label))]" priority="10">
+    <xsl:variable name="target" select="key('typ:target', @label)[1]" as="element()"/>
     <xsl:text>#link(</xsl:text>
     <xsl:value-of select="typ:label(@label)"/>
     <xsl:text>)[</xsl:text>
@@ -336,7 +336,7 @@
   </xsl:template>
 
   <!-- Reference with a generated number, which Typst supports for figures but not for headings without numbers -->
-  <xsl:template match="ref[key('target', @label)[1]/self::figure]">
+  <xsl:template match="ref[key('typ:target', @label)[1]/self::figure]">
     <xsl:text>#ref(</xsl:text>
     <xsl:value-of select="typ:label(@label)"/>
     <xsl:text>)</xsl:text>
@@ -345,7 +345,7 @@
 
   <xsl:template match="ref">
     <xsl:choose>
-      <xsl:when test="exists(key('target', @label))">
+      <xsl:when test="exists(key('typ:target', @label))">
         <xsl:text>#link(</xsl:text>
         <xsl:value-of select="typ:label(@label)"/>
         <xsl:text>)[</xsl:text>
@@ -452,14 +452,14 @@
   <!-- Labels -->
 
   <xsl:template name="label">
-    <xsl:if test="@label and key('target', @label)[1] is .">
+    <xsl:if test="@label and key('typ:target', @label)[1] is .">
       <xsl:text> </xsl:text>
       <xsl:value-of select="typ:label-target(@label)"/>
     </xsl:if>
   </xsl:template>
 
   <xsl:template name="label-if-referenced">
-    <xsl:if test="@label and exists(key('reference', @label))">
+    <xsl:if test="@label and exists(key('typ:reference', @label))">
       <xsl:call-template name="label"/>
     </xsl:if>
   </xsl:template>
@@ -469,7 +469,7 @@
     Labels are attached only to the element before them.
   -->
   <xsl:template name="anchor">
-    <xsl:if test="@label and exists(key('reference', @label)) and key('target', @label)[1] is .">
+    <xsl:if test="@label and exists(key('typ:reference', @label)) and key('typ:target', @label)[1] is .">
       <xsl:text>#metadata(none)</xsl:text>
       <xsl:value-of select="typ:label-target(@label)"/>
     </xsl:if>

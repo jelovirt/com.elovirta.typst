@@ -274,6 +274,14 @@
       <x:context mode="model"><related-links class="- topic/related-links "><link class="- topic/link " href="#t"/></related-links></x:context>
       <x:expect label="model" select="()"/>
     </x:scenario>
+    <x:scenario label="related link to a missing file without text">
+      <x:context mode="model"><related-links class="- topic/related-links "><link class="- topic/link " href="missing.dita"/></related-links></x:context>
+      <x:expect label="model" select="()"/>
+    </x:scenario>
+    <x:scenario label="related link to a topic that is only in the map">
+      <x:context mode="model" select="/map/related-links"><map><topicref class="- map/topicref " id="t"/><related-links class="- topic/related-links "><link class="- topic/link " href="#t"/></related-links></map></x:context>
+      <x:expect label="model" select="()"/>
+    </x:scenario>
     <x:scenario label="codeph">
       <x:context mode="model"><codeph class="+ topic/ph pr-d/codeph ">a_b</codeph></x:context>
       <x:expect label="model"><raw>a_b</raw></x:expect>

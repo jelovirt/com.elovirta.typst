@@ -35,11 +35,13 @@
     pagebreak(weak: true)
     it
   }
-  show raw.where(block: true): block.with(
+  // Figures center their content, so align code to the start of the block.
+  show raw.where(block: true): it => block(
     width: 100%,
     fill: luma(245),
     inset: 8pt,
     radius: 2pt,
+    align(start, it),
   )
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)
