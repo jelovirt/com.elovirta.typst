@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dita-merge xmlns:ditaarch="http://dita.oasis-open.org/architecture/2005/"><?workdir-uri @temp@?>
+  <map class="- map/map ">
+    <topicref class="- map/topicref " href="#t" first_topic_id="#t"/>
+    <topicref class="- map/topicref " href="#t" first_topic_id="#t"/>
+  </map>
+  <topic class="- topic/topic " id="t">
+    <title class="- topic/title ">Embedded SVG</title>
+    <body class="- topic/body ">
+      <fig class="- topic/fig ">
+        <title class="- topic/title ">Figure</title>
+        <svg-container class="+ topic/foreign svg-d/svg-container " id="c" xtrf="file:/topic.dita">
+          <svg:svg xmlns:svg="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="60" xtrf="file:/topic.dita">
+            <svg:defs>
+              <svg:linearGradient id="g">
+                <svg:stop offset="0" stop-color="red"/>
+                <svg:stop offset="1" stop-color="blue"/>
+              </svg:linearGradient>
+              <svg:rect id="r" width="20" height="20"/>
+            </svg:defs>
+            <svg:rect width="100" height="30" fill="url(#g)"/>
+            <svg:use href="topic.dita#r" y="35"/>
+            <svg:use xlink:href="#r" x="30" y="35"/>
+            <svg:text x="60" y="50">Text</svg:text>
+          </svg:svg>
+        </svg-container>
+      </fig>
+      <p class="- topic/p ">Inline <foreign class="- topic/foreign "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="10" height="10"><circle cx="5" cy="5" r="5"/></svg></foreign> image.</p>
+      <svg-container class="+ topic/foreign svg-d/svg-container ">
+        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>
+      </svg-container>
+    </body>
+  </topic>
+</dita-merge>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bookmap PUBLIC "-//OASIS//DTD DITA BookMap//EN" "bookmap.dtd">
+<bookmap xml:lang="fi">
+  <booktitle><mainbooktitle>Test book</mainbooktitle><booktitlealt>Subtitle</booktitlealt></booktitle>
+  <bookmeta><author>First Author</author></bookmeta>
+  <frontmatter>
+    <booklists><toc/><figurelist/><tablelist/></booklists>
+  </frontmatter>
+  <chapter href="topics/concept.dita">
+    <topicref href="topics/task.dita" type="task"/>
+  </chapter>
+  <part href="topics/reference.dita" type="reference"/>
+  <appendix href="topics/escape.dita"/>
+  <backmatter><booklists><indexlist/></booklists></backmatter>
+</bookmap>

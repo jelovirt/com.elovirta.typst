@@ -1,2 +1,144 @@
 # com.elovirta.typst
-DITA-OT plug-in for Typst
+
+DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
+
+## Requirements
+
+- DITA-OT 4.5. Until it is released, use the [`develop` branch](https://github.com/dita-ot/dita-ot/tree/develop). Earlier versions lack required fixes, such as for embedded SVG that has `xlink:href` attributes. The plug-in uses the `org.dita.index` and `org.dita.pdf2` plug-ins, which DITA-OT includes.
+- Typst 0.15.1. Other versions have not been tested. See [Typst installation](https://github.com/typst/typst#installation).
+
+## Install
+
+[Build the plug-in](#build), and install the ZIP file:
+
+```shell
+dita install build/distributions/com.elovirta.typst-0.1.0.zip
+```
+
+## Usage
+
+```shell
+dita --input=book.ditamap --format=typst
+```
+
+### Parameters
+
+| Parameter | Description | Default |
+|---|---|---|
+| `typst.exec` | Typst compiler, as a name on the `PATH` or as an absolute path. | `typst` |
+| `typst.template` | Typst template file that sets the layout and styles. | `resources/template.typ` |
+| `typst.keep.source` | Copy the Typst source, template, and images to the `typst` directory in the output directory. | `no` |
+| `args.draft` | Include `draft-comment` and `required-cleanup`. | `no` |
+| `args.gen.task.lbl` | Generate titles for the sections of a task, such as "Before you begin": `YES` or `NO`. | `NO` |
+| `org.dita.index.skip` | Leave out the index. | `no` |
+| `args.output.base` | Name of the PDF file, without the extension. | Name of the input file |
+
+## Change the layout
+
+Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A template must define these functions:
+
+| Function | Used for |
+|---|---|
+| `document-template(title, subtitle, authors, lang, region, toc, body)` | Whole document, in a show rule |
+| `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Table of contents, and lists in a bookmap |
+| `index-list(title, see, see-also, groups)` | Index. The template comments describe `groups`. |
+| `note(type, label, body)` | Notes |
+| `flag(color, background, style, bar, block, body)` | Content with DITAVAL flags. `document-template` draws the change bars. |
+| `display(scale, frame, landscape, body)` | Content with display attributes, such as `scale` |
+| `numbered-code(code, lang)` | Code blocks with line numbers |
+| `page-reference(target, before, after)` | Page numbers in cross-references |
+| `table-rules(..sides)` | Borders of table cells, if the table sets its borders |
+| `header-cell(body)` | Content of table header cells |
+| `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
+
+To limit the table of contents, set `contents-depth` in the template to the number of heading levels to show. The default is `12`.
+
+To add a brief table of contents before the full one, set `brief-contents-depth` in the template to the number of heading levels to show, such as `1` or `2`. To change or translate its title, set `brief-contents-title`.
+
+Other settings in the template:
+
+| Setting | Description | Default |
+|---|---|---|
+| `chapter-labels` | Labels such as "Chapter 1" for chapters, appendices, and parts of a bookmap | `true` |
+| `chapter-contents`, `chapter-contents-title` | List of topics at the start of a chapter, and its title | `false`, `[Topics:]` |
+| `page-references` | Page numbers in cross-references that have generated text, and in related links | `true` |
+| `table-stroke` | Lines between table cells | `0.5pt + luma(150)` |
+
+Long lines of code break with an arrow at the end of the line. To turn this off, set `code-line-breaks` in the template to `false`. The arrow comes from the font in `resources/fonts`. To compile the kept source yourself, use `typst compile --font-path fonts document.typ`.
+
+The plug-in copies only the template file, so the template cannot import other local files.
+
+To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watch document.typ` in the `typst` directory.
+
+## Limitations
+
+See [Known limitations](docs/known-limitations.md).
+
+## Build
+
+Building requires Java 17. With [SDKMAN!](https://sdkman.io/), run `sdk env` to use the Java and Gradle versions in `.sdkmanrc`.
+
+```shell
+./gradlew dist
+```
+
+The ZIP file is written to `build/distributions`. The version number comes from `build.gradle`, and the task writes it to `plugin.xml` in the ZIP file.
+
+## Develop
+
+### Set up
+
+Link the working directory to DITA-OT, so that you don't have to install the plug-in after each change:
+
+```shell
+ln -s "$PWD" <dita-ot>/plugins/com.elovirta.typst
+<dita-ot>/bin/dita install
+```
+
+Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run `dita`. After you change `plugin.xml`, run `dita install` again.
+
+The `install` command warns that the version `${version}` doesn't follow syntax rules. You can ignore this, because only the `dist` task sets the version.
+
+### Test
+
+```shell
+./gradlew test
+```
+
+| Tests | Purpose |
+|---|---|
+| `test/*.xspec` | XSpec tests for the stylesheets |
+| `test/fixtures/*.xml` | Merged DITA files that are converted and compiled with Typst. Skipped if `typst` is not on the `PATH`. |
+| `test/fixtures/merge/svg.xml` | Input of `xsl/topicmerge.xsl`, to test the files that it writes for embedded SVG |
+
+The tests don't need DITA-OT. `test/stub` replaces the DITA-OT stylesheets that the plug-in imports.
+
+To test the whole process, publish the source files in `test/dita`:
+
+```shell
+<dita-ot>/bin/dita --input=test/dita/book.ditamap --format=typst --output=out --typst.keep.source=yes
+```
+
+### How the conversion works
+
+| Step | File | Result |
+|---|---|---|
+| 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
+| 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
+| 3 | `xsl/flagging.xsl`, mode `flags`, and `xsl/utils.xsl`, mode `flatten` | DITAVAL flags as attributes, and blocks moved out of paragraphs |
+| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
+| 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
+| 6 | `xsl/model2typ.xsl` | Typst markup |
+| 7 | `typst compile` | PDF |
+
+The Typst markup has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.
+
+`xsl/topic2typ.xsl` runs steps 3–6, and `build.xml` runs the whole process.
+
+### Add support for an element
+
+1. Add a scenario to `test/topic2model.xspec`, and a template to `xsl/topic2model.xsl` that converts the DITA element to a model element.
+2. If the model element is new, add a scenario to `test/model2typ.xspec`, and a template to `xsl/model2typ.xsl` that writes the Typst markup. Add new block elements to the `typ:is-block` function.
+3. Add the element to a topic in `test/dita/elements`, publish `elements.ditamap`, and check the PDF. To compare, publish it with `--format=pdf`.
+
+See the [Typst reference](https://typst.app/docs/reference/) for the markup.

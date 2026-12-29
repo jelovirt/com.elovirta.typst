@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA Reference//EN" "reference.dtd">
+<reference id="domains"><title>Domains</title><refbody><section><title>Inline</title>
+<p>wintitle <wintitle>WINTITLE</wintitle>, uicontrol <uicontrol>UI</uicontrol>, shortcut <menucascade><uicontrol><shortcut>F</shortcut>ile</uicontrol><uicontrol>Open</uicontrol></menucascade>, screen: </p><screen>SCREEN</screen>
+<p>var <synph><kwd>copy</kwd> <var>file</var><delim>(</delim><sep>,</sep><oper>=</oper></synph>, option <option>-o</option>, parmname <parmname>P</parmname>, apiname <apiname>API</apiname>, codeph <codeph>code</codeph></p>
+<p>msgph <msgph>MSGPH</msgph>, msgnum <msgnum>MSG1</msgnum>, cmdname <cmdname>CMD</cmdname>, varname <varname>VARNAME</varname>, filepath <filepath>FILEPATH</filepath>, userinput <userinput>USERIN</userinput>, systemoutput <systemoutput>SYSOUT</systemoutput></p>
+<p>xmlelement <xmlelement>elem</xmlelement>, xmlatt <xmlatt>att</xmlatt>, textentity <textentity>ent</textentity>, parameterentity <parameterentity>pent</parameterentity>, numcharref <numcharref>10</numcharref>, xmlnsname <xmlnsname>ns</xmlnsname>, xmlpi <xmlpi>pi</xmlpi>, markupname <markupname>mk</markupname></p>
+<p><b>b</b> <i>i</i> <u>u</u> <tt>tt</tt> <sub>sub</sub> <sup>sup</sup> <line-through>lt</line-through> <overline>ol</overline></p>
+<msgblock>MSGBLOCK</msgblock><codeblock>CODEBLOCK</codeblock>
+<parml><plentry><pt>PT</pt><pd>PD</pd></plentry></parml></section>
+<properties><property><proptype>type1</proptype><propvalue>val1</propvalue><propdesc>desc1</propdesc></property><property><propvalue>val2</propvalue><propdesc>desc2</propdesc></property></properties>
+<refsyn><title>Syntax</title><syntaxdiagram><title>Diagram</title><groupseq><kwd>CMD</kwd><var>name</var><groupchoice importance="optional"><kwd>A</kwd><kwd importance="default">B</kwd></groupchoice><sep>,</sep><groupcomp><repsep>;</repsep><delim>(</delim><var importance="optional">x</var><delim>)</delim></groupcomp></groupseq><fragment><title>Frag</title><groupseq><kwd>FR</kwd></groupseq></fragment><fragref href="#domains/x">FRAGREF</fragref><synblk><groupseq><kwd>SB</kwd></groupseq></synblk><synnote callout="1">SYNNOTE</synnote></syntaxdiagram></refsyn>
+<section><title>Blocks</title>
+<imagemap><image href="../images/box.svg"><alt>Map</alt></image><area><shape>rect</shape><coords>0,0,10,10</coords><xref href="http://example.com/area" scope="external" format="html">AREALINK</xref></area></imagemap>
+<hazardstatement type="danger"><messagepanel><typeofhazard>TYPEOFHAZARD</typeofhazard><consequence>CONSEQUENCE</consequence><howtoavoid>AVOID1</howtoavoid><howtoavoid>AVOID2</howtoavoid></messagepanel><hazardsymbol href="../images/box.svg"/></hazardstatement>
+<equation-figure><title>EqFig</title><equation-block>E=mc<sup>2</sup><equation-number>(7)</equation-number></equation-block></equation-figure><p>inline <equation-inline>a+b</equation-inline></p></section>
+</refbody></reference>

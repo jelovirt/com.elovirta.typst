@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
+<map>
+  <title>All elements</title>
+  <keydef keys="k" href="http://example.com/k" scope="external" format="html"><topicmeta><linktext>KTEXT</linktext></topicmeta></keydef>
+  <topicref href="body.dita"/>
+  <topicref href="domains.dita"/>
+  <topicref href="task.dita"/>
+  <topicref href="onestep.dita"/>
+  <topicref href="machinery.dita"/>
+  <topicref href="trouble.dita"/>
+  <topicref href="abbr.dita"/>
+  <topicref href="gloss.dita" keys="abs"/>
+  <topicref href="links.dita"/>
+  <topicref href="target.dita" keys="t"/>
+  <topicref href="glossgroup.dita"/>
+  <topicref href="learn.dita"/>
+</map>

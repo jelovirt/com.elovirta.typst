@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+               xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               xmlns:opentopic="http://www.idiominc.com/opentopic"
+               stylesheet="../xsl/topic2model.xsl"
+               xslt-version="3.0">
+
+  <x:scenario label="table without rules of its own">
+    <x:context mode="model"><table class="- topic/table "><tgroup class="- topic/tgroup " cols="2"><colspec class="- topic/colspec " colname="c1"/><colspec class="- topic/colspec " colname="c2"/><tbody class="- topic/tbody "><row class="- topic/row "><entry class="- topic/entry " colname="c1">a</entry><entry class="- topic/entry " colname="c2">c</entry></row><row class="- topic/row "><entry class="- topic/entry " colname="c1">b</entry><entry class="- topic/entry " colname="c2">d</entry></row></tbody></tgroup></table></x:context>
+    <x:expect label="model"><table columns="1fr 1fr"><body><row><cell>a</cell><cell>c</cell></row><row><cell>b</cell><cell>d</cell></row></body></table></x:expect>
+  </x:scenario>
+
+  <x:scenario label="table without a frame">
+    <x:context mode="model"><table class="- topic/table " frame="none"><tgroup class="- topic/tgroup " cols="2"><colspec class="- topic/colspec " colname="c1"/><colspec class="- topic/colspec " colname="c2"/><tbody class="- topic/tbody "><row class="- topic/row "><entry class="- topic/entry " colname="c1">a</entry><entry class="- topic/entry " colname="c2">c</entry></row><row class="- topic/row "><entry class="- topic/entry " colname="c1">b</entry><entry class="- topic/entry " colname="c2">d</entry></row></tbody></tgroup></table></x:context>
+    <x:expect label="model"><table columns="1fr 1fr"><body><row><cell rules="right bottom">a</cell><cell rules="bottom">c</cell></row><row><cell rules="right">b</cell><cell rules="">d</cell></row></body></table></x:expect>
+  </x:scenario>
+
+  <x:scenario label="table without column separators">
+    <x:context mode="model"><table class="- topic/table " frame="topbot"><tgroup class="- topic/tgroup " cols="2" colsep="0"><colspec class="- topic/colspec " colname="c1"/><colspec class="- topic/colspec " colname="c2"/><tbody class="- topic/tbody "><row class="- topic/row "><entry class="- topic/entry " colname="c1">a</entry><entry class="- topic/entry " colname="c2">c</entry></row><row class="- topic/row "><entry class="- topic/entry " colname="c1">b</entry><entry class="- topic/entry " colname="c2">d</entry></row></tbody></tgroup></table></x:context>
+    <x:expect label="model"><table columns="1fr 1fr"><body><row><cell rules="top bottom">a</cell><cell rules="top bottom">c</cell></row><row><cell rules="bottom">b</cell><cell rules="bottom">d</cell></row></body></table></x:expect>
+  </x:scenario>
+
+  <x:scenario label="entry rule overrides the table">
+    <x:context mode="model"><table class="- topic/table " rowsep="0"><tgroup class="- topic/tgroup " cols="2"><colspec class="- topic/colspec " colname="c1"/><colspec class="- topic/colspec " colname="c2"/><tbody class="- topic/tbody "><row class="- topic/row "><entry class="- topic/entry " colname="c1" rowsep="1">a</entry><entry class="- topic/entry " colname="c2">c</entry></row><row class="- topic/row "><entry class="- topic/entry " colname="c1">b</entry><entry class="- topic/entry " colname="c2">d</entry></row></tbody></tgroup></table></x:context>
+    <x:expect label="model"><table columns="1fr 1fr"><body><row><cell rules="left right top bottom">a</cell><cell rules="right top">c</cell></row><row><cell rules="left right bottom">b</cell><cell rules="right bottom">d</cell></row></body></table></x:expect>
+  </x:scenario>
+
+  <x:scenario label="rotated entry">
+    <x:context mode="model"><table class="- topic/table "><tgroup class="- topic/tgroup " cols="2"><colspec class="- topic/colspec " colname="c1"/><colspec class="- topic/colspec " colname="c2"/><tbody class="- topic/tbody "><row class="- topic/row "><entry class="- topic/entry " colname="c1" rotate="1">a</entry><entry class="- topic/entry " colname="c2">c</entry></row><row class="- topic/row "><entry class="- topic/entry " colname="c1">b</entry><entry class="- topic/entry " colname="c2">d</entry></row></tbody></tgroup></table></x:context>
+    <x:expect label="model"><table columns="1fr 1fr"><body><row><cell rotate="true">a</cell><cell>c</cell></row><row><cell>b</cell><cell>d</cell></row></body></table></x:expect>
+  </x:scenario>
+
+  <x:scenario label="simple table with a frame">
+    <x:context mode="model"><simpletable class="- topic/simpletable " frame="sides"><strow class="- topic/strow "><stentry class="- topic/stentry ">a</stentry><stentry class="- topic/stentry ">b</stentry></strow></simpletable></x:context>
+    <x:expect label="model"><table columns="auto auto"><body><row><cell rules="left right">a</cell><cell rules="right">b</cell></row></body></table></x:expect>
+  </x:scenario>
+
+  <x:scenario label="scale and frame">
+    <x:context mode="model"><pre class="- topic/pre " scale="80" frame="all">a</pre></x:context>
+    <x:expect label="model"><display block="true" scale="80" frame="all"><raw block="true">a</raw></display></x:expect>
+  </x:scenario>
+
+  <x:scenario label="line numbers">
+    <x:context mode="model"><pre class="- topic/pre " outputclass="show-line-numbers">a</pre></x:context>
+    <x:expect label="model"><raw block="true" line-numbers="true">a</raw></x:expect>
+  </x:scenario>
+
+  <x:scenario label="chapter labels">
+    <x:context select="/*/*[contains(@class, ' topic/topic ')]" mode="model"><bookmap class="- map/map bookmap/bookmap "><opentopic:map><part class="- map/topicref bookmap/part " id="a"><chapter class="- map/topicref bookmap/chapter " id="b"/></part><appendix class="- map/topicref bookmap/appendix " id="c"/></opentopic:map><topic class="- topic/topic " id="a"><title class="- topic/title ">A</title><topic class="- topic/topic " id="b"><title class="- topic/title ">B</title></topic></topic><topic class="- topic/topic " id="c"><title class="- topic/title ">C</title></topic></bookmap></x:context>
+    <x:expect label="model"><heading level="1" supplement="Part I" label="a">A</heading><heading level="2" supplement="Chapter 1" label="b">B</heading><heading level="1" supplement="Appendix A" label="c">C</heading></x:expect>
+  </x:scenario>
+
+  <x:scenario label="link with generated text">
+    <x:context mode="model"><xref class="- topic/xref " href="#a"><?ditaot gentext?>A</xref></x:context>
+    <x:expect label="model"><link label="a" page="true">A</link></x:expect>
+  </x:scenario>
+
+  <x:scenario label="link with text from the author">
+    <x:context mode="model"><xref class="- topic/xref " href="#a"><?ditaot usertext?>A</xref></x:context>
+    <x:expect label="model"><link label="a">A</link></x:expect>
+  </x:scenario>
+
+</x:description>

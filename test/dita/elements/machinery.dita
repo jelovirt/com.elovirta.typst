@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Machinery Task//EN" "machineryTask.dtd">
+<task id="mach"><title>Machinery</title><taskbody><prelreqs><reqconds><reqcond>REQCOND</reqcond></reqconds><reqpers><personnel>2</personnel><perscat>PERSCAT</perscat><perskill>SKILL</perskill><esttime>1 h</esttime></reqpers><supequip><supeqli><supequi>SUPEQUI</supequi></supeqli></supequip><supplies><nosupply/></supplies><spares><nospares/></spares><safety><nosafety/></safety></prelreqs><steps><step><cmd>Do</cmd></step></steps><closereqs><reqconds><noconds/></reqconds></closereqs></taskbody></task>

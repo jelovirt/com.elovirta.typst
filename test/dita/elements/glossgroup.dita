@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE glossgroup PUBLIC "-//OASIS//DTD DITA Glossary Group//EN" "glossgroup.dtd">
+<glossgroup id="gg"><title>Glossary</title><glossentry id="g1"><glossterm>G1</glossterm><glossdef>GD1</glossdef></glossentry><glossentry id="g2"><glossterm>G2</glossterm><glossdef>GD2</glossdef><glossBody><glossSymbol href="../images/box.svg" id="gs"><alt>sym</alt></glossSymbol><glossAlt><glossSynonym>SYN</glossSynonym><glossStatus value="preferred"/></glossAlt></glossBody></glossentry></glossgroup>

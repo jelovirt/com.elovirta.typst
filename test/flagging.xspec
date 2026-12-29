@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+               xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               xmlns:typ="com.elovirta.typst"
+               xmlns:ph="http://suite-sol.com/namespaces/ot-placeholder"
+               stylesheet="../xsl/topic2model.xsl"
+               xslt-version="3.0">
+
+  <x:scenario label="Flags to attributes">
+    <x:scenario label="color, style, and change bar">
+      <x:context mode="flags"><p class="- topic/p "><ditaval-startprop class="+ topic/foreign ditaot-d/ditaval-startprop " style="color:green;"><prop action="flag" style="bold"/><revprop action="flag" color="green" changebar="|"/></ditaval-startprop>A<ditaval-endprop class="+ topic/foreign ditaot-d/ditaval-endprop "><prop action="flag"/></ditaval-endprop></p></x:context>
+      <x:expect label="attributes"><p class="- topic/p " typ:flag="true" typ:color="#008000" typ:style="bold" typ:bar="#008000">A</p></x:expect>
+    </x:scenario>
+    <x:scenario label="resolved color conflict">
+      <x:context mode="flags"><ph class="- topic/ph "><ditaval-startprop class="+ topic/foreign ditaot-d/ditaval-startprop " style="color:red;background-color:#FFEE99;"><prop action="flag" color="blue"/></ditaval-startprop>A</ph></x:context>
+      <x:expect label="attributes"><ph class="- topic/ph " typ:flag="true" typ:color="#ff0000" typ:background="#ffee99">A</ph></x:expect>
+    </x:scenario>
+    <x:scenario label="color that is not known">
+      <x:context mode="flags"><ph class="- topic/ph "><ditaval-startprop class="+ topic/foreign ditaot-d/ditaval-startprop " style="color:mauve;"/>A</ph></x:context>
+      <x:expect label="attributes"><ph class="- topic/ph " typ:flag="true">A</ph></x:expect>
+    </x:scenario>
+    <x:scenario label="image and text">
+      <x:context mode="flags"><ph class="- topic/ph "><ditaval-startprop class="+ topic/foreign ditaot-d/ditaval-startprop "><prop action="flag"><startflag imageref="a.png"><alt-text>B</alt-text></startflag></prop></ditaval-startprop>A<ditaval-endprop class="+ topic/foreign ditaot-d/ditaval-endprop "><prop action="flag"><endflag><alt-text>C</alt-text></endflag></prop></ditaval-endprop></ph></x:context>
+      <x:expect label="attributes"><ph class="- topic/ph " typ:flag="true" typ:start="a.png&#x9;B" typ:end="&#x9;C">A</ph></x:expect>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Model">
+    <x:scenario label="inline">
+      <x:context mode="model"><ph class="- topic/ph " typ:flag="true" typ:color="#008000">A</ph></x:context>
+      <x:expect label="model"><flag color="#008000">A</flag></x:expect>
+    </x:scenario>
+    <x:scenario label="paragraph">
+      <x:context mode="model"><p class="- topic/p " typ:flag="true" typ:background="#008000">A</p></x:context>
+      <x:expect label="model"><flag background="#008000" block="true"><par>A</par></flag></x:expect>
+    </x:scenario>
+    <x:scenario label="images only">
+      <x:context mode="model"><p class="- topic/p " typ:flag="true" typ:start="a.png&#x9;B" typ:end="&#x9;C">A</p></x:context>
+      <x:expect label="model"><par><image src="a.png" alt="B"/>A [C] </par></x:expect>
+    </x:scenario>
+    <x:scenario label="list item">
+      <x:context mode="model"><li class="- topic/li " typ:flag="true" typ:color="#008000"><p class="- topic/p ">A</p></li></x:context>
+      <x:expect label="model"><item><par><flag color="#008000">A</flag></par></item></x:expect>
+    </x:scenario>
+    <x:scenario label="table row">
+      <x:context mode="model"><strow class="- topic/strow " typ:flag="true" typ:background="#008000" typ:start="&#x9;S" typ:end="&#x9;E"><stentry class="- topic/stentry ">A</stentry><stentry class="- topic/stentry ">B</stentry></strow></x:context>
+      <x:expect label="model"><row><cell fill="#008000"><flag background="#008000"> [S] A</flag></cell><cell fill="#008000"><flag background="#008000">B [E] </flag></cell></row></x:expect>
+    </x:scenario>
+    <x:scenario label="definition list entry">
+      <x:context mode="model"><dlentry class="- topic/dlentry " typ:flag="true" typ:color="#008000"><dt class="- topic/dt ">A</dt><dd class="- topic/dd "><p class="- topic/p ">B</p></dd></dlentry></x:context>
+      <x:expect label="model"><item><term><flag color="#008000">A</flag></term><description><par><flag color="#008000">B</flag></par></description></item></x:expect>
+    </x:scenario>
+    <x:scenario label="topic, including nested topics">
+      <x:context mode="model"><topic class="- topic/topic " id="a" typ:flag="true" typ:color="#008000"><title class="- topic/title ">A</title><topic class="- topic/topic " id="b"><title class="- topic/title ">B</title><body class="- topic/body "><p class="- topic/p ">C</p></body></topic></topic></x:context>
+      <x:expect label="model"><heading level="1" label="a"><flag color="#008000">A</flag></heading><heading level="2" label="b"><flag color="#008000">B</flag></heading><flag color="#008000" block="true"><par>C</par></flag></x:expect>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Glossary list">
+    <x:context mode="model"><ph:glossarylist><glossentry class="- topic/topic concept/concept glossentry/glossentry " id="a"><glossterm class="- topic/title concept/title glossentry/glossterm ">A</glossterm><glossdef class="- topic/abstract concept/abstract glossentry/glossdef "><p class="- topic/p ">B</p></glossdef><glossBody class="- topic/body concept/conbody glossentry/glossBody "><glossSurfaceForm class="- topic/p glossentry/glossSurfaceForm ">C</glossSurfaceForm></glossBody></glossentry><glossgroup class="- topic/topic concept/concept glossgroup/glossgroup " id="g"><title class="- topic/title ">G</title><glossentry class="- topic/topic concept/concept glossentry/glossentry " id="b"><glossterm class="- topic/title concept/title glossentry/glossterm ">D</glossterm></glossentry></glossgroup></ph:glossarylist></x:context>
+    <x:expect label="model"><heading level="1">Glossary</heading><terms><item label="a"><term>A</term><description><par>B</par></description></item></terms><heading level="2" label="g">G</heading><terms><item label="b"><term>D</term><description/></item></terms></x:expect>
+  </x:scenario>
+
+</x:description>

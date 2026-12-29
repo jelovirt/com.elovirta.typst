@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="body"><title>Body elements</title><titlealts><navtitle>NAVTITLE</navtitle><searchtitle>SEARCHTITLE</searchtitle></titlealts>
+<abstract>Abstract text. <shortdesc>Short description.</shortdesc> After it.</abstract>
+<prolog><author>PROLOGAUTHOR</author><metadata><keywords><keyword>PROLOGKEYWORD</keyword></keywords></metadata></prolog>
+<body>
+<p>keyword <keyword>KW</keyword>, term <term>TERM</term>, cite <cite>CITE</cite>, q <q>QUOTE</q>, ph <ph>PH</ph>, boolean <boolean state="yes"/>, state <state name="power" value="on"/>, tm <tm tmtype="reg">TM</tm>, text <text>TEXT</text>, data <data name="x">DATA</data>.</p>
+<div>Div one text</div><div>Div two text</div>
+<bodydiv>Bodydiv A</bodydiv><bodydiv>Bodydiv B</bodydiv>
+<lq reftitle="Moby Dick" href="http://example.com/moby" scope="external" format="html">Long quote with link</lq>
+<lq reftitle="Only a title">Long quote with title</lq>
+<lq>Quote <longquoteref href="http://example.com/lq" scope="external" format="html"/></lq>
+<sl><sli>Simple one</sli><sli>Simple two</sli></sl>
+<dl><dlhead><dthd>Term head</dthd><ddhd>Def head</ddhd></dlhead><dlentry><dt>DT1</dt><dt>DT2</dt><dd>DD1</dd><dd>DD2</dd></dlentry></dl>
+<fig><title>Fig title</title><desc>Fig desc</desc><figgroup><title>Group title</title><p>Group p</p></figgroup><figgroup><p>Group two text</p></figgroup></fig>
+<image href="../images/box.svg" placement="break"><alt>ALT</alt><longdescref href="http://example.com/long" scope="external" format="html"/></image>
+<note type="fastpath">Fast</note><note type="restriction">Res</note><note type="trouble">Trouble</note><note type="notice">Notice</note><note type="other" othertype="My type">Other</note>
+<object data="http://example.com/movie.mp4"><desc>OBJECTDESC</desc></object>
+<draft-comment author="me" disposition="open">DRAFTCOMMENT</draft-comment>
+<p>Req: <required-cleanup remap="b">CLEANUP</required-cleanup></p>
+<p>Callout<fn callout="#">Footnote with callout</fn>. Desc link <xref href="http://example.com" scope="external" format="html">text<desc>XREFDESC</desc></xref>.</p>
+<pre>pre
+  text</pre><lines>Line one
+Line two</lines>
+<table><title>T title</title><desc>TABLEDESC</desc><tgroup cols="2"><tbody><row><entry>a</entry><entry>b</entry></row></tbody></tgroup></table>
+<section><title>Section</title>Section text<sectiondiv>Sectiondiv A</sectiondiv><sectiondiv>Sectiondiv B</sectiondiv></section>
+<section spectitle="Spectitle">Text of it</section>
+<example><p>Example text</p></example>
+</body>
+<related-links><linklist><title>Linklist title</title><desc>LINKLISTDESC</desc><link href="http://example.com/1" scope="external" format="html"><linktext>L1</linktext><desc>LINKDESC</desc></link><linkinfo>LINKINFO</linkinfo></linklist></related-links>
+</topic>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="task"><title>Task</title><taskbody><prereq>PREREQ text</prereq><context>CONTEXT text</context>
+<steps><step><cmd>Cmd one</cmd><info>INFO text</info><tutorialinfo>TUTORIALINFO</tutorialinfo><stepxmp>STEPXMP text</stepxmp><stepresult>STEPRESULT text</stepresult><steptroubleshooting>STEPTROUBLE</steptroubleshooting></step>
+<step importance="optional"><cmd>Cmd two</cmd><choices><choice>Choice1</choice><choice>Choice2</choice></choices></step>
+<step importance="required"><cmd>Cmd three</cmd><choicetable><chrow><choption>Opt</choption><chdesc>Desc</chdesc></chrow></choicetable></step>
+<step><cmd>Cmd four</cmd><substeps><substep><cmd>Sub</cmd><info>SUBINFO</info></substep></substeps></step></steps>
+<result>RESULT text</result><tasktroubleshooting>TASKTROUBLE</tasktroubleshooting><example>EXAMPLE text</example><postreq>POSTREQ text</postreq></taskbody></task>

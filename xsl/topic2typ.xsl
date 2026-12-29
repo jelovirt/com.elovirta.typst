@@ -1,30 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                xmlns:typ="com.elovirta.typst"
+                xmlns:opentopic="http://www.idiominc.com/opentopic"
+                exclude-result-prefixes="xs typ opentopic"
                 version="3.0">
 
   <xsl:import href="topic2model.xsl"/>
   <xsl:import href="model2typ.xsl"/>
   <xsl:import href="utils.xsl"/>
-  <xsl:import href="page.xsl"/>
-  <xsl:import href="style.xsl"/>
 
   <xsl:output method="text"/>
 
   <xsl:template match="/">
-    <xsl:apply-templates select="*" mode="page"/>
-    <xsl:apply-templates select="*" mode="style"/>
+    <xsl:apply-templates select="*" mode="preamble"/>
 
-    <xsl:variable name="flatten" as="document-node()">
+    <xsl:variable name="flags" as="document-node()">
       <xsl:document>
-        <xsl:apply-templates select="*" mode="flatten"/>
+        <xsl:apply-templates select="*" mode="flags"/>
       </xsl:document>
     </xsl:variable>
-    <xsl:result-document href="/Users/jarno.elovirta/Downloads/tmp/flatten.xml" method="xml">
-      <xsl:sequence select="$flatten"/>
-    </xsl:result-document>
+    <xsl:variable name="flatten" as="document-node()">
+      <xsl:document>
+        <xsl:apply-templates select="$flags/*" mode="flatten"/>
+      </xsl:document>
+    </xsl:variable>
     <xsl:variable name="model" as="document-node()">
       <xsl:document>
-        <xsl:apply-templates select="$flatten/*" mode="model"/>
+        <xsl:apply-templates select="$flatten" mode="model"/>
       </xsl:document>
     </xsl:variable>
     <xsl:variable name="model-trimmed" as="document-node()">
@@ -32,32 +35,59 @@
         <xsl:apply-templates select="$model/*" mode="whitespace"/>
       </xsl:document>
     </xsl:variable>
-    <xsl:result-document href="/Users/jarno.elovirta/Downloads/tmp/model.xml" method="xml">
-      <xsl:sequence select="$model-trimmed"/>
-    </xsl:result-document>
     <xsl:apply-templates select="$model-trimmed/*"/>
   </xsl:template>
 
-  <!--
-  <xsl:template match="text()">
-    <xsl:if test="preceding-sibling::node() and matches(., '^\s')">
-      <xsl:text> </xsl:text>
+  <!-- Write the call to the document template -->
+  <xsl:mode name="preamble"/>
+
+  <xsl:template match="*" mode="preamble">
+    <xsl:variable name="map" select="(opentopic:map, .)[1]" as="element()"/>
+    <xsl:variable name="booktitle" select="$map/*[contains(@class, ' bookmap/booktitle ')]" as="element()?"/>
+    <xsl:variable name="title" as="element()?"
+                  select="($booktitle/*[contains(@class, ' bookmap/mainbooktitle ')],
+                           $map/*[contains(@class, ' topic/title ')],
+                           descendant::*[contains(@class, ' topic/topic ')][1]/*[contains(@class, ' topic/title ')])[1]"/>
+    <xsl:variable name="subtitle" select="$booktitle/*[contains(@class, ' bookmap/booktitlealt ')][1]" as="element()?"/>
+    <xsl:variable name="authors" as="xs:string*"
+                  select="distinct-values($map/*[contains(@class, ' map/topicmeta ')]
+                                          /*[contains(@class, ' topic/author ')]/normalize-space()[.])"/>
+    <xsl:variable name="language" select="tokenize((@xml:lang, 'en')[1], '[\-_]')" as="xs:string+"/>
+    <xsl:variable name="region" select="$language[position() gt 1][matches(., '^[A-Za-z]{2}$')][1]" as="xs:string?"/>
+
+    <xsl:text>#import "template.typ": *&#xA;&#xA;</xsl:text>
+    <xsl:variable name="on-page" select="tokenize((typ:pdf-variable(., 'On the page', '|'), ' on page |')[1], '\|')" as="xs:string+"/>
+    <xsl:text>#let page-reference = page-reference.with(</xsl:text>
+    <xsl:value-of select="'before: ' || typ:string($on-page[1]) || ', after: ' || typ:string(string($on-page[2]))"/>
+    <xsl:text>)&#xA;&#xA;</xsl:text>
+    <xsl:text>#show: document-template.with(&#xA;</xsl:text>
+    <xsl:text>  title: [</xsl:text>
+    <xsl:value-of select="typ:escape(normalize-space(typ:text($title)))"/>
+    <xsl:text>],&#xA;</xsl:text>
+    <xsl:if test="exists($subtitle)">
+      <xsl:text>  subtitle: [</xsl:text>
+      <xsl:value-of select="typ:escape(normalize-space(typ:text($subtitle)))"/>
+      <xsl:text>],&#xA;</xsl:text>
     </xsl:if>
-    <xsl:value-of select="replace(normalize-space(.), '[`@#\[\]*_]', '\\$0')"/>
-    <xsl:if test="following-sibling::node() and matches(., '\s$')">
-      <xsl:text> </xsl:text>
+    <xsl:if test="exists($authors)">
+      <xsl:text>  authors: (</xsl:text>
+      <xsl:value-of select="$authors ! (typ:string(.) || ', ')" separator=""/>
+      <xsl:text>),&#xA;</xsl:text>
     </xsl:if>
+    <xsl:value-of select="'  lang: ' || typ:string(lower-case($language[1])) || ',&#xA;'"/>
+    <xsl:if test="exists($region)">
+      <xsl:value-of select="'  region: ' || typ:string(upper-case($region)) || ',&#xA;'"/>
+    </xsl:if>
+    <xsl:value-of select="'  toc: ' || (contains(@class, ' map/map ') and not(contains(@class, ' bookmap/bookmap '))) || ',&#xA;'"/>
+    <xsl:text>)&#xA;&#xA;</xsl:text>
   </xsl:template>
 
-  <xsl:mode name="text-only"/>
-  
-  <xsl:template match="*" mode="text-only">
-    <xsl:apply-templates mode="#current"/>
-  </xsl:template>
-  
-  <xsl:template match="text()" mode="text-only">
-    <xsl:value-of select="replace(., '[`@]', '\\$0')"/>
-  </xsl:template>
-  -->
-  
+  <!-- Text content without content that isn't output, such as index terms -->
+  <xsl:function name="typ:text" as="xs:string">
+    <xsl:param name="element" as="element()?"/>
+    <xsl:value-of>
+      <xsl:apply-templates select="$element/node()" mode="text-only"/>
+    </xsl:value-of>
+  </xsl:function>
+
 </xsl:stylesheet>

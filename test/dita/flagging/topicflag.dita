@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="tf" audience="admin" rev="r2"><title>Flagged topic</title><body><p>Body</p></body><topic id="n"><title>Nested in flagged</title><body><p>Nested body</p></body></topic></topic>

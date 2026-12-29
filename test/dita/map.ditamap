@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
+<map xml:lang="en">
+  <title>Test map</title>
+  <topicref href="topics/concept.dita">
+    <topicref href="topics/task.dita" type="task"/>
+    <topicref href="topics/reference.dita" type="reference"/>
+  </topicref>
+  <topichead navtitle="Heading only">
+    <topicref href="topics/escape.dita"/>
+  </topichead>
+</map>

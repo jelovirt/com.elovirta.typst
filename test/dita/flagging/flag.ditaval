@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<val><style-conflict foreground-conflict-color="red" background-conflict-color="yellow"/>
+<prop action="flag" att="audience" val="admin" color="blue"/>
+<prop action="flag" att="audience" val="user" backcolor="#FFEE99"/>
+<prop action="flag" att="platform" val="linux" style="bold"/>
+<prop action="flag" att="platform" val="mac" style="italics"/>
+<prop action="flag" att="platform" val="win" style="underline"/>
+<prop action="flag" att="product" val="p1"><startflag imageref="start.png"><alt-text>STARTALT</alt-text></startflag><endflag imageref="end.png"><alt-text>ENDALT</alt-text></endflag></prop>
+<prop action="flag" att="product" val="p2"><startflag><alt-text>TEXTSTART</alt-text></startflag><endflag><alt-text>TEXTEND</alt-text></endflag></prop>
+<prop action="exclude" att="audience" val="hidden"/>
+<revprop action="flag" val="r1" changebar="solid" color="green"/>
+<revprop action="flag" val="r2" changebar="|"/>
+</val>

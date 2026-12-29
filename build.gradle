@@ -1,0 +1,65 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
+plugins {
+    id 'java'
+}
+
+group = 'com.elovirta.dita'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    xspec {
+        transitive = false
+    }
+}
+
+dependencies {
+    xspec 'io.xspec:xspec:3.2.2'
+    testImplementation 'net.sf.saxon:Saxon-HE:12.9'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.register('unpackXspec', Sync) {
+    from { zipTree(configurations.xspec.singleFile) }
+    into layout.buildDirectory.dir('xspec')
+}
+
+test {
+    dependsOn 'unpackXspec'
+    useJUnitPlatform()
+    inputs.dir 'xsl'
+    inputs.dir 'resources'
+    inputs.dir 'test'
+    systemProperty 'xspec.dir', layout.buildDirectory.dir('xspec').get().asFile
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.register('dist', Zip) {
+    group = 'distribution'
+    description = 'Package the plug-in as a ZIP file that DITA-OT can install.'
+    inputs.property 'version', project.version
+    from('.') {
+        include 'plugin.xml'
+        filter ReplaceTokens, tokens: [version: project.version], beginToken: '${', endToken: '}'
+    }
+    from('.') {
+        include 'build.xml', 'LICENSE', 'README.md', 'docs/**', 'resources/**', 'xsl/**'
+        exclude '**/.DS_Store'
+    }
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    archiveFileName = "${project.name}-${project.version}.zip"
+}

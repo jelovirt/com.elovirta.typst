@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map class="- map/map " xml:lang="en">
+  <topic class="- topic/topic " id="first">
+    <title class="- topic/title ">First topic</title>
+    <shortdesc class="- topic/shortdesc ">Short description.</shortdesc>
+    <body class="- topic/body ">
+      <p class="- topic/p ">Text with <b class="+ topic/ph hi-d/b ">bold</b> and <i class="+ topic/ph hi-d/i ">italic</i>.</p>
+      <ul class="- topic/ul ">
+        <li class="- topic/li ">One<ol class="- topic/ol "><li class="- topic/li ">Nested</li></ol></li>
+        <li class="- topic/li ">Two</li>
+      </ul>
+      <simpletable class="- topic/simpletable " relcolwidth="1* 2*">
+        <strow class="- topic/strow "><stentry class="- topic/stentry ">A</stentry><stentry class="- topic/stentry ">B</stentry></strow>
+      </simpletable>
+      <p class="- topic/p ">See <xref class="- topic/xref " href="#second">the second topic</xref>.</p>
+    </body>
+    <topic class="- topic/topic " id="second">
+      <title class="- topic/title ">Second topic</title>
+    </topic>
+  </topic>
+</map>

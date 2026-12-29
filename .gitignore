@@ -1,2 +1,7 @@
+build
+.gradle
+.DS_Store
+.claude
 test/xspec
 test/*-report.html
+out

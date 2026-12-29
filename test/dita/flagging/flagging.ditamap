@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE bookmap PUBLIC "-//OASIS//DTD DITA BookMap//EN" "bookmap.dtd">
+<bookmap><booktitle><mainbooktitle>Flag book</mainbooktitle></booktitle><frontmatter><booklists><toc/></booklists></frontmatter><chapter href="flags.dita"/><chapter href="topicflag.dita"/><chapter href="task.dita"/><chapter href="abbr.dita"/><backmatter><booklists><glossarylist><topicref href="gloss.dita" keys="abs"/><topicref href="glossgroup.dita"/></glossarylist></booklists></backmatter></bookmap>

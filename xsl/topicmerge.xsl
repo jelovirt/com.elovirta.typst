@@ -4,15 +4,22 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:ot-placeholder="http://suite-sol.com/namespaces/ot-placeholder"
                 xmlns:dita-ot="http://dita-ot.sourceforge.net/ns/201007/dita-ot"
-                exclude-result-prefixes="xs dita-ot">
+                xmlns:svg="http://www.w3.org/2000/svg"
+                xmlns:typ="com.elovirta.typst"
+                xmlns:x="org.elovirta.typst"
+                exclude-result-prefixes="xs dita-ot svg typ x">
 
   <xsl:import href="plugin:org.dita.base:xsl/common/dita-utilities.xsl"/>
   <xsl:import href="plugin:org.dita.base:xsl/common/output-message.xsl"/>
+  <xsl:import href="utils.xsl"/>
 
   <xsl:variable name="separator" select="'_Connect_42_'"/>
 
   <xsl:variable name="originalMap" as="element()"
                 select="/dita-merge/*[contains(@class, ' map/map ')][1]"/>
+
+  <!-- TopicMergeModule sets no parameters and no base URI, but the map in the temporary directory has its location -->
+  <xsl:variable name="temp-directory" select="/dita-merge/processing-instruction('workdir-uri')[1]"/>
 
   <xsl:output indent="no"/>
 
@@ -42,6 +49,8 @@
   </xsl:template>
 
   <xsl:template match="dita-merge">
+    <!-- A topic that the map uses twice is copied twice, but each file can be written only once -->
+    <xsl:apply-templates select=".//*[contains(@class, ' topic/foreign ')]/svg:svg" mode="extract-svg"/>
     <xsl:variable name="map" select="(*[contains(@class, ' map/map ')])[1]" as="element()?"/>
     <xsl:for-each select="$map">
       <xsl:copy>
@@ -49,6 +58,64 @@
         <xsl:apply-templates select="." mode="build-tree"/>
       </xsl:copy>
     </xsl:for-each>
+  </xsl:template>
+
+  <!-- Embedded SVG -->
+
+  <xsl:function name="typ:svg-name" as="xs:string">
+    <xsl:param name="svg" as="element(svg:svg)"/>
+    <xsl:sequence select="generate-id($svg) || '.svg'"/>
+  </xsl:function>
+
+  <xsl:template match="*[contains(@class, ' topic/foreign ')][svg:svg]">
+    <xsl:param name="newid"/>
+    <xsl:variable name="container" select="." as="element()"/>
+    <xsl:variable name="block" select="x:block-content(..) and empty(../text()[normalize-space()])" as="xs:boolean"/>
+    <xsl:for-each select="svg:svg">
+      <image class="- topic/image " href="{typ:svg-name(.)}" placement="{if ($block) then 'break' else 'inline'}">
+        <xsl:copy-of select="$container/(@xtrf, @xtrc)"/>
+        <xsl:if test="position() eq 1">
+          <xsl:apply-templates select="$container/@id">
+            <xsl:with-param name="newid" select="$newid"/>
+          </xsl:apply-templates>
+        </xsl:if>
+      </image>
+    </xsl:for-each>
+    <xsl:variable name="other" as="node()*"
+                  select="node() except (svg:svg | comment() | text()[not(normalize-space())] |
+                                         *[contains(@class, ' topic/data ') or contains(@class, ' topic/data-about ')])"/>
+    <xsl:if test="exists($other)">
+      <xsl:copy>
+        <xsl:apply-templates select="@* except @id | $other">
+          <xsl:with-param name="newid" select="$newid"/>
+        </xsl:apply-templates>
+      </xsl:copy>
+    </xsl:if>
+  </xsl:template>
+
+  <xsl:mode name="extract-svg"/>
+
+  <xsl:template match="svg:svg" mode="extract-svg">
+    <!-- build.xml sets typst.root.dir to the typst directory, and the compiler can't read files outside it -->
+    <xsl:result-document href="{resolve-uri('typst/' || typ:svg-name(.), $temp-directory)}" method="xml" indent="no">
+      <xsl:apply-templates select="." mode="standalone-svg"/>
+    </xsl:result-document>
+  </xsl:template>
+
+  <xsl:mode name="standalone-svg" on-no-match="shallow-copy"/>
+
+  <xsl:template match="*" mode="standalone-svg">
+    <xsl:copy copy-namespaces="no">
+      <xsl:apply-templates select="@* | node()" mode="#current"/>
+    </xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="@xtrf | @xtrc" mode="standalone-svg"/>
+
+  <!-- TopicMergeModule changes a reference such as href="#id" into a reference to the topic file -->
+  <xsl:template match="@href[contains(., '#')][not(contains(., ':'))]" mode="standalone-svg">
+    <xsl:variable name="fragment" select="substring-after(., '#')" as="xs:string"/>
+    <xsl:attribute name="href" select="if (ancestor::svg:svg//@id = $fragment) then '#' || $fragment else ."/>
   </xsl:template>
 
   <xsl:mode name="resolve-root-dita"/>
