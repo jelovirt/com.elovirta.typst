@@ -45,7 +45,6 @@
 
 - Images must be local PNG, JPEG, GIF, SVG, WebP, or PDF files. For other images, the output has the alternative text.
 - A missing or damaged image file stops the build.
-- DITA-OT 4.4.2 stops the build if embedded SVG has an `xlink:href` attribute, such as in a `use` element. This happens before the plug-in runs. References such as `url(#id)` work.
 
 ## Tables and code
 
@@ -69,4 +68,4 @@
 
 ## Tested versions
 
-Only DITA-OT 4.4 and Typst 0.15.1 have been tested.
+Only the DITA-OT `develop` branch (4.5.0-SNAPSHOT) and Typst 0.15.1 have been tested.

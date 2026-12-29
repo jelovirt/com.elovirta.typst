@@ -250,6 +250,10 @@
       <x:context mode="model"><term class="- topic/term " keyref="k" href="http://example.com/" scope="external">A</term></x:context>
       <x:expect label="model"><link dest="http://example.com/"><emph>A</emph></link></x:expect>
     </x:scenario>
+    <x:scenario label="link from a key that DITA-OT has resolved">
+      <x:context mode="model"><term class="- topic/term " dita-ot:orig-keyref="k" xmlns:dita-ot="http://dita-ot.sourceforge.net/ns/201007/dita-ot" href="http://example.com/" scope="external">A</term></x:context>
+      <x:expect label="model"><link dest="http://example.com/"><emph>A</emph></link></x:expect>
+    </x:scenario>
     <x:scenario label="markup names">
       <x:context mode="model"><p class="- topic/p "><textentity class="+ topic/keyword markup-d/markupname xml-d/textentity ">a</textentity><numcharref class="+ topic/keyword markup-d/markupname xml-d/numcharref ">10</numcharref></p></x:context>
       <x:expect label="model"><par><raw>&amp;a;</raw><raw>&amp;#10;</raw></par></x:expect>
