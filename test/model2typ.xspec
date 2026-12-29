@@ -318,4 +318,39 @@
     <x:expect label="typst" test="string-join($x:result)" select="'#index-list(title: [Index], see: &quot;, See &quot;, see-also: &quot;See also &quot;, (&#xA;  (label: [C], entries: (&#xA;    (body: [c], keys: (&quot;c:&quot;,), id: &quot;i1&quot;, entries: (&#xA;      (body: [`d`], keys: (&quot;c:d:&quot;,), see: ((body: [c], id: &quot;i1&quot;), (body: [e, f], id: none),)),&#xA;    )),&#xA;  )),&#xA;))'"/>
   </x:scenario>
 
+  <x:scenario label="Equations">
+    <x:scenario label="inline equation">
+      <x:context><math block="false"><source>x</source></math></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$x$'"/>
+    </x:scenario>
+    <x:scenario label="block equation">
+      <x:context><math block="true"><source>x</source></math></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$ x $'"/>
+    </x:scenario>
+    <x:scenario label="block equation with a label">
+      <x:context><document><math block="true" label="e"><source>x</source></math><par><link label="e">text</link></par></document></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$ x $ &lt;e&gt;&#10;&#10;#link(&lt;e&gt;)[text]&#10;'"/>
+    </x:scenario>
+    <x:scenario label="generated number">
+      <x:context><math block="true"><source>x</source><number/></math></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'#math.equation(block: true, numbering: &quot;(1)&quot;, $ x $)'"/>
+    </x:scenario>
+    <x:scenario label="own number">
+      <x:context><math block="true"><source>x</source><number>A.1</number></math></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'#math.equation(block: true, numbering: _ =&gt; [(A.1)], $ x $)#counter(math.equation).update(n =&gt; n - 1)'"/>
+    </x:scenario>
+    <x:scenario label="link to a numbered equation shows the number">
+      <x:context><document><math block="true" label="e"><source>x</source><number/></math><par><link label="e"/></par></document></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'#math.equation(block: true, numbering: &quot;(1)&quot;, $ x $) &lt;e&gt;&#10;&#10;#ref(&lt;e&gt;)&#10;'"/>
+    </x:scenario>
+    <x:scenario label="text after an equation">
+      <x:context><par><math block="false"><source>x</source></math>.a (b)</par></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$x$.a (b)'"/>
+    </x:scenario>
+    <x:scenario label="link to a heading with an equation">
+      <x:context><document><heading level="1" label="h">A <math block="false"><source>x</source></math></heading><par><link label="h"/></par></document></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'= A $x$ &lt;h&gt;&#10;&#10;#link(&lt;h&gt;)[A $x$]&#10;'"/>
+    </x:scenario>
+  </x:scenario>
+
 </x:description>

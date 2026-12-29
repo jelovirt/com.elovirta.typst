@@ -2,12 +2,8 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
-                xmlns:m="http://www.w3.org/1998/Math/MathML"
-                xmlns:mml="com.elovirta.typst.mathml"
-                exclude-result-prefixes="xs typ m mml"
+                exclude-result-prefixes="xs typ"
                 version="3.0">
-
-  <xsl:import href="mathml/mathml2typ.xsl"/>
 
   <xsl:output method="text"/>
 
@@ -415,7 +411,7 @@
       <xsl:when test="normalize-space()">
         <xsl:apply-templates/>
       </xsl:when>
-      <!-- The text of MathML is not readable as such -->
+      <!-- The source of an equation must not be escaped -->
       <xsl:when test="$target[self::heading or caption]/descendant::math">
         <xsl:apply-templates select="$target/(self::heading/node() | caption/node())[not(self::footnote)]"/>
       </xsl:when>
@@ -582,9 +578,8 @@
 
   <!-- Spaces inside the dollar signs make a block equation -->
   <xsl:template match="math">
-    <xsl:variable name="equation" select="mml:to-typst(m:math)" as="xs:string"/>
     <xsl:variable name="source" as="xs:string"
-                  select="if (@block = 'true') then '$ ' || $equation || ' $' else '$' || $equation || '$'"/>
+                  select="if (@block = 'true') then '$ ' || source || ' $' else '$' || source || '$'"/>
     <xsl:choose>
       <xsl:when test="number">
         <xsl:text>#math.equation(block: true, numbering: </xsl:text>

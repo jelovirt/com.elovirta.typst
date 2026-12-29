@@ -634,4 +634,15 @@
     </x:scenario>
   </x:scenario>
 
+  <x:scenario label="Unsupported elements">
+    <x:scenario label="supported elements and annotations are not reported">
+      <x:call function="mml:unsupported-elements"><x:param><m:math><m:semantics><m:mi>x</m:mi><m:annotation-xml><m:ci>x</m:ci></m:annotation-xml></m:semantics></m:math></x:param></x:call>
+      <x:expect label="empty" select="()"/>
+    </x:scenario>
+    <x:scenario label="each name is reported once">
+      <x:call function="mml:unsupported-elements"><x:param><m:math><m:apply><m:plus/><m:ci>x</m:ci><m:ci>y</m:ci></m:apply></m:math></x:param></x:call>
+      <x:expect label="names" select="'apply', 'plus', 'ci'"/>
+    </x:scenario>
+  </x:scenario>
+
 </x:description>

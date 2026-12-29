@@ -3,7 +3,7 @@
   Converts presentation MathML to Typst math markup, see https://typst.app/docs/reference/math/.
 
   Call mml:to-typst with an m:math element. The result has no dollar signs and no surrounding whitespace, so the caller
-  chooses between an inline and a block equation. Every construct becomes a function call or an escaped character,
+  chooses between an inline and a block equation. This stylesheet has no dependencies on DITA or DITA-OT. Every construct becomes a function call or an escaped character,
   because Typst reads many character sequences in math as syntax.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
@@ -62,20 +62,17 @@
                           '⏟': 'underbrace', '︸': 'underbrace', '⏝': 'underparen', '⎵': 'underbracket'
                         }"/>
 
-  <!-- Convert an equation. Unknown elements keep their content, and are reported as a warning. -->
+  <!-- Convert an equation. Elements that are not supported keep their content. -->
   <xsl:function name="mml:to-typst" as="xs:string">
     <xsl:param name="math" as="element(m:math)"/>
-    <xsl:variable name="unknown" as="xs:string*"
-                  select="distinct-values($math//*[not(ancestor-or-self::m:annotation-xml or ancestor-or-self::m:annotation)]
-                                                  [not(self::m:* and local-name() = $mml:elements)]/local-name())"/>
-    <xsl:if test="exists($unknown)">
-      <xsl:message>
-        <xsl:processing-instruction name="level">WARN</xsl:processing-instruction>
-        <xsl:value-of select="'Typst output does not support the MathML elements ' ||
-                              string-join($unknown ! ('''' || . || ''''), ', ') || ', writing their content.'"/>
-      </xsl:message>
-    </xsl:if>
     <xsl:sequence select="mml:argument($math)"/>
+  </xsl:function>
+
+  <!-- Get the names of elements in an equation that are not supported, so that the caller can report them -->
+  <xsl:function name="mml:unsupported-elements" as="xs:string*">
+    <xsl:param name="math" as="element(m:math)"/>
+    <xsl:sequence select="distinct-values($math//*[not(ancestor-or-self::m:annotation-xml or ancestor-or-self::m:annotation)]
+                                                  [not(self::m:* and local-name() = $mml:elements)]/local-name())"/>
   </xsl:function>
 
   <xsl:function name="mml:node" as="xs:string">

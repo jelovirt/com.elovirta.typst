@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Converts DITA equations to the math element of the model -->
+<!--
+  Converts the DITA equation and MathML domains to the math element of the model, which contains Typst math markup.
+  The conversion of MathML itself is in mathml/mathml2typ.xsl.
+-->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
                 xmlns:m="http://www.w3.org/1998/Math/MathML"
-                exclude-result-prefixes="xs typ m"
+                xmlns:mml="com.elovirta.typst.mathml"
+                exclude-result-prefixes="xs typ m mml"
                 version="3.0"
                 default-mode="model">
+
+  <xsl:import href="mathml/mathml2typ.xsl"/>
 
   <xsl:mode name="model"/>
 
@@ -91,6 +97,14 @@
     <xsl:variable name="numbers" as="element()*"
                   select="$equation/descendant::*[contains(@class, ' equation-d/equation-number ')]
                                                  [typ:numbered-equation(.) is current()]"/>
+    <xsl:variable name="unsupported" select="mml:unsupported-elements($math)" as="xs:string*"/>
+    <xsl:if test="exists($unsupported)">
+      <xsl:call-template name="typ:warn">
+        <xsl:with-param name="message"
+                        select="'Typst output does not support the MathML elements ' ||
+                                string-join($unsupported ! ('''' || . || ''''), ', ') || ', writing their content.'"/>
+      </xsl:call-template>
+    </xsl:if>
     <math block="{(($math/@display = 'block' or $math/@mode = 'display') and
                    empty(ancestor::*[contains(@class, ' topic/title ')])) or
                   exists($equation[not(contains(@class, ' equation-d/equation-inline '))])}">
@@ -98,7 +112,9 @@
                     and $equation/@id and exists(key('typ:link', $equation/@id))">
         <xsl:apply-templates select="$equation/@id"/>
       </xsl:if>
-      <xsl:copy-of select="$math"/>
+      <source>
+        <xsl:value-of select="mml:to-typst($math)"/>
+      </source>
       <xsl:for-each select="$numbers[1]">
         <number>
           <xsl:if test="normalize-space()">

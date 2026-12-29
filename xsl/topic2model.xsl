@@ -14,7 +14,7 @@
   <xsl:include href="domains.xsl"/>
   <xsl:include href="flagging.xsl"/>
   <xsl:include href="display.xsl"/>
-  <xsl:include href="math.xsl"/>
+  <xsl:include href="mathml-domain.xsl"/>
 
   <!-- Link roles to output, separated by spaces -->
   <xsl:param name="include.rellinks" select="'#default friend sample external other'" as="xs:string"/>
