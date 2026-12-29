@@ -15,4 +15,5 @@
   <topicref href="target.dita" keys="t"/>
   <topicref href="glossgroup.dita"/>
   <topicref href="learn.dita"/>
+  <topicref href="mathml.dita"/>
 </map>

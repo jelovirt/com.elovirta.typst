@@ -8,6 +8,7 @@
                    typst.map2merge,
                    typst.index,
                    typst.copy-image,
+                   typst.copy-mathml,
                    typst.merge2typ,
                    typst.typ2pdf,
                    typst.keep-source"/>
@@ -79,6 +80,15 @@
     <!-- Image references in the merged file use temporary file names -->
     <copy todir="${typst.root.dir}" failonerror="false" overwrite="true">
       <ditafileset format="image"/>
+      <jobmapper type="temp"/>
+    </copy>
+  </target>
+
+  <target name="typst.copy-mathml" description="Copy files that mathmlref refers to">
+    <!-- The merged file refers to them with temporary file names -->
+    <copy todir="${dita.temp.dir}" failonerror="false" overwrite="true">
+      <ditafileset format="mathml"/>
+      <ditafileset format="mml"/>
       <jobmapper type="temp"/>
     </copy>
   </target>

@@ -3,12 +3,13 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:x="org.elovirta.typst"
                 xmlns:typ="com.elovirta.typst"
-                exclude-result-prefixes="x xs typ"
+                xmlns:m="http://www.w3.org/1998/Math/MathML"
+                exclude-result-prefixes="x xs typ m"
                 version="3.0">
 
   <xsl:mode name="whitespace" on-no-match="shallow-copy"/>
 
-  <xsl:template match="raw" mode="whitespace">
+  <xsl:template match="raw | m:math" mode="whitespace">
     <xsl:copy-of select="."/>
   </xsl:template>
 

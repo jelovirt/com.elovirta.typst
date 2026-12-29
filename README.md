@@ -105,7 +105,7 @@ Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run
 
 | Tests | Purpose |
 |---|---|
-| `test/*.xspec` | XSpec tests for the stylesheets |
+| `test/**/*.xspec` | XSpec tests for the stylesheets |
 | `test/fixtures/*.xml` | Merged DITA files that are converted and compiled with Typst. Skipped if `typst` is not on the `PATH`. |
 | `test/fixtures/merge/svg.xml` | Input of `xsl/topicmerge.xsl`, to test the files that it writes for embedded SVG |
 
@@ -124,9 +124,9 @@ To test the whole process, publish the source files in `test/dita`:
 | 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
 | 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
 | 3 | `xsl/flagging.xsl`, mode `flags`, and `xsl/utils.xsl`, mode `flatten` | DITAVAL flags as attributes, and blocks moved out of paragraphs |
-| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
+| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/math.xsl`, `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
 | 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
-| 6 | `xsl/model2typ.xsl` | Typst markup |
+| 6 | `xsl/model2typ.xsl`, and `xsl/mathml/mathml2typ.xsl` for MathML | Typst markup |
 | 7 | `typst compile` | PDF |
 
 The Typst markup has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.

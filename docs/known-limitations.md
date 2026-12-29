@@ -4,12 +4,23 @@
 
 | Content | Result | Warning in the log |
 |---|---|---|
-| MathML, and other `foreign` or `unknown` content except SVG | Left out | Yes |
+| `foreign` and `unknown` content except SVG and MathML | Left out | Yes |
 | Embedded SVG in a publication of a single topic, without a map | Left out | Yes |
 | `object`, such as video | Left out, including its description | No |
 | `longdescref` and `longquoteref` | Left out | No |
 | Image maps | Image with a numbered list of the links, without clickable areas | No |
 | Syntax diagrams | Text with brackets for optional syntax and braces for choices, not a railroad diagram | No |
+
+## Equations
+
+- The plug-in supports presentation MathML. For content MathML and unknown elements, the output has their text, with a warning in the log.
+- A `mathmlref` must refer to a file with the `format` `mathml` or `mml`. The fragment in `href`, if any, is the `id` of a MathML element. If the plug-in cannot read the MathML, it leaves out the equation, with a warning in the log.
+- These have no effect: colors and sizes, `linethickness` other than zero, `scriptlevel`, row and column lines and spans in tables, and alignment of single cells. Columns are aligned only if all have the same alignment.
+- A table whose `columnalign` starts with `right left` or `right center left` is written as aligned lines, if it is the whole equation. Other tables are matrices.
+- The `menclose` notations `circle` and `roundedbox` are drawn as a box with rounded corners. Notations such as `phasorangle` are left out.
+- Arrows over or under other content don't stretch to the width of the content, except as accents.
+- Only one `equation-number` for each equation is used.
+- In the title of the document, such as in the page header, an equation is plain text.
 
 ## Glossary and flags
 

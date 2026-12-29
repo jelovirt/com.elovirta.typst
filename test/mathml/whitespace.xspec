@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" xmlns:m="http://www.w3.org/1998/Math/MathML"
+               stylesheet="../../xsl/utils.xsl">
+
+  <x:scenario label="whitespace in MathML is kept">
+    <x:context mode="whitespace">
+      <math block="false"><m:math><m:mtext xml:space="preserve">  a  b  </m:mtext></m:math></math>
+    </x:context>
+    <x:expect label="math">
+      <math block="false"><m:math><m:mtext xml:space="preserve">  a  b  </m:mtext></m:math></math>
+    </x:expect>
+  </x:scenario>
+
+</x:description>
