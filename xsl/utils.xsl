@@ -30,7 +30,7 @@
       ' topic/note ',
       ' topic/fig ',
       ' topic/fn ',
-      (:' topic/figgroup ',:)
+      ' topic/figgroup ',
       ' topic/li ',
       ' topic/sli ',
       (:' topic/dt ',:)
@@ -68,7 +68,7 @@
                         ' topic/pre ',
                         ' topic/note ',
                         ' topic/fig ',
-                        (:' topic/figgroup ',:)
+                        ' topic/figgroup ',
                         ' pr-d/fragment ',
                         ' pr-d/fragref ',
                         (:' pr-d/groupchoice ',:)
@@ -103,13 +103,26 @@
     <xsl:sequence
       select="
         some $c in $x:is-block-classes
-          satisfies contains($class, $c) or
+          satisfies (contains($class, $c) and not(x:is-inline-shortdesc($element))) or
           (contains($class, ' topic/image ') and $element/@placement = 'break') or
           (contains($class, ' topic/desc ') and exists($element/parent::*[contains(@class, ' topic/fig ')]))"
     />
   </xsl:function>
 
+  <!-- Test if element is a short description inside the text of an abstract -->
+  <xsl:function name="x:is-inline-shortdesc" as="xs:boolean">
+    <xsl:param name="element" as="node()"/>
+    <xsl:sequence select="contains(string($element/@class), ' topic/shortdesc ') and
+                          exists($element/parent::*[contains(@class, ' topic/abstract ')]/text()[normalize-space()])"/>
+  </xsl:function>
+
   <xsl:mode name="flatten"/>
+
+  <!-- Syntax diagrams and image maps have a fixed structure without paragraphs -->
+  <xsl:template match="*[tokenize(@class) = ('pr-d/syntaxdiagram', 'syntaxdiagram-d/syntaxdiagram', 'ut-d/imagemap')]"
+                mode="flatten" priority="200">
+    <xsl:copy-of select="."/>
+  </xsl:template>
 
   <xsl:template match="/">
     <xsl:apply-templates mode="flatten"/>

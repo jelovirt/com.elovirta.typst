@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE troubleshooting PUBLIC "-//OASIS//DTD DITA Troubleshooting//EN" "troubleshooting.dtd">
+<troubleshooting id="trouble"><title>Troubleshooting</title><troublebody><condition><p>CONDITION text</p></condition><troubleSolution><cause><p>CAUSE text</p></cause><remedy><responsibleParty>PARTY</responsibleParty><steps><step><cmd>Fix</cmd></step></steps></remedy></troubleSolution></troublebody></troubleshooting>

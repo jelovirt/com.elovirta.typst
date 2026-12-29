@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                xmlns:typ="com.elovirta.typst"
+                exclude-result-prefixes="xs typ"
+                version="3.0"
+                default-mode="model">
+
+  <xsl:mode name="model"/>
+
+  <!-- Abbreviated form -->
+
+  <xsl:key name="typ:abbreviated-form"
+           match="*[contains(@class, ' abbrev-d/abbreviated-form ')][not(ancestor::*[contains(@class, ' topic/title ')])]"
+           use="@href"/>
+
+  <!-- The first use in the text has the full form, and titles and other uses have the acronym -->
+  <xsl:template match="*[contains(@class, ' abbrev-d/abbreviated-form ')]" priority="40">
+    <xsl:variable name="entry" as="element()?"
+                  select="key('typ:element', typ:target-id(string(@href)))[contains(@class, ' glossentry/glossentry ')][1]"/>
+    <xsl:variable name="body" select="$entry/*[contains(@class, ' glossentry/glossBody ')]" as="element()?"/>
+    <xsl:variable name="term" select="$entry/*[contains(@class, ' glossentry/glossterm ')]" as="element()?"/>
+    <xsl:variable name="first" select="key('typ:abbreviated-form', @href)[1] is ." as="xs:boolean?"/>
+    <xsl:variable name="form" as="element()?"
+                  select="if ($first)
+                          then ($body/*[contains(@class, ' glossentry/glossSurfaceForm ')], $term)[1]
+                          else ($body/*[contains(@class, ' glossentry/glossAlt ')]
+                                     /*[contains(@class, ' glossentry/glossAcronym ') or
+                                        contains(@class, ' glossentry/glossAbbreviation ')], $term)[1]"/>
+    <emph>
+      <xsl:choose>
+        <xsl:when test="exists($form)">
+          <xsl:apply-templates select="$form/node()"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:apply-templates/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </emph>
+  </xsl:template>
+
+  <!-- Hazard statement -->
+
+  <xsl:template match="*[contains(@class, ' hazard-d/messagepanel ')]" priority="40">
+    <xsl:apply-templates select="*/node()"/>
+  </xsl:template>
+
+  <!-- Image map -->
+
+  <xsl:template match="*[contains(@class, ' ut-d/imagemap ')]" priority="40">
+    <xsl:variable name="image" as="element()?">
+      <xsl:apply-templates select="*[contains(@class, ' topic/image ')]"/>
+    </xsl:variable>
+    <xsl:variable name="label" as="attribute()?">
+      <xsl:apply-templates select="@id"/>
+    </xsl:variable>
+    <xsl:for-each select="$image">
+      <xsl:copy>
+        <xsl:copy-of select="@*"/>
+        <xsl:attribute name="block" select="'true'"/>
+        <xsl:copy-of select="$label"/>
+      </xsl:copy>
+    </xsl:for-each>
+    <xsl:variable name="links" as="element()*"
+                  select="*[contains(@class, ' ut-d/area ')]/*[contains(@class, ' topic/xref ')]"/>
+    <xsl:if test="exists($links)">
+      <enum>
+        <xsl:for-each select="$links">
+          <item>
+            <par>
+              <xsl:apply-templates select="."/>
+            </par>
+          </item>
+        </xsl:for-each>
+      </enum>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- Syntax diagram -->
+
+  <!-- Test if an element is a specific element of the programming or the syntax diagram domain -->
+  <xsl:function name="typ:is-syntax" as="xs:boolean">
+    <xsl:param name="element" as="element()"/>
+    <xsl:param name="names" as="xs:string*"/>
+    <xsl:sequence select="tokenize($element/@class) = ($names ! ('pr-d/' || ., 'syntaxdiagram-d/' || .))"/>
+  </xsl:function>
+
+  <xsl:variable name="syntax-groups" select="'groupseq', 'groupcomp', 'groupchoice'" as="xs:string*"/>
+
+  <xsl:variable name="syntax-blocks" select="'synblk', 'fragment'" as="xs:string*"/>
+
+  <xsl:template match="*[typ:is-syntax(., ('syntaxdiagram', $syntax-blocks))]" priority="40">
+    <xsl:call-template name="typ:group-title"/>
+    <xsl:for-each-group select="* except *[contains(@class, ' topic/title ') or contains(@class, ' topic/desc ') or
+                                           contains(@class, ' topic/fn ') and @id]"
+                        group-adjacent="typ:is-syntax(., $syntax-blocks)">
+      <xsl:choose>
+        <xsl:when test="current-grouping-key()">
+          <xsl:apply-templates select="current-group()"/>
+        </xsl:when>
+        <xsl:otherwise>
+          <par>
+            <xsl:for-each select="current-group()">
+              <xsl:if test="position() ne 1 and not(typ:is-syntax(., 'synnote'))">
+                <xsl:text> </xsl:text>
+              </xsl:if>
+              <xsl:apply-templates select="."/>
+            </xsl:for-each>
+          </par>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each-group>
+  </xsl:template>
+
+  <!-- Braces enclose a choice, and brackets enclose optional syntax -->
+  <xsl:template match="*[typ:is-syntax(., $syntax-groups)]" priority="40">
+    <xsl:variable name="group" select="." as="element()"/>
+    <xsl:variable name="repeat" select="*[typ:is-syntax(., 'repsep')]" as="element()?"/>
+    <xsl:call-template name="typ:optional-syntax">
+      <xsl:with-param name="content">
+        <xsl:if test="typ:is-syntax(., 'groupchoice')">
+          <xsl:text>{</xsl:text>
+        </xsl:if>
+        <xsl:for-each select="* except (*[contains(@class, ' topic/title ')], $repeat)">
+          <xsl:if test="position() ne 1 and not(typ:is-syntax(., 'synnote'))">
+            <xsl:value-of select="if (typ:is-syntax($group, 'groupchoice')) then ' | '
+                                  else if (typ:is-syntax($group, 'groupseq')) then ' '
+                                  else ''"/>
+          </xsl:if>
+          <xsl:apply-templates select="."/>
+        </xsl:for-each>
+        <xsl:if test="typ:is-syntax(., 'groupchoice')">
+          <xsl:text>}</xsl:text>
+        </xsl:if>
+        <xsl:if test="exists($repeat)">
+          <xsl:text> </xsl:text>
+          <xsl:apply-templates select="$repeat"/>
+          <xsl:text>…</xsl:text>
+        </xsl:if>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+
+  <xsl:template match="*[typ:is-syntax(., ('kwd', 'oper', 'delim', 'sep', 'repsep'))]" priority="40">
+    <xsl:call-template name="typ:optional-syntax">
+      <xsl:with-param name="content">
+        <raw>
+          <xsl:value-of select="normalize-space()"/>
+        </raw>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+
+  <xsl:template match="*[typ:is-syntax(., 'var')]" priority="40">
+    <xsl:call-template name="typ:optional-syntax">
+      <xsl:with-param name="content">
+        <emph>
+          <xsl:apply-templates/>
+        </emph>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+
+  <xsl:template match="*[typ:is-syntax(., 'synph')]/text()[normalize-space()]" priority="40">
+    <raw>
+      <xsl:value-of select="replace(., '\s+', ' ')"/>
+    </raw>
+  </xsl:template>
+
+  <!-- Write syntax in brackets if it is optional, and underline a default value -->
+  <xsl:template name="typ:optional-syntax">
+    <xsl:param name="content" as="node()*"/>
+    <xsl:choose>
+      <xsl:when test="@importance = 'optional'">
+        <xsl:text>[</xsl:text>
+        <xsl:sequence select="$content"/>
+        <xsl:text>]</xsl:text>
+      </xsl:when>
+      <xsl:when test="@importance = 'default'">
+        <underline>
+          <xsl:sequence select="$content"/>
+        </underline>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="$content"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="*[typ:is-syntax(., 'fragref')]" priority="40">
+    <xsl:variable name="target" select="key('typ:element', typ:target-id(string(@href)))[1]" as="element()?"/>
+    <xsl:text>&lt;</xsl:text>
+    <xsl:choose>
+      <xsl:when test="empty($target)">
+        <xsl:apply-templates/>
+      </xsl:when>
+      <xsl:otherwise>
+        <link label="{$target/@id}">
+          <xsl:choose>
+            <xsl:when test="normalize-space()">
+              <xsl:apply-templates/>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:value-of select="normalize-space($target/*[contains(@class, ' topic/title ')])"/>
+            </xsl:otherwise>
+          </xsl:choose>
+        </link>
+      </xsl:otherwise>
+    </xsl:choose>
+    <xsl:text>></xsl:text>
+  </xsl:template>
+
+</xsl:stylesheet>

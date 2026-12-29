@@ -71,18 +71,18 @@
     </x:scenario>
     <x:scenario label="ol">
        <x:context mode="model">
-        <ol class="- topic/ol "/>
+        <ol class="- topic/ol "><li class="- topic/li ">A</li></ol>
       </x:context>
       <x:expect label="enum">
-        <enum/>
+        <enum><item>A</item></enum>
       </x:expect>
     </x:scenario>
     <x:scenario label="ul">
        <x:context mode="model">
-        <ul class="- topic/ul "/>
+        <ul class="- topic/ul "><li class="- topic/li ">A</li></ul>
       </x:context>
       <x:expect label="list">
-        <list/>
+        <list><item>A</item></list>
       </x:expect>
     </x:scenario>
     <x:scenario label="li">
@@ -196,7 +196,71 @@
     </x:scenario>
     <x:scenario label="sl">
       <x:context mode="model"><sl class="- topic/sl "><sli class="- topic/sli "><p class="- topic/p ">A</p></sli></sl></x:context>
-      <x:expect label="model"><list><item><par>A</par></item></list></x:expect>
+      <x:expect label="model"><list marker="none"><item><par>A</par></item></list></x:expect>
+    </x:scenario>
+    <x:scenario label="boolean">
+      <x:context mode="model"><boolean class="- topic/boolean " state="yes"/></x:context>
+      <x:expect label="model">boolean: yes</x:expect>
+    </x:scenario>
+    <x:scenario label="lq with a source">
+      <x:context mode="model"><lq class="- topic/lq " reftitle="B" href="http://example.com/" scope="external"><p class="- topic/p ">A</p></lq></x:context>
+      <x:expect label="model"><quote block="true"><attribution><link dest="http://example.com/">B</link></attribution><par>A</par></quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with a source that is not in the output">
+      <x:context mode="model"><lq class="- topic/lq " reftitle="B" href="#x"><p class="- topic/p ">A</p></lq></x:context>
+      <x:expect label="model"><quote block="true"><attribution>B</attribution><par>A</par></quote></x:expect>
+    </x:scenario>
+    <x:scenario label="list without content">
+      <x:context mode="model"><ol class="- topic/ol taskreq-d/safety "><li class="- topic/li taskreq-d/nosafety "/></ol></x:context>
+      <x:expect label="model"></x:expect>
+    </x:scenario>
+    <x:scenario label="single step">
+      <x:context mode="model"><steps class="- topic/ol task/steps "><step class="- topic/li task/step "><cmd class="- topic/ph task/cmd ">A</cmd></step></steps></x:context>
+      <x:expect label="model"><par>A</par></x:expect>
+    </x:scenario>
+    <x:scenario label="figgroup">
+      <x:context mode="model"><figgroup class="- topic/figgroup "><title class="- topic/title ">A</title><p class="- topic/p ">B</p></figgroup></x:context>
+      <x:expect label="model"><par><strong>A</strong></par><par>B</par></x:expect>
+    </x:scenario>
+    <x:scenario label="section with spectitle">
+      <x:context mode="model"><section class="- topic/section " spectitle="A"><p class="- topic/p ">B</p></section></x:context>
+      <x:expect label="model"><heading level="1" outlined="false">A</heading><par>B</par></x:expect>
+    </x:scenario>
+    <x:scenario label="properties with missing cells">
+      <x:context mode="model"><properties class="- topic/simpletable reference/properties "><property class="- topic/strow reference/property "><proptype class="- topic/stentry reference/proptype "><p class="- topic/p ">A</p></proptype><propvalue class="- topic/stentry reference/propvalue "><p class="- topic/p ">B</p></propvalue></property><property class="- topic/strow reference/property "><propvalue class="- topic/stentry reference/propvalue "><p class="- topic/p ">C</p></propvalue></property></properties></x:context>
+      <x:expect label="model"><table columns="auto auto"><body><row><cell><par>A</par></cell><cell><par>B</par></cell></row><row><cell/><cell><par>C</par></cell></row></body></table></x:expect>
+    </x:scenario>
+    <x:scenario label="choice table without a header">
+      <x:context mode="model"><choicetable class="- topic/simpletable task/choicetable " keycol="1"><chrow class="- topic/strow task/chrow "><choption class="- topic/stentry task/choption ">A</choption><chdesc class="- topic/stentry task/chdesc ">B</chdesc></chrow></choicetable></x:context>
+      <x:expect label="model"><table columns="auto auto"><header><row><cell>Option</cell><cell>Description</cell></row></header><body><row><cell header="true">A</cell><cell>B</cell></row></body></table></x:expect>
+    </x:scenario>
+    <x:scenario label="image map">
+      <x:context mode="model"><imagemap class="+ topic/fig ut-d/imagemap "><image class="- topic/image " href="a.svg"/><area class="+ topic/figgroup ut-d/area "><coords class="+ topic/ph ut-d/coords ">0,0,1,1</coords><xref class="- topic/xref " href="http://example.com/" scope="external">A</xref></area></imagemap></x:context>
+      <x:expect label="model"><image src="a.svg" block="true"/><enum><item><par><link dest="http://example.com/">A</link></par></item></enum></x:expect>
+    </x:scenario>
+    <x:scenario label="syntax diagram">
+      <x:context mode="model"><syntaxdiagram class="+ topic/fig pr-d/syntaxdiagram "><title class="- topic/title ">D</title><groupseq class="+ topic/figgroup pr-d/groupseq "><kwd class="+ topic/keyword pr-d/kwd ">a</kwd><groupchoice class="+ topic/figgroup pr-d/groupchoice " importance="optional"><kwd class="+ topic/keyword pr-d/kwd ">b</kwd><kwd class="+ topic/keyword pr-d/kwd " importance="default">c</kwd></groupchoice><var class="+ topic/ph pr-d/var ">v</var></groupseq></syntaxdiagram></x:context>
+      <x:expect label="model"><par><strong>D</strong></par><par><raw>a</raw> [{<raw>b</raw> | <underline><raw>c</raw></underline>}] <emph>v</emph></par></x:expect>
+    </x:scenario>
+    <x:scenario label="abbreviated form">
+      <x:context mode="model" select="/map/p"><map class="- map/map "><p class="- topic/p "><abbreviated-form class="+ topic/term abbrev-d/abbreviated-form " keyref="g" href="#g"/> and <abbreviated-form class="+ topic/term abbrev-d/abbreviated-form " keyref="g" href="#g"/></p><gloss class="- topic/topic concept/concept glossentry/glossentry " id="g"><glossterm class="- topic/title concept/title glossentry/glossterm ">Term</glossterm><glossBody class="- topic/body concept/conbody glossentry/glossBody "><glossSurfaceForm class="- topic/p glossentry/glossSurfaceForm ">Term (T)</glossSurfaceForm><glossAlt class="- topic/section glossentry/glossAlt "><glossAcronym class="- topic/title glossentry/glossAcronym ">T</glossAcronym></glossAlt></glossBody></gloss></map></x:context>
+      <x:expect label="model"><par><link label="g"><emph>Term (T)</emph></link> and <link label="g"><emph>T</emph></link></par></x:expect>
+    </x:scenario>
+    <x:scenario label="key on a term">
+      <x:context mode="model"><term class="- topic/term " keyref="k" href="http://example.com/" scope="external">A</term></x:context>
+      <x:expect label="model"><link dest="http://example.com/"><emph>A</emph></link></x:expect>
+    </x:scenario>
+    <x:scenario label="markup names">
+      <x:context mode="model"><p class="- topic/p "><textentity class="+ topic/keyword markup-d/markupname xml-d/textentity ">a</textentity><numcharref class="+ topic/keyword markup-d/markupname xml-d/numcharref ">10</numcharref></p></x:context>
+      <x:expect label="model"><par><raw>&amp;a;</raw><raw>&amp;#10;</raw></par></x:expect>
+    </x:scenario>
+    <x:scenario label="titled list of links">
+      <x:context mode="model"><related-links class="- topic/related-links "><linklist class="- topic/linklist "><title class="- topic/title ">A</title><desc class="- topic/desc ">B</desc><link class="- topic/link " href="http://example.com/" scope="external"><linktext class="- topic/linktext ">C</linktext><desc class="- topic/desc ">D</desc></link><linkinfo class="- topic/linkinfo ">E</linkinfo></linklist></related-links></x:context>
+      <x:expect label="model"><par><strong>A</strong></par><par>B</par><list><item><par><link dest="http://example.com/">C</link></par><par>D</par></item></list><par>E</par></x:expect>
+    </x:scenario>
+    <x:scenario label="svgref">
+      <x:context mode="model"><svg-container class="+ topic/foreign svg-d/svg-container "><svgref class="+ topic/xref svg-d/svgref " href="a.svg"/></svg-container></x:context>
+      <x:expect label="model"><image src="a.svg"/></x:expect>
     </x:scenario>
     <x:scenario label="step with importance">
       <x:context mode="model"><step class="+ topic/li task/step " importance="optional"><cmd class="+ topic/ph task/cmd ">A</cmd></step></x:context>

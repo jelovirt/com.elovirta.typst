@@ -14,11 +14,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.QName;
 import net.sf.saxon.s9api.SaxonApiException;
+import net.sf.saxon.s9api.XdmAtomicValue;
 import net.sf.saxon.s9api.streams.Predicates;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -56,6 +59,18 @@ class CompileTest {
   @MethodSource("fixtures")
   void compilesWithLimitedContents(Path fixture) throws Exception {
     assertCompiles(fixture, withSetting("contents-depth", "12", "1"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("fixtures")
+  void compilesWithDraftsAndTaskTitles(Path fixture) throws Exception {
+    assertCompiles(fixture, Files.readString(TEMPLATE), Map.of("args.draft", "yes", "args.gen.task.lbl", "YES"));
+    if (fixture.endsWith("elements.xml")) {
+      var typ = Files.readString(temp.resolve("document.typ"));
+      for (var text : List.of("DRAFTCOMMENT", "CLEANUP", "[task\\_prereq]", "[task\\_procedure]")) {
+        assertTrue(typ.contains(text), text);
+      }
+    }
   }
 
   @ParameterizedTest
@@ -120,7 +135,7 @@ class CompileTest {
     }
     assumeTrue(isTypstInstalled(), "typst is not on PATH");
     var typ = root.resolve("document.typ");
-    convert(merged, typ);
+    convert(merged, typ, Map.of());
     Files.writeString(root.resolve("template.typ"), Files.readString(TEMPLATE));
     assertTypstCompiles(typ);
   }
@@ -133,9 +148,13 @@ class CompileTest {
   }
 
   private void assertCompiles(Path fixture, String template) throws Exception {
+    assertCompiles(fixture, template, Map.of());
+  }
+
+  private void assertCompiles(Path fixture, String template, Map<String, String> parameters) throws Exception {
     assumeTrue(isTypstInstalled(), "typst is not on PATH");
     var typ = temp.resolve("document.typ");
-    convert(fixture, typ);
+    convert(fixture, typ, parameters);
     Files.writeString(temp.resolve("template.typ"), template);
     Files.copy(Path.of("test/dita/images/box.svg"), temp.resolve("box.svg"));
     assertTypstCompiles(typ);
@@ -155,12 +174,18 @@ class CompileTest {
     assertEquals(0, exit, () -> read(log) + "\n" + read(typ.toFile()));
   }
 
-  private static void convert(Path merged, Path typ) throws SaxonApiException {
+  private static void convert(Path merged, Path typ, Map<String, String> parameters) throws SaxonApiException {
     var processor = new Processor(false);
     var stylesheet = Stylesheets.newCompiler(processor).compile(new File("xsl/topic2typ.xsl"));
     var source = processor.newDocumentBuilder().build(new StreamSource(merged.toFile()));
     var transformer = stylesheet.load30();
     transformer.setGlobalContextItem(source);
+    transformer.setStylesheetParameters(
+      parameters
+        .entrySet()
+        .stream()
+        .collect(Collectors.toMap(entry -> new QName(entry.getKey()), entry -> new XdmAtomicValue(entry.getValue())))
+    );
     transformer.applyTemplates(source, transformer.newSerializer(typ.toFile()));
   }
 

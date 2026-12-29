@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA Reference//EN" "reference.dtd">
+<reference id="links"><title>Links <term keyref="k">TITLETERM</term></title><shortdesc>GENSHORT</shortdesc><refbody>
+<section id="s1" spectitle="Spec"><p>To <xref href="#links/fg">FG</xref> <xref href="#links/s1"/> <xref href="#links/dg">DG</xref> <xref href="#links/fr1">FR</xref> <xref href="#links/hz">HZ</xref> <xref href="#links/lq1">LQ</xref> <xref href="#links/sli1">SLI</xref> <xref href="#links/im">IM</xref> <xref href="#links/pr">PROP</xref></p>
+<p>Key <keyword keyref="k"/>, <ph keyref="k">PHKEY</ph>, <cmdname keyref="k">CMDKEY</cmdname>, <uicontrol keyref="k">UIKEY</uicontrol>, <xref keyref="k"><keyword keyref="k">INXREF</keyword></xref>, <cite keyref="t">CITEKEY</cite></p>
+<lq id="lq1" href="links.dita" type="reference">LQ internal</lq><sl><sli id="sli1">S1</sli><sli>S2</sli></sl>
+<fig><title>F</title><figgroup id="fg"><title>FGT</title></figgroup></fig>
+<imagemap id="im"><image href="../images/box.svg"/><area><shape>rect</shape><coords>0,0,1,1</coords><xref href="#links/s1"/></area></imagemap>
+<syntaxdiagram id="dg"><title>D</title><groupcomp><kwd>a</kwd><synnoteref href="#links/sn"/><fragref href="#links/fr1"/></groupcomp><fragment id="fr1"><title>FRAG1</title><groupseq><kwd>x</kwd></groupseq></fragment><synnote id="sn" callout="2">SYNREF</synnote></syntaxdiagram>
+<hazardstatement id="hz" type="caution"><messagepanel><typeofhazard>T</typeofhazard><howtoavoid>L1</howtoavoid></messagepanel></hazardstatement>
+<svg-container><svgref href="../images/box.svg" format="svg"/></svg-container>
+<p>Fn<fn>one</fn> and<fn callout="*">star</fn> and<fn>two</fn></p>
+<ol><li>one<ol><li>two<ol><li>three<ol><li>four</li></ol></li></ol></li></ol></li></ol>
+<table rowheader="firstcol"><tgroup cols="2"><colspec colname="a"/><colspec colname="b"/><tbody><row><entry morerows="1">HEAD</entry><entry>x</entry></row><row><entry>y</entry></row></tbody></tgroup></table>
+</section>
+<properties id="pr"><prophead><propvaluehd>VH</propvaluehd><propdeschd>DH</propdeschd></prophead><property><proptype>t</proptype><propvalue>v</propvalue></property></properties>
+<properties><property><propdesc>only desc</propdesc></property></properties>
+<simpletable keycol="2"><sthead><stentry>H1</stentry><stentry>H2</stentry></sthead><strow><stentry>a</stentry><stentry>KEY</stentry></strow></simpletable>
+</refbody><related-links><link href="http://example.com/z" scope="external" format="html"><linktext>Z</linktext></link><linklist collection-type="sequence"><title>Seq</title><link href="target.dita"/></linklist></related-links></reference>

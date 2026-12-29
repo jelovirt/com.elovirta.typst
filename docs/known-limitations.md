@@ -5,12 +5,12 @@
 | Content | Result | Warning in the log |
 |---|---|---|
 | Generated glossary list in a bookmap: `glossarylist` without `href` | Left out | Yes |
-| MathML, and other `foreign` or `unknown` content except embedded SVG | Left out | Yes |
-| `svgref`, a reference to an SVG file in an `svg-container` | Left out | Yes |
+| MathML, and other `foreign` or `unknown` content except SVG | Left out | Yes |
 | Embedded SVG in a publication of a single topic, without a map | Left out | Yes |
 | `object`, such as video | Left out, including its description | No |
-| `draft-comment` and `required-cleanup` | Always left out | No |
-| Image maps | Image without clickable areas | No |
+| `longdescref` and `longquoteref` | Left out | No |
+| Image maps | Image with a numbered list of the links, without clickable areas | No |
+| Syntax diagrams | Text with brackets for optional syntax and braces for choices, not a railroad diagram | No |
 | DITAVAL flagging, such as colors and revision bars. Filtering works. | Content without flags | Yes |
 
 ## Index

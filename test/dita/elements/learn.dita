@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE learningAssessment PUBLIC "-//OASIS//DTD DITA Learning Assessment//EN" "learningAssessment.dtd">
+<learningAssessment id="la"><title>Assess</title><learningAssessmentbody><lcIntro>LCINTRO</lcIntro><lcObjectives><lcObjectivesStem>STEM</lcObjectivesStem><lcObjectivesGroup><lcObjective>OBJ</lcObjective></lcObjectivesGroup></lcObjectives><lcDuration><title>Dur</title><lcTime value="10"/></lcDuration>
+<lcInteraction>
+<lcTrueFalse2 id="tf"><lcQuestion2>Q1?</lcQuestion2><lcAnswerOptionGroup2><lcAnswerOption2><lcAnswerContent2>True</lcAnswerContent2><lcCorrectResponse2/></lcAnswerOption2><lcAnswerOption2><lcAnswerContent2>False</lcAnswerContent2></lcAnswerOption2></lcAnswerOptionGroup2><lcFeedbackCorrect2>FBC</lcFeedbackCorrect2></lcTrueFalse2>
+<lcMatching2 id="m"><lcQuestion2>Q2?</lcQuestion2><lcMatchTable2><lcMatchingPair2><lcItem2>I1</lcItem2><lcMatchingItem2>M1</lcMatchingItem2></lcMatchingPair2></lcMatchTable2></lcMatching2>
+<lcSequencing2 id="sq"><lcQuestion2>Q3?</lcQuestion2><lcSequenceOptionGroup2><lcSequenceOption2><lcAnswerContent2>SO1</lcAnswerContent2><lcSequence2 value="1"/></lcSequenceOption2></lcSequenceOptionGroup2></lcSequencing2>
+<lcHotspot2 id="hs"><lcQuestion2>Q4?</lcQuestion2><lcHotspotMap2><image href="../images/box.svg"/><lcArea2><lcAreaShape2>rect</lcAreaShape2><lcAreaCoords2>0,0,1,1</lcAreaCoords2><lcCorrectResponse2/></lcArea2></lcHotspotMap2></lcHotspot2>
+</lcInteraction></learningAssessmentbody></learningAssessment>

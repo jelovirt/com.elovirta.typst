@@ -36,7 +36,7 @@
   <xsl:template name="blocks">
     <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:variable name="container" select="." as="element()"/>
-    <xsl:for-each-group select="node()"
+    <xsl:for-each-group select="node() except attribution"
                         group-adjacent="if (typ:is-block(.)) then generate-id(.) else ''">
       <xsl:if test="position() ne 1">
         <xsl:value-of select="if ($container/self::item and self::*[self::list | self::enum])
@@ -136,7 +136,13 @@
   </xsl:template>
 
   <xsl:template match="quote[@block = 'true']">
-    <xsl:text>#quote(block: true)</xsl:text>
+    <xsl:text>#quote(block: true</xsl:text>
+    <xsl:for-each select="attribution">
+      <xsl:text>, attribution: [</xsl:text>
+      <xsl:apply-templates/>
+      <xsl:text>]</xsl:text>
+    </xsl:for-each>
+    <xsl:text>)</xsl:text>
     <xsl:call-template name="body-block"/>
     <xsl:call-template name="label-if-referenced"/>
   </xsl:template>
@@ -252,6 +258,15 @@
     </xsl:for-each>
   </xsl:template>
 
+  <xsl:template match="list[@marker = 'none']" priority="10">
+    <xsl:text>#list(marker: none, body-indent: 0pt</xsl:text>
+    <xsl:for-each select="item">
+      <xsl:text>, </xsl:text>
+      <xsl:call-template name="content-block"/>
+    </xsl:for-each>
+    <xsl:text>)</xsl:text>
+  </xsl:template>
+
   <xsl:template match="list/item">
     <xsl:text>- </xsl:text>
     <xsl:call-template name="anchor"/>
@@ -312,7 +327,7 @@
                   select="(@colspan, @rowspan, @align) ! (name() || ': ' || .)"/>
     <xsl:variable name="content">
       <!-- Typst ignores show rules for table.header in PDF output, so the template styles each header cell -->
-      <xsl:if test="ancestor::header">header-cell</xsl:if>
+      <xsl:if test="ancestor::header or @header">header-cell</xsl:if>
       <xsl:call-template name="content-block"/>
     </xsl:variable>
     <xsl:choose>
@@ -471,7 +486,14 @@
 
   <xsl:template match="footnote">
     <xsl:text>#footnote</xsl:text>
+    <xsl:if test="@callout">
+      <xsl:value-of select="'(numbering: _ => [' || typ:escape(@callout) || '])'"/>
+    </xsl:if>
     <xsl:call-template name="content-block"/>
+    <!-- A footnote with a callout does not use a number -->
+    <xsl:if test="@callout">
+      <xsl:text>#counter(footnote).update(n => n - 1)</xsl:text>
+    </xsl:if>
     <xsl:call-template name="end-call"/>
   </xsl:template>
 

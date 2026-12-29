@@ -28,6 +28,8 @@ dita --input=book.ditamap --format=typst
 | `typst.exec` | Typst compiler, as a name on the `PATH` or as an absolute path. | `typst` |
 | `typst.template` | Typst template file that sets the layout and styles. | `resources/template.typ` |
 | `typst.keep.source` | Copy the Typst source, template, and images to the `typst` directory in the output directory. | `no` |
+| `args.draft` | Include `draft-comment` and `required-cleanup`. | `no` |
+| `args.gen.task.lbl` | Generate titles for the sections of a task, such as "Before you begin": `YES` or `NO`. | `NO` |
 | `org.dita.index.skip` | Leave out the index. | `no` |
 | `args.output.base` | Name of the PDF file, without the extension. | Name of the input file |
 
@@ -108,7 +110,7 @@ To test the whole process, publish the source files in `test/dita`:
 | 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
 | 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
 | 3 | `xsl/utils.xsl`, mode `flatten` | Blocks moved out of paragraphs |
-| 4 | `xsl/topic2model.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
+| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
 | 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
 | 6 | `xsl/model2typ.xsl` | Typst markup |
 | 7 | `typst compile` | PDF |
@@ -121,6 +123,6 @@ The Typst markup has an invisible marker for each index term. The template funct
 
 1. Add a scenario to `test/topic2model.xspec`, and a template to `xsl/topic2model.xsl` that converts the DITA element to a model element.
 2. If the model element is new, add a scenario to `test/model2typ.xspec`, and a template to `xsl/model2typ.xsl` that writes the Typst markup. Add new block elements to the `typ:is-block` function.
-3. Add the element to a topic in `test/dita`, and check the PDF.
+3. Add the element to a topic in `test/dita/elements`, publish `elements.ditamap`, and check the PDF. To compare, publish it with `--format=pdf`.
 
 See the [Typst reference](https://typst.app/docs/reference/) for the markup.

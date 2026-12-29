@@ -20,11 +20,13 @@
           <xsl:apply-templates select="@id"/>
           <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
           <content>
+            <xsl:call-template name="typ:description"/>
             <xsl:apply-templates select="*[contains(@class, ' topic/tgroup ')]"/>
           </content>
         </figure>
       </xsl:when>
       <xsl:otherwise>
+        <xsl:call-template name="typ:description"/>
         <xsl:apply-templates select="*[contains(@class, ' topic/tgroup ')]"/>
       </xsl:otherwise>
     </xsl:choose>
@@ -82,6 +84,9 @@
       <xsl:if test="exists($alignment)">
         <xsl:attribute name="align" select="$alignment" separator=" + "/>
       </xsl:if>
+      <xsl:if test="$tgroup/../@rowheader = 'firstcol' and exists($names) and (@colname, @namest) = $names[1]">
+        <xsl:attribute name="header" select="'true'"/>
+      </xsl:if>
       <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
       <xsl:apply-templates/>
     </cell>
@@ -110,9 +115,49 @@
 
   <!-- Simple table -->
 
+  <!-- Columns that a properties table uses. Rows can leave out cells. -->
+  <xsl:function name="typ:property-columns" as="xs:string*">
+    <xsl:param name="table" as="element()"/>
+    <xsl:sequence select="('type', 'value', 'desc')
+                          [some $entry in $table/*/* satisfies typ:is-property-column($entry, .)]"/>
+  </xsl:function>
+
+  <xsl:function name="typ:is-property-column" as="xs:boolean">
+    <xsl:param name="entry" as="element()"/>
+    <xsl:param name="column" as="xs:string"/>
+    <xsl:sequence select="tokenize($entry/@class) = ('reference/prop' || $column, 'reference/prop' || $column || 'hd')"/>
+  </xsl:function>
+
+  <xsl:template match="*[contains(@class, ' reference/properties ')]
+                       /*[contains(@class, ' topic/sthead ') or contains(@class, ' topic/strow ')]"
+                mode="cells">
+    <xsl:variable name="row" select="." as="element()"/>
+    <xsl:for-each select="typ:property-columns(..)">
+      <xsl:variable name="cells" as="element()*">
+        <xsl:apply-templates select="$row/*[typ:is-property-column(., current())]"/>
+      </xsl:variable>
+      <xsl:choose>
+        <xsl:when test="exists($cells)">
+          <cell>
+            <xsl:sequence select="$cells/@*, $cells/node()"/>
+          </cell>
+        </xsl:when>
+        <xsl:otherwise>
+          <cell/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="*" mode="cells">
+    <xsl:apply-templates select="*[contains(@class, ' topic/stentry ')]"/>
+  </xsl:template>
+
   <xsl:template match="*[contains(@class, ' topic/simpletable ')]">
     <xsl:variable name="columns" as="xs:integer"
-                  select="max((1, * ! sum(*[contains(@class, ' topic/stentry ')] ! (@colspan, 1)[1] ! xs:integer(.))))"/>
+                  select="if (contains(@class, ' reference/properties '))
+                          then max((1, count(typ:property-columns(.))))
+                          else max((1, * ! sum(*[contains(@class, ' topic/stentry ')] ! (@colspan, 1)[1] ! xs:integer(.))))"/>
     <xsl:variable name="widths" select="tokenize(@relcolwidth)" as="xs:string*"/>
     <xsl:variable name="table" as="element()">
       <table>
@@ -124,6 +169,18 @@
           <xsl:apply-templates select="@id"/>
         </xsl:if>
         <xsl:apply-templates select="*[contains(@class, ' topic/sthead ')]"/>
+        <xsl:if test="contains(@class, ' task/choicetable ') and empty(*[contains(@class, ' topic/sthead ')])">
+          <header>
+            <row>
+              <cell>
+                <xsl:value-of select="typ:variable(., 'Option')"/>
+              </cell>
+              <cell>
+                <xsl:value-of select="typ:variable(., 'Description')"/>
+              </cell>
+            </row>
+          </header>
+        </xsl:if>
         <body>
           <xsl:apply-templates select="*[contains(@class, ' topic/strow ')]"/>
         </body>
@@ -153,20 +210,23 @@
   <xsl:template match="*[contains(@class, ' topic/sthead ')]">
     <header>
       <row>
-        <xsl:apply-templates select="*[contains(@class, ' topic/stentry ')]"/>
+        <xsl:apply-templates select="." mode="cells"/>
       </row>
     </header>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/strow ')]">
     <row>
-      <xsl:apply-templates select="*[contains(@class, ' topic/stentry ')]"/>
+      <xsl:apply-templates select="." mode="cells"/>
     </row>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/stentry ')]">
     <cell>
       <xsl:copy-of select="@rowspan, @colspan"/>
+      <xsl:if test="../../@keycol = string(count(preceding-sibling::*) + 1)">
+        <xsl:attribute name="header" select="'true'"/>
+      </xsl:if>
       <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
       <xsl:apply-templates/>
     </cell>

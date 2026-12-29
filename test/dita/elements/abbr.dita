@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="abbr"><title>Abbreviated</title><conbody><p>First <abbreviated-form keyref="abs"/> and second <abbreviated-form keyref="abs"/>, term <term keyref="abs"/>.</p></conbody></concept>

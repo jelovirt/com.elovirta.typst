@@ -65,6 +65,18 @@
     <x:context><quote block="true"><par>Text</par></quote></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#quote(block: true)[&#xA;Text&#xA;]'"/>
   </x:scenario>
+  <x:scenario label="block quote with a source">
+    <x:context><quote block="true"><attribution>A</attribution><par>Text</par></quote></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#quote(block: true, attribution: [A])[&#xA;Text&#xA;]'"/>
+  </x:scenario>
+  <x:scenario label="list without markers">
+    <x:context><list marker="none"><item><par>a</par></item><item><par>b</par></item></list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#list(marker: none, body-indent: 0pt, [a], [b])'"/>
+  </x:scenario>
+  <x:scenario label="footnote with a callout">
+    <x:context><par>a<footnote callout="*"><par>b</par></footnote></par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#footnote(numbering: _ => [\*])[b]#counter(footnote).update(n => n - 1)'"/>
+  </x:scenario>
   <x:scenario label="outline">
     <x:context><outline target="table" title="Taulukko"/></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#list-of-tables(title: [Taulukko])'"/>

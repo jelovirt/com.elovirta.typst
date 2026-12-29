@@ -126,6 +126,11 @@
   )
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)
+  set enum(full: true, numbering: (..numbers) => {
+    let formats = ("1.", "a.", "i.")
+    let level = numbers.pos().len()
+    numbering(formats.at(calc.rem(level - 1, formats.len())), numbers.pos().last())
+  })
   set table(stroke: 0.5pt + luma(150), align: start)
   show table: set par(justify: false)
   // Keep bullets and numbers next to the text in a cell that isn't aligned to the start.

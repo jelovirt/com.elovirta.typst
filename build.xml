@@ -94,6 +94,8 @@
             in="${typst.input}"
             out="${typst.output}">
         <param name="include.rellinks" expression="${include.rellinks}" if:set="include.rellinks"/>
+        <param name="args.draft" expression="${args.draft}" if:set="args.draft"/>
+        <param name="args.gen.task.lbl" expression="${args.gen.task.lbl}" if:set="args.gen.task.lbl"/>
       </xslt>
     </pipeline>
   </target>
