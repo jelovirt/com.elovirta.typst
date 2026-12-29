@@ -37,10 +37,12 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | Function | Used for |
 |---|---|
 | `document-template(title, subtitle, authors, lang, region, toc, body)` | Whole document, in a show rule |
-| `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Lists in a bookmap |
+| `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Table of contents, and lists in a bookmap |
 | `note(type, label, body)` | Notes |
 | `header-cell(body)` | Content of table header cells |
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
+
+To add a brief table of contents before the full one, set `brief-contents-depth` in the template to the number of heading levels to show, such as `1` or `2`. To change or translate its title, set `brief-contents-title`.
 
 The plug-in copies only the template file, so the template cannot import other local files.
 

@@ -4,6 +4,22 @@
 // parameter to the copy. The generated document calls every function in this
 // file that is marked as required, so a custom template must define them.
 
+// Setting. Number of heading levels in a brief table of contents that comes
+// before the full one, for example 1 or 2. Use none for no brief contents.
+#let brief-contents-depth = none
+
+// Setting. Title of the brief table of contents. Typst doesn't translate it.
+#let brief-contents-title = [Contents at a glance]
+
+// Required. Table of contents, for both maps and bookmaps.
+#let table-of-contents() = {
+  if brief-contents-depth != none {
+    outline(title: brief-contents-title, depth: brief-contents-depth)
+    pagebreak(weak: true)
+  }
+  outline()
+}
+
 // Required. Applies the document layout.
 //
 // - title (content): Title of the map, or of the first topic.
@@ -76,15 +92,14 @@
   counter(page).update(1)
 
   if toc {
-    outline()
+    table-of-contents()
   }
   body
 }
 
-// Required. Lists of contents in a bookmap.
+// Required. Lists of figures and tables in a bookmap.
 //
 // - title (content): Localized label of a figure or a table.
-#let table-of-contents() = outline()
 #let list-of-figures(title: auto) = outline(title: title, target: figure.where(kind: image))
 #let list-of-tables(title: auto) = outline(title: title, target: figure.where(kind: table))
 

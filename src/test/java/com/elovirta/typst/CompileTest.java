@@ -1,6 +1,7 @@
 package com.elovirta.typst;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
@@ -18,6 +19,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** Checks that the Typst compiler accepts the output, which a comparison of strings can't tell. */
 class CompileTest {
 
+  private static final Path TEMPLATE = Path.of("resources/template.typ");
+
   @TempDir
   private Path temp;
 
@@ -30,10 +33,23 @@ class CompileTest {
   @ParameterizedTest
   @MethodSource("fixtures")
   void compiles(Path fixture) throws Exception {
+    assertCompiles(fixture, Files.readString(TEMPLATE));
+  }
+
+  @ParameterizedTest
+  @MethodSource("fixtures")
+  void compilesWithBriefContents(Path fixture) throws Exception {
+    var template = Files.readString(TEMPLATE);
+    var changed = template.replace("#let brief-contents-depth = none", "#let brief-contents-depth = 1");
+    assertNotEquals(template, changed, "setting not found in template");
+    assertCompiles(fixture, changed);
+  }
+
+  private void assertCompiles(Path fixture, String template) throws Exception {
     assumeTrue(isTypstInstalled(), "typst is not on PATH");
     var typ = temp.resolve("document.typ");
     convert(fixture, typ);
-    Files.copy(Path.of("resources/template.typ"), temp.resolve("template.typ"));
+    Files.writeString(temp.resolve("template.typ"), template);
     Files.copy(Path.of("test/dita/images/box.svg"), temp.resolve("box.svg"));
 
     var log = temp.resolve("typst.log").toFile();
