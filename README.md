@@ -54,6 +54,8 @@ To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watc
 
 ## Develop
 
+Development requires Java 17. With [SDKMAN!](https://sdkman.io/), run `sdk env` to use the version in `.sdkmanrc`.
+
 Run the tests with `./gradlew test`. Tests that compile the output are skipped if `typst` is not on the `PATH`.
 
 The conversion has these steps:
