@@ -9,10 +9,10 @@ DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
 
 ## Install
 
-Copy or link this directory to the `plugins` directory of DITA-OT, and run:
+[Build the plug-in](#build), and install the ZIP file:
 
 ```shell
-dita install
+dita install build/distributions/com.elovirta.typst-0.1.0.zip
 ```
 
 ## Usage
@@ -52,15 +52,65 @@ To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watc
 - A missing image file stops the build.
 - Lists of figures and tables use the titles "Figure" and "Table" in the document language.
 
+## Build
+
+Building requires Java 17. With [SDKMAN!](https://sdkman.io/), run `sdk env` to use the Java and Gradle versions in `.sdkmanrc`.
+
+```shell
+./gradlew dist
+```
+
+The ZIP file is written to `build/distributions`. The version number comes from `plugin.xml`.
+
 ## Develop
 
-Development requires Java 17. With [SDKMAN!](https://sdkman.io/), run `sdk env` to use the version in `.sdkmanrc`.
+### Set up
 
-Run the tests with `./gradlew test`. Tests that compile the output are skipped if `typst` is not on the `PATH`.
+Link the working directory to DITA-OT, so that you don't have to install the plug-in after each change:
 
-The conversion has these steps:
+```shell
+ln -s "$PWD" <dita-ot>/plugins/com.elovirta.typst
+<dita-ot>/bin/dita install
+```
 
-1. `topicmerge.xsl` merges the map and topics.
-2. `utils.xsl` (mode `flatten`) moves blocks out of paragraphs.
-3. `topic2model.xsl` converts DITA to a model that is close to Typst elements.
-4. `model2typ.xsl` writes the model as Typst markup.
+Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run `dita`. After you change `plugin.xml`, run `dita install` again.
+
+### Test
+
+```shell
+./gradlew test
+```
+
+| Tests | Purpose |
+|---|---|
+| `test/*.xspec` | XSpec tests for the stylesheets |
+| `test/fixtures/*.xml` | Merged DITA files that are converted and compiled with Typst. Skipped if `typst` is not on the `PATH`. |
+
+The tests don't need DITA-OT. `test/stub` replaces the DITA-OT stylesheets that the plug-in imports.
+
+To test the whole process, publish the source files in `test/dita`:
+
+```shell
+<dita-ot>/bin/dita --input=test/dita/book.ditamap --format=typst --output=out --typst.keep.source=yes
+```
+
+### How the conversion works
+
+| Step | File | Result |
+|---|---|---|
+| 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file |
+| 2 | `xsl/utils.xsl`, mode `flatten` | Blocks moved out of paragraphs |
+| 3 | `xsl/topic2model.xsl`, `xsl/table.xsl` | Model with elements that are close to Typst elements |
+| 4 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
+| 5 | `xsl/model2typ.xsl` | Typst markup |
+| 6 | `typst compile` | PDF |
+
+`xsl/topic2typ.xsl` runs steps 2–5, and `build.xml` runs the whole process.
+
+### Add support for an element
+
+1. Add a scenario to `test/topic2model.xspec`, and a template to `xsl/topic2model.xsl` that converts the DITA element to a model element.
+2. If the model element is new, add a scenario to `test/model2typ.xspec`, and a template to `xsl/model2typ.xsl` that writes the Typst markup. Add new block elements to the `typ:is-block` function.
+3. Add the element to a topic in `test/dita`, and check the PDF.
+
+See the [Typst reference](https://typst.app/docs/reference/) for the markup.

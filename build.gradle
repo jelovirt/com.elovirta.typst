@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.elovirta.dita'
-version = '0.1.0'
+version = new groovy.xml.XmlSlurper().parse(file('plugin.xml')).@version.text()
 
 java {
     toolchain {
@@ -44,4 +44,15 @@ test {
         events 'failed', 'skipped'
         exceptionFormat = 'full'
     }
+}
+
+tasks.register('dist', Zip) {
+    group = 'distribution'
+    description = 'Package the plug-in as a ZIP file that DITA-OT can install.'
+    from('.') {
+        include 'plugin.xml', 'build.xml', 'LICENSE', 'README.md', 'resources/**', 'xsl/**'
+        exclude '**/.DS_Store'
+    }
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    archiveFileName = "${project.name}-${project.version}.zip"
 }
