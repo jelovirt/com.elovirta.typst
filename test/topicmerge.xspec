@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+               xmlns:svg="http://www.w3.org/2000/svg"
+               stylesheet="../xsl/topicmerge.xsl">
+
+  <x:scenario label="Embedded SVG">
+    <x:scenario label="in block content is a block image with the ID of the container">
+      <x:context><body class="- topic/body "><svg-container class="+ topic/foreign svg-d/svg-container " id="c"><svg:svg/></svg-container></body></x:context>
+      <x:expect label="image" test="count($x:result/*) = 1 and
+                                    $x:result/image[@class = '- topic/image '][@placement = 'break'][@id = '_Connect_42_c'][ends-with(@href, '.svg')]"/>
+    </x:scenario>
+    <x:scenario label="in a paragraph is an inline image">
+      <x:context><p class="- topic/p ">A <foreign class="- topic/foreign "><svg:svg/></foreign> B</p></x:context>
+      <x:expect label="image" test="$x:result/image/@placement = 'inline' and empty($x:result/foreign)"/>
+    </x:scenario>
+    <x:scenario label="next to text in a section is an inline image">
+      <x:context><section class="- topic/section ">A <foreign class="- topic/foreign "><svg:svg/></foreign></section></x:context>
+      <x:expect label="image" test="$x:result/image/@placement = 'inline'"/>
+    </x:scenario>
+    <x:scenario label="more than one in a container">
+      <x:context><fig class="- topic/fig "><svg-container class="+ topic/foreign svg-d/svg-container " id="c"><svg:svg/><svg:svg/></svg-container></fig></x:context>
+      <x:expect label="images" test="count($x:result/image) = 2 and count(distinct-values($x:result/image/@href)) = 2 and
+                                     count($x:result/image/@id) = 1"/>
+    </x:scenario>
+    <x:scenario label="keeps other content in the foreign element">
+      <x:context><body class="- topic/body "><foreign class="- topic/foreign " id="f"><svg:svg/><math xmlns="http://www.w3.org/1998/Math/MathML"/></foreign></body></x:context>
+      <x:expect label="image and foreign" test="exists($x:result/image) and
+                                                $x:result/foreign[empty(@id)][count(*) = 1]/*:math"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="MathML is not changed">
+    <x:context><foreign class="- topic/foreign "><math xmlns="http://www.w3.org/1998/Math/MathML"/></foreign></x:context>
+    <x:expect label="foreign" test="exists($x:result/self::foreign/*:math) and empty($x:result//image)"/>
+  </x:scenario>
+</x:description>

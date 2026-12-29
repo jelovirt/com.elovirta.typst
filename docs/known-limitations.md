@@ -5,7 +5,9 @@
 | Content | Result | Warning in the log |
 |---|---|---|
 | Generated glossary list in a bookmap: `glossarylist` without `href` | Left out | Yes |
-| MathML, embedded SVG, and other `foreign` or `unknown` content | Left out | Yes |
+| MathML, and other `foreign` or `unknown` content except embedded SVG | Left out | Yes |
+| `svgref`, a reference to an SVG file in an `svg-container` | Left out | Yes |
+| Embedded SVG in a publication of a single topic, without a map | Left out | Yes |
 | `object`, such as video | Left out, including its description | No |
 | `draft-comment` and `required-cleanup` | Always left out | No |
 | Image maps | Image without clickable areas | No |
@@ -27,6 +29,7 @@
 
 - Images must be local PNG, JPEG, GIF, SVG, WebP, or PDF files. For other images, the output has the alternative text.
 - A missing or damaged image file stops the build.
+- DITA-OT 4.4.2 stops the build if embedded SVG has an `xlink:href` attribute, such as in a `use` element. This happens before the plug-in runs. References such as `url(#id)` work.
 
 ## Tables and code
 

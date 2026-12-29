@@ -24,6 +24,8 @@ Second line</lines>
     <section id="section"><title>Section title</title>Text without a paragraph.<p>Section paragraph.</p></section>
     <example id="example"><title>Example title</title>
       <fig id="figure"><title>Figure title</title><desc>Figure description.</desc><image href="../images/box.svg" width="2in"/></fig>
+      <fig id="embedded"><title>Embedded SVG</title><svg-container><svg:svg xmlns:svg="http://www.w3.org/2000/svg" width="120" height="40" viewBox="0 0 120 40"><svg:defs><svg:linearGradient id="gradient"><svg:stop offset="0" stop-color="#e44"/><svg:stop offset="1" stop-color="#44e"/></svg:linearGradient></svg:defs><svg:rect width="120" height="40" fill="url(#gradient)"/><svg:text x="60" y="25" text-anchor="middle" font-size="14" fill="white">Embedded</svg:text></svg:svg></svg-container></fig>
+      <p>An inline <svg-container><svg:svg xmlns:svg="http://www.w3.org/2000/svg" width="10" height="10"><svg:circle cx="5" cy="5" r="5" fill="#090"/></svg:svg></svg-container> circle.</p>
     </example>
   </conbody>
 </concept>

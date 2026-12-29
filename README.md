@@ -89,6 +89,7 @@ Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run
 |---|---|
 | `test/*.xspec` | XSpec tests for the stylesheets |
 | `test/fixtures/*.xml` | Merged DITA files that are converted and compiled with Typst. Skipped if `typst` is not on the `PATH`. |
+| `test/fixtures/merge/svg.xml` | Input of `xsl/topicmerge.xsl`, to test the files that it writes for embedded SVG |
 
 The tests don't need DITA-OT. `test/stub` replaces the DITA-OT stylesheets that the plug-in imports.
 
@@ -102,7 +103,7 @@ To test the whole process, publish the source files in `test/dita`:
 
 | Step | File | Result |
 |---|---|---|
-| 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file |
+| 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
 | 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
 | 3 | `xsl/utils.xsl`, mode `flatten` | Blocks moved out of paragraphs |
 | 4 | `xsl/topic2model.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |

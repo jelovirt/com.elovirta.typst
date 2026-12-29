@@ -1,17 +1,24 @@
 package com.elovirta.typst;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.Stream;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;
+import net.sf.saxon.s9api.QName;
 import net.sf.saxon.s9api.SaxonApiException;
+import net.sf.saxon.s9api.streams.Predicates;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -48,6 +55,44 @@ class CompileTest {
     assertCompiles(fixture, withSetting("contents-depth", "12", "1"));
   }
 
+  /** Runs topicmerge the way DITA-OT does: without a base URI, and with the directory in a processing instruction. */
+  @Test
+  void extractsEmbeddedSvg() throws Exception {
+    var root = Files.createDirectory(temp.resolve("typst"));
+    var processor = new Processor(false);
+    var input = Files
+      .readString(Path.of("test/fixtures/merge/svg.xml"))
+      .replace("@temp@", temp.toUri().toString());
+    var merged = temp.resolve("merged.xml");
+    var topicmerge = Stylesheets.newCompiler(processor).compile(new File("xsl/topicmerge.xsl")).load();
+    topicmerge.setSource(new StreamSource(new StringReader(input)));
+    topicmerge.setDestination(processor.newSerializer(merged.toFile()));
+    topicmerge.transform();
+
+    List<Path> images;
+    try (var paths = Files.list(root)) {
+      images = paths.toList();
+    }
+    assertEquals(3, images.size(), () -> read(merged.toFile()));
+    for (var image : images) {
+      var svg = processor
+        .newDocumentBuilder()
+        .build(image.toFile())
+        .children(Predicates.isElement())
+        .iterator()
+        .next();
+      assertEquals(new QName("http://www.w3.org/2000/svg", "svg"), svg.getNodeName());
+      var content = Files.readString(image);
+      assertFalse(content.contains("xtrf") || content.contains("ditaarch") || content.contains("topic.dita#"), content);
+      assertTrue(read(merged.toFile()).contains(image.getFileName().toString()), image.toString());
+    }
+    assumeTrue(isTypstInstalled(), "typst is not on PATH");
+    var typ = root.resolve("document.typ");
+    convert(merged, typ);
+    Files.writeString(root.resolve("template.typ"), Files.readString(TEMPLATE));
+    assertTypstCompiles(typ);
+  }
+
   private static String withSetting(String name, String from, String to) throws IOException {
     var template = Files.readString(TEMPLATE);
     var changed = template.replace("#let %s = %s\n".formatted(name, from), "#let %s = %s\n".formatted(name, to));
@@ -61,7 +106,10 @@ class CompileTest {
     convert(fixture, typ);
     Files.writeString(temp.resolve("template.typ"), template);
     Files.copy(Path.of("test/dita/images/box.svg"), temp.resolve("box.svg"));
+    assertTypstCompiles(typ);
+  }
 
+  private void assertTypstCompiles(Path typ) throws Exception {
     var log = temp.resolve("typst.log").toFile();
     var exit = new ProcessBuilder("typst", "compile", typ.toString(), temp.resolve("document.pdf").toString())
       .redirectErrorStream(true)
