@@ -85,6 +85,9 @@
 
   <target name="typst.merge2typ" description="Convert merged DITA to Typst">
     <copy file="${typst.template}" tofile="${typst.root.dir}/template.typ" overwrite="true"/>
+    <copy todir="${typst.root.dir}/fonts" overwrite="true">
+      <fileset dir="${dita.plugin.com.elovirta.typst.dir}/resources/fonts"/>
+    </copy>
     <property name="typst.output" location="${typst.root.dir}/document.typ"/>
     <pipeline>
       <xslt style="${dita.plugin.com.elovirta.typst.dir}/xsl/topic2typ.xsl"
@@ -108,6 +111,8 @@
       <arg value="compile"/>
       <arg value="--root"/>
       <arg file="${typst.root.dir}"/>
+      <arg value="--font-path"/>
+      <arg file="${typst.root.dir}/fonts"/>
       <arg file="${typst.output}"/>
       <arg file="${typst.pdf}"/>
     </exec>

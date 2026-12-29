@@ -9,8 +9,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.xml.transform.stream.StreamSource;
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Checks that the Typst compiler accepts the output, which a comparison of strings can't tell. */
 class CompileTest {
@@ -53,6 +56,35 @@ class CompileTest {
   @MethodSource("fixtures")
   void compilesWithLimitedContents(Path fixture) throws Exception {
     assertCompiles(fixture, withSetting("contents-depth", "12", "1"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("fixtures")
+  void compilesWithoutCodeLineBreaks(Path fixture) throws Exception {
+    assertCompiles(fixture, withSetting("code-line-breaks", "true", "false"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = { "block: false", "block: true" })
+  void marksBrokenCodeLines(String block) throws Exception {
+    assumeTrue(isTypstInstalled(), "typst is not on PATH");
+    assertTrue(usesArrow(block, "directory/".repeat(20)));
+    assertFalse(usesArrow(block, "--a-b"));
+  }
+
+  private boolean usesArrow(String block, String code) throws Exception {
+    var typ = temp.resolve("document.typ");
+    Files.writeString(temp.resolve("template.typ"), Files.readString(TEMPLATE));
+    Files.writeString(
+      typ,
+      """
+      #import "template.typ": *
+      #show: document-template.with(toc: false)
+      #raw("%s", %s)
+      """.formatted(code, block)
+    );
+    assertTypstCompiles(typ, "--pdf-standard", "1.4");
+    return Files.readString(temp.resolve("document.pdf"), StandardCharsets.ISO_8859_1).contains("LineBreakArrow");
   }
 
   /** Runs topicmerge the way DITA-OT does: without a base URI, and with the directory in a processing instruction. */
@@ -109,9 +141,12 @@ class CompileTest {
     assertTypstCompiles(typ);
   }
 
-  private void assertTypstCompiles(Path typ) throws Exception {
+  private void assertTypstCompiles(Path typ, String... options) throws Exception {
     var log = temp.resolve("typst.log").toFile();
-    var exit = new ProcessBuilder("typst", "compile", typ.toString(), temp.resolve("document.pdf").toString())
+    var command = new ArrayList<>(List.of("typst", "compile", "--font-path", "resources/fonts"));
+    command.addAll(List.of(options));
+    command.addAll(List.of(typ.toString(), temp.resolve("document.pdf").toString()));
+    var exit = new ProcessBuilder(command)
       .redirectErrorStream(true)
       .redirectOutput(log)
       .start()

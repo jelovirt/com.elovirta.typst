@@ -48,6 +48,8 @@ To limit the table of contents, set `contents-depth` in the template to the numb
 
 To add a brief table of contents before the full one, set `brief-contents-depth` in the template to the number of heading levels to show, such as `1` or `2`. To change or translate its title, set `brief-contents-title`.
 
+Long lines of code break with an arrow at the end of the line. To turn this off, set `code-line-breaks` in the template to `false`. The arrow comes from the font in `resources/fonts`. To compile the kept source yourself, use `typst compile --font-path fonts document.typ`.
+
 The plug-in copies only the template file, so the template cannot import other local files.
 
 To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watch document.typ` in the `typst` directory.

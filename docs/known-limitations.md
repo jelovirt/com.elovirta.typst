@@ -35,7 +35,8 @@
 
 - `frame`, `colsep`, `rowsep`, `orient`, and `rotate` in tables have no effect. The template sets the borders.
 - Line numbers in code blocks (`show-line-numbers`) are not supported.
-- Long inline code without spaces, such as a path, can run into the margin or be cut off at the edge of the page.
+- Long inline code breaks only after punctuation and before uppercase letters. A longer word can run into the margin.
+- Code that is copied from the PDF can contain invisible soft hyphens, if the code line is too long for the page or the inline code has more than 20 characters. To prevent this, set `code-line-breaks` to `false` in the template.
 - A code block in a figure does not continue on the next page, which can leave a gap at the end of a page.
 
 ## Layout and language

@@ -15,6 +15,66 @@
 // Setting. Title of the brief table of contents. Typst doesn't translate it.
 #let brief-contents-title = [Contents at a glance]
 
+// Setting. Font for code.
+#let code-font = "DejaVu Sans Mono"
+
+// Setting. Whether to break long lines of code, with an arrow at each break. The
+// breaks are soft hyphens, which readers can get when they copy the code. Code
+// that fits on the line has none.
+#let code-line-breaks = true
+
+// Inline code that has at most this many characters moves to the next line as a whole.
+#let unbroken-code-length = 20
+
+// Typst always shows a hyphen at a soft hyphen, from the font of the text around
+// it. The Line Break Arrow font draws the hyphen as an arrow, so hyphens that
+// are a part of the code must use the code font.
+#let break-code(body) = {
+  if not code-line-breaks {
+    show raw: set text(font: code-font)
+    return body
+  }
+  show raw: set text(font: ((name: "Line Break Arrow", covers: regex("-")), code-font), hyphenate: true)
+  show raw: it => {
+    show "-": set text(font: code-font)
+    if it.block or it.text.clusters().len() <= unbroken-code-length {
+      it
+    } else {
+      // Break after punctuation inside the code, and before an uppercase letter in a word
+      show regex("[\\pL\\pN][^\\pL\\pN\\s]+[\\pL\\pN]|\\p{Ll}\\p{Lu}"): it => {
+        let characters = it.text.clusters()
+        characters.slice(0, -1).join() + "\u{ad}" + characters.last()
+      }
+      it
+    }
+  }
+  body
+}
+
+// Break the lines of a code block that are too long, at any character.
+#let break-code-lines(body) = if code-line-breaks {
+  layout(size => {
+    show raw.line: line => {
+      if measure(line.body).width <= size.width {
+        return line
+      }
+      // The word joiner prevents a break without an arrow after a space
+      show regex("\\S+ *"): it => {
+        let code = it.text.trim(" ", at: end)
+        let spaces = it.text.slice(code.len())
+        code.clusters().join("\u{ad}")
+        if spaces != "" {
+          spaces + "\u{2060}\u{ad}"
+        }
+      }
+      line
+    }
+    body
+  })
+} else {
+  body
+}
+
 // Required. Table of contents, for both maps and bookmaps.
 #let table-of-contents() = {
   if brief-contents-depth != none {
@@ -55,13 +115,14 @@
     pagebreak(weak: true)
     it
   }
+  show: break-code
   // Figures center their content, so align code to the start of the block.
   show raw.where(block: true): it => block(
     width: 100%,
     fill: luma(245),
     inset: 8pt,
     radius: 2pt,
-    align(start, it),
+    align(start, break-code-lines(it)),
   )
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)
