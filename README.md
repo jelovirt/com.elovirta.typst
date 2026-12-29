@@ -126,15 +126,16 @@ To test the whole process, publish the source files in `test/dita`:
 | 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
 | 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
 | 3 | `xsl/flagging.xsl`, mode `flags`, and `xsl/utils.xsl`, mode `flatten` | DITAVAL flags as attributes, and blocks moved out of paragraphs |
-| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/mathml-domain.xsl` (with `xsl/mathml/mathml2typ.xsl` for MathML), `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
+| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/mathml-domain.xsl` (with the stylesheets in `xsl/mathml` for MathML), `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
 | 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
 | 6 | `xsl/model2typ.xsl` | Typst markup |
 | 7 | `typst compile` | PDF |
 
-MathML support has two parts:
+MathML support has three parts:
 
-- `xsl/mathml/mathml2typ.xsl` converts a MathML element to Typst math. It has no dependencies on DITA or DITA-OT, so you can use it in other stylesheets.
-- `xsl/mathml-domain.xsl` handles the DITA equation and MathML domains, and calls the converter.
+- `xsl/mathml/content2presentation.xsl` converts content MathML to presentation MathML. It imports `xsl/mathml/ctop/ctop.xsl`, an unmodified copy of a third-party file (see `NOTICE`). Don't edit the copy.
+- `xsl/mathml/mathml2typ.xsl` converts a presentation MathML element to Typst math. It has no dependencies on DITA or DITA-OT, so you can use it in other stylesheets.
+- `xsl/mathml-domain.xsl` handles the DITA equation and MathML domains, and calls the converters.
 
 The Typst markup has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.
 

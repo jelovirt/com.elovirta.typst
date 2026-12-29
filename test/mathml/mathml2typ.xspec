@@ -620,9 +620,9 @@
       <x:call function="mml:to-typst"><x:param><m:math><m:foo><m:mi>a</m:mi><m:mn>1</m:mn></m:foo></m:math></x:param></x:call>
       <x:expect label="typst" test="$x:result" select="'a 1'"/>
     </x:scenario>
-    <x:scenario label="content MathML keeps identifiers and numbers">
+    <x:scenario label="content MathML keeps the names of operators">
       <x:call function="mml:to-typst"><x:param><m:math><m:apply><m:plus/><m:ci>a</m:ci><m:cn>12</m:cn></m:apply></m:math></x:param></x:call>
-      <x:expect label="typst" test="$x:result" select="'a 12'"/>
+      <x:expect label="typst" test="$x:result" select="'&quot;plus&quot; a 12'"/>
     </x:scenario>
     <x:scenario label="empty equation">
       <x:call function="mml:to-typst"><x:param><m:math/></x:param></x:call>
@@ -642,6 +642,14 @@
     <x:scenario label="each name is reported once">
       <x:call function="mml:unsupported-elements"><x:param><m:math><m:apply><m:plus/><m:ci>x</m:ci><m:ci>y</m:ci></m:apply></m:math></x:param></x:call>
       <x:expect label="names" select="'apply', 'plus', 'ci'"/>
+    </x:scenario>
+    <x:scenario label="unknown empty element is written as its name">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mrow><m:unknown/><m:mi>x</m:mi></m:mrow></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;unknown&quot; x'"/>
+    </x:scenario>
+    <x:scenario label="elementary math element is not written as its name">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mstack><m:mn>1</m:mn><m:msline/></m:mstack></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'1'"/>
     </x:scenario>
   </x:scenario>
 

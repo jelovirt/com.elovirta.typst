@@ -1,0 +1,9 @@
+com.elovirta.typst
+
+This product includes ctop.xsl, which converts content MathML to presentation MathML.
+
+- File: xsl/mathml/ctop/ctop.xsl
+- Copyright David Carlisle 2001, 2002, 2008, 2009, 2013.
+- License: Apache License 2.0, one of the licenses that the file offers. See LICENSE.
+- Source: https://github.com/davidcarlisle/web-xslt/blob/e2d0023bd9b0e5f0538e2ec3df34a5ec5872f549/ctop/ctop.xsl
+- Changes: none

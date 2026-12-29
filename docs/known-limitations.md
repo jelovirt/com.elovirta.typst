@@ -13,7 +13,9 @@
 
 ## Equations
 
-- The plug-in supports presentation MathML. For content MathML and unknown elements, the output has their text, with a warning in the log.
+- Content MathML is converted to presentation MathML, unless the equation has a presentation version in `semantics`. The notation can't be configured.
+- Some operators in strict content MathML are written as functions, such as "remainder (a, b)" instead of "a mod b". Sums and products over a function have a lambda expression.
+- For unknown elements, the output has their text, or their name if they are empty, with a warning in the log.
 - DITA-OT embeds the file that a `mathmlref` refers to, and the root element of the file must be `math`. For a fragment in `href`, DITA-OT needs an `xml:id`, or an `id` that is declared in a DTD. Otherwise it embeds the whole file.
 - These have no effect: colors and sizes, `linethickness` other than zero, `scriptlevel`, row and column lines and spans in tables, and alignment of single cells. Columns are aligned only if all have the same alignment.
 - Elementary math (`mstack` and `mlongdiv`) is written on one line, with a warning in the log.

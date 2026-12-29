@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" xmlns:m="http://www.w3.org/1998/Math/MathML"
+               xmlns:mml="com.elovirta.typst.mathml" stylesheet="../../xsl/mathml/content2presentation.xsl">
+
+  <x:scenario label="presentation MathML is not changed">
+    <x:call function="mml:to-presentation"><x:param><m:math display="block"><m:semantics><m:mi>x</m:mi><m:annotation-xml encoding="MathML-Content"><m:ci>y</m:ci></m:annotation-xml></m:semantics></m:math></x:param></x:call>
+    <x:expect label="same"><m:math display="block"><m:semantics><m:mi>x</m:mi><m:annotation-xml encoding="MathML-Content"><m:ci>y</m:ci></m:annotation-xml></m:semantics></m:math></x:expect>
+  </x:scenario>
+  <x:scenario label="operator">
+    <x:call function="mml:to-presentation"><x:param><m:math><m:apply><m:plus/><m:ci>a</m:ci><m:ci>b</m:ci></m:apply></m:math></x:param></x:call>
+    <x:expect label="presentation" test="normalize-space(string($x:result)) = 'a+b' and empty($x:result//(m:apply | m:reln | m:ci | m:share))"/>
+  </x:scenario>
+  <x:scenario label="strict content">
+    <x:call function="mml:to-presentation"><x:param><m:math><m:apply><m:csymbol cd="arith1">plus</m:csymbol><m:ci>a</m:ci><m:ci>b</m:ci></m:apply></m:math></x:param></x:call>
+    <x:expect label="presentation" test="normalize-space(string($x:result)) = 'a+b' and empty($x:result//(m:apply | m:reln | m:ci | m:share))"/>
+  </x:scenario>
+  <x:scenario label="constant">
+    <x:call function="mml:to-presentation"><x:param><m:math><m:pi/></m:math></x:param></x:call>
+    <x:expect label="presentation" test="exists($x:result//m:mi) and empty($x:result//m:pi)"/>
+  </x:scenario>
+  <x:scenario label="relation in a MathML 1 element">
+    <x:call function="mml:to-presentation"><x:param><m:math><m:reln><m:in/><m:ci>x</m:ci><m:ci>R</m:ci></m:reln></m:math></x:param></x:call>
+    <x:expect label="presentation" test="normalize-space(string($x:result)) = 'x∈R' and empty($x:result//(m:apply | m:reln | m:ci | m:share))"/>
+  </x:scenario>
+  <x:scenario label="presentation in an annotation is used">
+    <x:call function="mml:to-presentation"><x:param><m:math><m:semantics><m:apply><m:plus/><m:ci>a</m:ci><m:ci>b</m:ci></m:apply><m:annotation-xml encoding="application/mathml-presentation+xml"><m:mi>c</m:mi></m:annotation-xml></m:semantics></m:math></x:param></x:call>
+    <x:expect label="presentation" test="normalize-space(string($x:result)) = 'c' and empty($x:result//(m:apply | m:reln | m:ci | m:share))"/>
+  </x:scenario>
+  <x:scenario label="shared expression">
+    <x:call function="mml:to-presentation"><x:param><m:math><m:apply><m:plus/><m:ci id="s">a</m:ci><m:share href="#s"/></m:apply></m:math></x:param></x:call>
+    <x:expect label="presentation" test="normalize-space(string($x:result)) = 'a+a' and empty($x:result//(m:apply | m:reln | m:ci | m:share))"/>
+  </x:scenario>
+  <x:scenario label="shared expression that contains itself">
+    <x:call function="mml:to-presentation"><x:param><m:math><m:apply id="s"><m:plus/><m:ci>a</m:ci><m:share href="#s"/></m:apply></m:math></x:param></x:call>
+    <x:expect label="presentation" test="starts-with(normalize-space(string($x:result)), 'a+share')"/>
+  </x:scenario>
+
+</x:description>
