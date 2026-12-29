@@ -753,7 +753,7 @@
   </xsl:template>
 
   <!-- Link that a key adds to an element other than a cross-reference -->
-  <xsl:template match="*[@keyref][@href]
+  <xsl:template match="*[@href]
                         [contains(@class, ' topic/term ') or contains(@class, ' topic/keyword ') or
                          contains(@class, ' topic/ph ') or contains(@class, ' topic/cite ')]
                         [typ:has-link-target(.)]
