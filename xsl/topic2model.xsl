@@ -14,6 +14,7 @@
   <xsl:include href="domains.xsl"/>
   <xsl:include href="flagging.xsl"/>
   <xsl:include href="display.xsl"/>
+  <xsl:include href="mathml-domain.xsl"/>
 
   <!-- Link roles to output, separated by spaces -->
   <xsl:param name="include.rellinks" select="'#default friend sample external other'" as="xs:string"/>
@@ -61,6 +62,7 @@
   <xsl:template match="*[@id][exists(key('typ:link', @id))]
                         [not(ancestor-or-self::*[contains(@class, ' topic/title ')])]
                         [not(some $class in $labelled-classes satisfies contains(@class, $class))]
+                        [not(typ:labels-equation(.))]
                         [not(contains(@class, ' topic/section ') or contains(@class, ' topic/example ')) or
                          not(*[contains(@class, ' topic/title ')] or @spectitle or exists(typ:task-label(.)))]"
                 priority="100">
@@ -782,7 +784,7 @@
                   select="processing-instruction('ditaot') = 'gentext' or not(normalize-space(string-join($content)))"/>
     <xsl:choose>
       <xsl:when test="starts-with(@href, '#')">
-        <xsl:element name="{if ($generated and @type = ('fig', 'table')) then 'ref' else 'link'}">
+        <xsl:element name="{if ($generated and @type = ('fig', 'table', 'equation-figure')) then 'ref' else 'link'}">
           <xsl:attribute name="label" select="typ:target-id(@href)"/>
           <xsl:if test="($generated or contains(@class, ' topic/link ')) and
                         empty(ancestor::*[contains(@class, ' topic/title ')])">

@@ -214,6 +214,35 @@
   }
 }
 
+// Makes a block equation that is wider than the page fit. Typst breaks lines only in inline equations, and only after
+// operators. If that isn't enough, such as for a wide table, the equation is smaller.
+#let fit-equation(it) = layout(size => {
+  let natural-width = measure(it).width
+  if natural-width <= size.width {
+    return it
+  }
+  set par(justify: false)
+  let number = if it.numbering != none { counter(math.equation).display(it.numbering) }
+  let gutter = if number == none { 0pt } else { 1em.to-absolute() }
+  let available-width = size.width - measure(number).width - gutter
+  let lines = math.equation(block: false, math.display(it.body))
+  // The measured width of content that doesn't fit is the available width.
+  if measure(lines, width: available-width).width >= available-width - 0.01pt {
+    set text(size: 0.98em * (size.width / natural-width))
+    it
+  } else if number == none {
+    block(width: 100%, align(center, lines))
+  } else {
+    block(width: 100%, grid(
+      columns: (1fr, auto),
+      column-gutter: gutter,
+      align: (center, end + horizon),
+      lines,
+      number,
+    ))
+  }
+})
+
 // Required. Applies the document layout.
 //
 // - title (content): Title of the map, or of the first topic.
@@ -274,6 +303,8 @@
     radius: 2pt,
     align(start, break-code-lines(it)),
   )
+  show math.equation.where(block: true): set block(breakable: true)
+  show math.equation.where(block: true): fit-equation
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)
   set enum(full: true, numbering: (..numbers) => {

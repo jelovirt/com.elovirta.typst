@@ -18,7 +18,7 @@ import org.junit.jupiter.api.DynamicNode;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
-/** Runs every {@code test/*.xspec} file and reports each XSpec expectation as a JUnit test. */
+/** Runs every {@code .xspec} file under {@code test} and reports each XSpec expectation as a JUnit test. */
 class XSpecTest {
 
   private static final String XSPEC_NS = "http://www.jenitennison.com/xslt/xspec";
@@ -33,7 +33,7 @@ class XSpecTest {
   Stream<DynamicNode> xspec() throws IOException, SaxonApiException {
     var compiler = processor.newXsltCompiler().compile(COMPILER.toFile());
     List<Path> files;
-    try (var paths = Files.list(Path.of("test").toAbsolutePath())) {
+    try (var paths = Files.walk(Path.of("test").toAbsolutePath())) {
       files = paths.filter(path -> path.toString().endsWith(".xspec")).sorted().toList();
     }
     return files.stream().map(file -> dynamicContainer(file.getFileName().toString(), run(compiler, file)));

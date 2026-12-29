@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" xmlns:m="http://www.w3.org/1998/Math/MathML"
+               xmlns:typ="com.elovirta.typst" stylesheet="../xsl/topic2model.xsl">
+
+  <x:scenario label="inline equation">
+    <x:context mode="model">
+      <ph class="+ topic/ph equation-d/equation-inline "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></ph>
+    </x:context>
+    <x:expect label="math">
+      <math block="false"><source>x</source></math>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="display attribute makes a block">
+    <x:context mode="model">
+      <foreign class="- topic/foreign "><m:math display="block"><m:mi>x</m:mi></m:math></foreign>
+    </x:context>
+    <x:expect label="math">
+      <math block="true"><source>x</source></math>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="equation block">
+    <x:context mode="model">
+      <div class="+ topic/div equation-d/equation-block "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div>
+    </x:context>
+    <x:expect label="math">
+      <math block="true"><source>x</source></math>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="equation figure">
+    <x:context mode="model">
+      <fig class="+ topic/fig equation-d/equation-figure "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></fig>
+    </x:context>
+    <x:expect label="figure">
+      <figure kind="image"><content><math block="true"><source>x</source></math></content></figure>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="equation number">
+    <x:context mode="model">
+      <div class="+ topic/div equation-d/equation-block "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml><ph class="+ topic/ph equation-d/equation-number ">3.2</ph></div>
+    </x:context>
+    <x:expect label="math with number">
+      <math block="true"><source>x</source><number>3.2</number></math>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="empty equation number before the equation">
+    <x:context mode="model">
+      <div class="+ topic/div equation-d/equation-block "><ph class="+ topic/ph equation-d/equation-number "/><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div>
+    </x:context>
+    <x:expect label="math with generated number">
+      <math block="true"><source>x</source><number/></math>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="equation number without MathML">
+    <x:context mode="model">
+      <div class="+ topic/div equation-d/equation-block ">E <ph class="+ topic/ph equation-d/equation-number ">4</ph></div>
+    </x:context>
+    <x:expect label="text">E (4)</x:expect>
+  </x:scenario>
+  <x:scenario label="ID of a linked equation block is on the equation">
+    <x:context mode="model">
+      <body class="- topic/body "><div class="+ topic/div equation-d/equation-block " id="e"><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div><xref class="- topic/xref " href="#t/e"/></body>
+    </x:context>
+    <x:expect label="math with label">
+      <math block="true" label="e"><source>x</source></math>
+      <link label="e" page="true"/>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="generated link text of an equation figure">
+    <x:context mode="model">
+      <xref class="- topic/xref " href="#t/f" type="equation-figure"><?ditaot gentext?>Figure 1</xref>
+    </x:context>
+    <x:expect label="reference">
+      <ref label="f" page="true">Figure 1</ref>
+    </x:expect>
+  </x:scenario>
+  <x:scenario label="MathML in the caption of an equation figure is inline">
+    <x:context mode="model"><fig class="- topic/fig equation-d/equation-figure "><title class="- topic/title "><m:math display="block"><m:mi>x</m:mi></m:math></title><m:math><m:mi>x</m:mi></m:math></fig></x:context>
+    <x:expect label="model"><figure kind="image"><caption><math block="false"><source>x</source></math></caption><content><math block="true"><source>x</source></math></content></figure></x:expect>
+  </x:scenario>
+
+</x:description>

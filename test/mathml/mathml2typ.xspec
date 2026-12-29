@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" xmlns:m="http://www.w3.org/1998/Math/MathML"
+               xmlns:mml="com.elovirta.typst.mathml" stylesheet="../../xsl/mathml/mathml2typ.xsl">
+
+  <x:scenario label="Tokens">
+    <x:scenario label="single letter identifiers are separate">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mn>4</m:mn><m:mi>a</m:mi><m:mi>c</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'4 a c'"/>
+    </x:scenario>
+    <x:scenario label="Greek letters are literal">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>α</m:mi><m:mi>Γ</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'α Γ'"/>
+    </x:scenario>
+    <x:scenario label="known function">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>sin</m:mi><m:mi>x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sin x'"/>
+    </x:scenario>
+    <x:scenario label="other multi-letter identifier is upright">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>rank</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'upright(&quot;rank&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="number">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mn>3.14</m:mn></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'3.14'"/>
+    </x:scenario>
+    <x:scenario label="negative number">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mn>-5</m:mn></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'−5'"/>
+    </x:scenario>
+    <x:scenario label="number with a comma is a string">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mn>1,000</m:mn></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;1,000&quot;'"/>
+    </x:scenario>
+    <x:scenario label="operator">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>a</m:mi><m:mo>+</m:mo><m:mi>b</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a \+ b'"/>
+    </x:scenario>
+    <x:scenario label="minus and asterisk use math symbols">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>-</m:mo><m:mo>*</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'− ∗'"/>
+    </x:scenario>
+    <x:scenario label="Unicode operator is literal">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>≤</m:mo><m:mo>∑</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'≤ ∑'"/>
+    </x:scenario>
+    <x:scenario label="word operator">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>mod</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mod'"/>
+    </x:scenario>
+    <x:scenario label="unknown word operator">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>argmin</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'op(&quot;argmin&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="text">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtext>if </m:mtext></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;if&quot;'"/>
+    </x:scenario>
+    <x:scenario label="text escapes quotes and backslashes">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtext>a "b" \ c #d $e</m:mtext></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;a \&quot;b\&quot; \\ c #d $e&quot;'"/>
+    </x:scenario>
+    <x:scenario label="string literal">
+      <x:call function="mml:to-typst"><x:param><m:math><m:ms>x</m:ms></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;\&quot;x\&quot;&quot;'"/>
+    </x:scenario>
+    <x:scenario label="string literal with quotes">
+      <x:call function="mml:to-typst"><x:param><m:math><m:ms lquote="«" rquote="»">x</m:ms></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;«x»&quot;'"/>
+    </x:scenario>
+    <x:scenario label="whitespace is collapsed">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtext>
+  a
+  b  </m:mtext><m:mi> x </m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;a b&quot; x'"/>
+    </x:scenario>
+    <x:scenario label="comments and processing instructions are ignored">
+      <x:call function="mml:to-typst"><x:param><m:math><!--c--><?pi d?><m:mi>x<!--c--></m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'x'"/>
+    </x:scenario>
+    <x:scenario label="attributes of preprocessing are ignored">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi class="a" xtrf="b" xtrc="c">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'x'"/>
+    </x:scenario>
+    <x:scenario label="invisible operators are left out">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>f</m:mi><m:mo>⁡</m:mo><m:mi>x</m:mi><m:mo>⁢</m:mo><m:mi>y</m:mi><m:mo>⁣</m:mo><m:mo>⁤</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'f x y'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Space">
+    <x:scenario label="width">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mspace width="1em"/></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.h(#1em)'"/>
+    </x:scenario>
+    <x:scenario label="named width">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mspace width="thinmathspace"/></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.h(#0.167em)'"/>
+    </x:scenario>
+    <x:scenario label="negative width">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mspace width="negativethinmathspace"/></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.h(#(-0.167em))'"/>
+    </x:scenario>
+    <x:scenario label="pixels">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mspace width="4px"/></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.h(#3pt)'"/>
+    </x:scenario>
+    <x:scenario label="no width">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mspace width="0em"/><m:mi>x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'x'"/>
+    </x:scenario>
+    <x:scenario label="line break does not escape what follows">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>a</m:mi><m:mspace linebreak="newline"/></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a \ &quot;&quot;'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Escaping">
+    <x:scenario label="slash">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>/</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\/'"/>
+    </x:scenario>
+    <x:scenario label="caret">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>^</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\^'"/>
+    </x:scenario>
+    <x:scenario label="underscore">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>_</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\_'"/>
+    </x:scenario>
+    <x:scenario label="ampersand">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>&amp;</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\&amp;'"/>
+    </x:scenario>
+    <x:scenario label="backslash">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>\</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\\'"/>
+    </x:scenario>
+    <x:scenario label="hash">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>#</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\#'"/>
+    </x:scenario>
+    <x:scenario label="dollar">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>$</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\$'"/>
+    </x:scenario>
+    <x:scenario label="quote">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>"</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\&quot;'"/>
+    </x:scenario>
+    <x:scenario label="apostrophe is a prime">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>'</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'′'"/>
+    </x:scenario>
+    <x:scenario label="semicolon">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>;</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\;'"/>
+    </x:scenario>
+    <x:scenario label="comma">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>,</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\,'"/>
+    </x:scenario>
+    <x:scenario label="colon">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>:</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\:'"/>
+    </x:scenario>
+    <x:scenario label="opening parenthesis">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>(</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\('"/>
+    </x:scenario>
+    <x:scenario label="closing brace">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>}</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\}'"/>
+    </x:scenario>
+    <x:scenario label="closing bracket">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>]</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\]'"/>
+    </x:scenario>
+    <x:scenario label="root sign">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>√</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\√'"/>
+    </x:scenario>
+    <x:scenario label="ellipsis">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>...</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\.\.\.'"/>
+    </x:scenario>
+    <x:scenario label="relations of ASCII characters stay together">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>!=</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'class(&quot;relation&quot;, &quot;!=&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="arrow of ASCII characters">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>-&gt;</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'class(&quot;relation&quot;, &quot;-&gt;&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="assignment">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>:=</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'class(&quot;relation&quot;, &quot;:=&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="adjacent letters in one token are a string">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mn>2x</m:mn></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;2x&quot;'"/>
+    </x:scenario>
+    <x:scenario label="colon in a function argument">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msqrt><m:mi>a</m:mi><m:mo>:</m:mo><m:mi>b</m:mi></m:msqrt></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sqrt(a \: b)'"/>
+    </x:scenario>
+    <x:scenario label="comma in a function argument">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfrac><m:mrow><m:mi>a</m:mi><m:mo>,</m:mo><m:mi>b</m:mi></m:mrow><m:mn>2</m:mn></m:mfrac></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'frac(a \, b, 2)'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Fractions and roots">
+    <x:scenario label="fraction">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfrac><m:mi>a</m:mi><m:mn>2</m:mn></m:mfrac></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'frac(a, 2)'"/>
+    </x:scenario>
+    <x:scenario label="fraction with empty operand">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfrac><m:mrow/><m:mn>2</m:mn></m:mfrac></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'frac(&quot;&quot;, 2)'"/>
+    </x:scenario>
+    <x:scenario label="fraction without a line">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfrac linethickness="0"><m:mi>a</m:mi><m:mi>b</m:mi></m:mfrac></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: #none, a; b)'"/>
+    </x:scenario>
+    <x:scenario label="binomial coefficient">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>(</m:mo><m:mfrac linethickness="0px"><m:mi>n</m:mi><m:mi>k</m:mi></m:mfrac><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'binom(n, k)'"/>
+    </x:scenario>
+    <x:scenario label="bevelled fraction">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfrac bevelled="true"><m:mi>a</m:mi><m:mi>b</m:mi></m:mfrac></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'frac(style: &quot;skewed&quot;, a, b)'"/>
+    </x:scenario>
+    <x:scenario label="square root of many items">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msqrt><m:mi>a</m:mi><m:mo>+</m:mo><m:mn>1</m:mn></m:msqrt></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sqrt(a \+ 1)'"/>
+    </x:scenario>
+    <x:scenario label="empty square root">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msqrt/></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sqrt(&quot;&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="root">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mroot><m:mi>x</m:mi><m:mn>3</m:mn></m:mroot></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'root(3, x)'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Scripts">
+    <x:scenario label="subscript">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msub><m:mi>x</m:mi><m:mi>i</m:mi></m:msub></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(x, b: i)'"/>
+    </x:scenario>
+    <x:scenario label="superscript">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msup><m:mi>x</m:mi><m:mn>2</m:mn></m:msup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(x, t: 2)'"/>
+    </x:scenario>
+    <x:scenario label="subscript and superscript">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msubsup><m:mi>x</m:mi><m:mi>i</m:mi><m:mn>2</m:mn></m:msubsup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(x, b: i, t: 2)'"/>
+    </x:scenario>
+    <x:scenario label="nested scripts">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msup><m:msub><m:mi>x</m:mi><m:mn>1</m:mn></m:msub><m:mn>2</m:mn></m:msup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(attach(x, b: 1), t: 2)'"/>
+    </x:scenario>
+    <x:scenario label="empty base">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msub><m:mrow/><m:mi>n</m:mi></m:msub></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(&quot;&quot;, b: n)'"/>
+    </x:scenario>
+    <x:scenario label="prime">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msup><m:mi>f</m:mi><m:mo>′</m:mo></m:msup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'f'''"/>
+    </x:scenario>
+    <x:scenario label="double prime">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msup><m:mi>f</m:mi><m:mo>″</m:mo></m:msup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'f'''''"/>
+    </x:scenario>
+    <x:scenario label="prime of an expression">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msup><m:mrow><m:mo>(</m:mo><m:mi>a</m:mi><m:mo>)</m:mo></m:mrow><m:mo>′</m:mo></m:msup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach((a), tr: ′)'"/>
+    </x:scenario>
+    <x:scenario label="large operator keeps scripts at its side">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msubsup><m:mo>∑</m:mo><m:mn>1</m:mn><m:mi>n</m:mi></m:msubsup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(scripts(∑), b: 1, t: n)'"/>
+    </x:scenario>
+    <x:scenario label="limit operator with a subscript">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msub><m:mi>lim</m:mi><m:mi>n</m:mi></m:msub></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(scripts(lim), b: n)'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Limits and accents">
+    <x:scenario label="sum with limits">
+      <x:call function="mml:to-typst"><x:param><m:math><m:munderover><m:mo>∑</m:mo><m:mn>1</m:mn><m:mi>n</m:mi></m:munderover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(limits(∑, inline: #false), b: 1, t: n)'"/>
+    </x:scenario>
+    <x:scenario label="integral with limits">
+      <x:call function="mml:to-typst"><x:param><m:math><m:munderover><m:mo>∫</m:mo><m:mn>0</m:mn><m:mn>1</m:mn></m:munderover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(limits(∫), b: 0, t: 1)'"/>
+    </x:scenario>
+    <x:scenario label="limit">
+      <x:call function="mml:to-typst"><x:param><m:math><m:munder><m:mo>lim</m:mo><m:mrow><m:mi>x</m:mi><m:mo>→</m:mo><m:mn>0</m:mn></m:mrow></m:munder></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(limits(lim, inline: #false), b: x → 0)'"/>
+    </x:scenario>
+    <x:scenario label="content over an operator">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover><m:mo>=</m:mo><m:mtext>def</m:mtext></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(limits(\=), t: &quot;def&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="accent hat">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>^</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'hat(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent tilde">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>~</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'tilde(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent overline">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>¯</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'overline(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent dot">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>˙</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'dot(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent dot.double">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>¨</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'dot.double(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent arrow">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>→</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'arrow(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent caron">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>ˇ</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'caron(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent overbrace">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>⏞</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'overbrace(x)'"/>
+    </x:scenario>
+    <x:scenario label="accent overbracket">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover accent="true"><m:mi>x</m:mi><m:mo>⎴</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'overbracket(x)'"/>
+    </x:scenario>
+    <x:scenario label="arrow to the left">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover><m:mi>x</m:mi><m:mo>←</m:mo></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'accent(x, arrow.l)'"/>
+    </x:scenario>
+    <x:scenario label="underline">
+      <x:call function="mml:to-typst"><x:param><m:math><m:munder><m:mi>x</m:mi><m:mo>_</m:mo></m:munder></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'underline(x)'"/>
+    </x:scenario>
+    <x:scenario label="underbrace">
+      <x:call function="mml:to-typst"><x:param><m:math><m:munder><m:mi>x</m:mi><m:mo>⏟</m:mo></m:munder></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'underbrace(x)'"/>
+    </x:scenario>
+    <x:scenario label="overbrace with a label">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover><m:mover><m:mi>x</m:mi><m:mo>⏞</m:mo></m:mover><m:mn>2</m:mn></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'overbrace(x, 2)'"/>
+    </x:scenario>
+    <x:scenario label="underbrace with a label">
+      <x:call function="mml:to-typst"><x:param><m:math><m:munder><m:munder><m:mi>x</m:mi><m:mo>⏟</m:mo></m:munder><m:mtext>n</m:mtext></m:munder></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'underbrace(x, &quot;n&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="prescripts">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mmultiscripts><m:mi>U</m:mi><m:mprescripts/><m:mn>92</m:mn><m:mn>235</m:mn></m:mmultiscripts></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(U, bl: 92, tl: 235)'"/>
+    </x:scenario>
+    <x:scenario label="postscripts with none">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mmultiscripts><m:mi>x</m:mi><m:none/><m:mn>2</m:mn></m:mmultiscripts></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(x, tr: 2)'"/>
+    </x:scenario>
+    <x:scenario label="scripts on both sides">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mmultiscripts><m:mi>x</m:mi><m:mn>1</m:mn><m:mn>2</m:mn><m:mprescripts/><m:mn>3</m:mn><m:mn>4</m:mn></m:mmultiscripts></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(x, bl: 3, tl: 4, br: 1, tr: 2)'"/>
+    </x:scenario>
+    <x:scenario label="two pairs of postscripts">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mmultiscripts><m:mi>x</m:mi><m:mn>1</m:mn><m:mn>2</m:mn><m:mn>3</m:mn><m:mn>4</m:mn></m:mmultiscripts></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(x, br: 1 3, tr: 2 4)'"/>
+    </x:scenario>
+    <x:scenario label="two pairs of prescripts">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mmultiscripts><m:mi>x</m:mi><m:mprescripts/><m:mn>1</m:mn><m:none/><m:mn>3</m:mn><m:mn>4</m:mn></m:mmultiscripts></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(x, bl: 1 3, tl: std.hide(1) 4)'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Fences">
+    <x:scenario label="matching parentheses">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>f</m:mi><m:mo>(</m:mo><m:mi>x</m:mi><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'f (x)'"/>
+    </x:scenario>
+    <x:scenario label="nested fences">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>[</m:mo><m:mo>(</m:mo><m:mi>x</m:mi><m:mo>)</m:mo><m:mo>]</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'[(x)]'"/>
+    </x:scenario>
+    <x:scenario label="empty parentheses">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>f</m:mi><m:mo>(</m:mo><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'f lr(\( \))'"/>
+    </x:scenario>
+    <x:scenario label="different fences">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>[</m:mo><m:mn>0</m:mn><m:mo>,</m:mo><m:mn>1</m:mn><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'lr(\[ 0 \, 1 \))'"/>
+    </x:scenario>
+    <x:scenario label="Unicode fences">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>⟨</m:mo><m:mi>x</m:mi><m:mo>⟩</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'lr(\⟨ x \⟩)'"/>
+    </x:scenario>
+    <x:scenario label="bars">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>|</m:mo><m:mi>x</m:mi><m:mo>|</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'lr(\| x \|)'"/>
+    </x:scenario>
+    <x:scenario label="parallel signs are double bars">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>∥</m:mo><m:mi>x</m:mi><m:mo>∥</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'lr(\‖ x \‖)'"/>
+    </x:scenario>
+    <x:scenario label="single bar">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>P</m:mi><m:mo>(</m:mo><m:mi>A</m:mi><m:mo>|</m:mo><m:mi>B</m:mi><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'P (A \| B)'"/>
+    </x:scenario>
+    <x:scenario label="fence that does not stretch">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo stretchy="false">(</m:mo><m:mi>x</m:mi><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\( x \)'"/>
+    </x:scenario>
+    <x:scenario label="missing closing fence">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>{</m:mo><m:mi>x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\{ x'"/>
+    </x:scenario>
+    <x:scenario label="missing opening fence">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>x</m:mi><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'x \)'"/>
+    </x:scenario>
+    <x:scenario label="mfenced">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfenced><m:mi>a</m:mi><m:mi>b</m:mi></m:mfenced></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'(a \, b)'"/>
+    </x:scenario>
+    <x:scenario label="mfenced with fences and separators">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfenced open="[" close="]" separators=";|"><m:mi>a</m:mi><m:mi>b</m:mi><m:mi>c</m:mi><m:mi>d</m:mi></m:mfenced></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'[a \; b \| c \| d]'"/>
+    </x:scenario>
+    <x:scenario label="mfenced without closing fence">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfenced open="{{" close=""><m:mi>a</m:mi></m:mfenced></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\{ a'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Tables">
+    <x:scenario label="table">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable><m:mtr><m:mtd><m:mn>1</m:mn></m:mtd><m:mtd><m:mn>2</m:mn></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>3</m:mn></m:mtd><m:mtd/></m:mtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: #none, 1, 2; 3, &quot;&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="matrix in brackets">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>[</m:mo><m:mtable><m:mtr><m:mtd><m:mn>1</m:mn></m:mtd><m:mtd><m:mn>2</m:mn></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>3</m:mn></m:mtd><m:mtd/></m:mtr></m:mtable><m:mo>]</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: &quot;[&quot;, 1, 2; 3, &quot;&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="determinant">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>|</m:mo><m:mtable><m:mtr><m:mtd><m:mn>1</m:mn></m:mtd><m:mtd><m:mn>2</m:mn></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>3</m:mn></m:mtd><m:mtd/></m:mtr></m:mtable><m:mo>|</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: &quot;|&quot;, 1, 2; 3, &quot;&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="matrix in mfenced">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfenced><m:mtable><m:mtr><m:mtd><m:mn>1</m:mn></m:mtd><m:mtd><m:mn>2</m:mn></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>3</m:mn></m:mtd><m:mtd/></m:mtr></m:mtable></m:mfenced></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: &quot;(&quot;, 1, 2; 3, &quot;&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="column alignment">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>(</m:mo><m:mtable columnalign="left left"><m:mtr><m:mtd><m:mn>1</m:mn></m:mtd></m:mtr></m:mtable><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: &quot;(&quot;, align: #left, 1)'"/>
+    </x:scenario>
+    <x:scenario label="cases">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>{</m:mo><m:mtable><m:mtr><m:mtd><m:mi>x</m:mi></m:mtd><m:mtd><m:mtext>if</m:mtext></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>0</m:mn></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'cases(x &amp; &quot;if&quot;, 0)'"/>
+    </x:scenario>
+    <x:scenario label="cases in a row">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>{</m:mo><m:mrow><m:mtable><m:mtr><m:mtd><m:mi>x</m:mi></m:mtd><m:mtd><m:mtext>if</m:mtext></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>0</m:mn></m:mtd></m:mtr></m:mtable></m:mrow></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'cases(x &amp; &quot;if&quot;, 0)'"/>
+    </x:scenario>
+    <x:scenario label="cases with the brace on the right">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfenced open="" close="}}"><m:mtable><m:mtr><m:mtd><m:mi>x</m:mi></m:mtd><m:mtd><m:mtext>if</m:mtext></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>0</m:mn></m:mtd></m:mtr></m:mtable></m:mfenced></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'cases(reverse: #true, x &amp; &quot;if&quot;, 0)'"/>
+    </x:scenario>
+    <x:scenario label="aligned equations">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable columnalign="right left"><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mo>=</m:mo><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd/><m:mtd><m:mo>=</m:mo><m:mi>c</m:mi></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a &amp; \= b \  &amp; \= c'"/>
+    </x:scenario>
+    <x:scenario label="aligned equations in three columns">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable columnalign="right center left"><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mo>=</m:mo></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a &amp; \= b'"/>
+    </x:scenario>
+    <x:scenario label="aligned table inside an expression is a matrix">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>y</m:mi><m:mtable columnalign="right left"><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mo>=</m:mo><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd/><m:mtd><m:mo>=</m:mo><m:mi>c</m:mi></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'y mat(delim: #none, a, \= b; &quot;&quot;, \= c)'"/>
+    </x:scenario>
+    <x:scenario label="labelled row">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable><m:mlabeledtr><m:mtd><m:mtext>(1)</m:mtext></m:mtd><m:mtd><m:mi>a</m:mi></m:mtd></m:mlabeledtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: #none, a, &quot;(1)&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="labelled row of aligned equations">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable columnalign="right left"><m:mlabeledtr><m:mtd><m:mtext>(1)</m:mtext></m:mtd><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mlabeledtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a &amp; b quad &quot;(1)&quot;'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Variants">
+    <x:scenario label="normal">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="normal">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'upright(x)'"/>
+    </x:scenario>
+    <x:scenario label="bold">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="bold">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'bold(upright(x))'"/>
+    </x:scenario>
+    <x:scenario label="italic">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="italic">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'italic(x)'"/>
+    </x:scenario>
+    <x:scenario label="bold-italic">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="bold-italic">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'bold(italic(x))'"/>
+    </x:scenario>
+    <x:scenario label="double-struck">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="double-struck">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'bb(x)'"/>
+    </x:scenario>
+    <x:scenario label="script">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="script">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'cal(x)'"/>
+    </x:scenario>
+    <x:scenario label="fraktur">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="fraktur">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'frak(x)'"/>
+    </x:scenario>
+    <x:scenario label="sans-serif">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="sans-serif">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sans(upright(x))'"/>
+    </x:scenario>
+    <x:scenario label="monospace">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="monospace">x</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mono(x)'"/>
+    </x:scenario>
+    <x:scenario label="variant of several letters">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi mathvariant="bold">ab</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'bold(upright(&quot;ab&quot;))'"/>
+    </x:scenario>
+    <x:scenario label="variant of a style element">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mstyle mathvariant="bold"><m:mn>1</m:mn></m:mstyle></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'bold(upright(1))'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Other elements">
+    <x:scenario label="style">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mstyle mathcolor="red"><m:mi>x</m:mi></m:mstyle></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'x'"/>
+    </x:scenario>
+    <x:scenario label="display style">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mstyle displaystyle="true"><m:mi>x</m:mi></m:mstyle></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.math.display(x)'"/>
+    </x:scenario>
+    <x:scenario label="phantom">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mphantom><m:mi>x</m:mi></m:mphantom></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.hide(x)'"/>
+    </x:scenario>
+    <x:scenario label="padded">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mpadded width="1em"><m:mi>x</m:mi></m:mpadded></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'x'"/>
+    </x:scenario>
+    <x:scenario label="error">
+      <x:call function="mml:to-typst"><x:param><m:math><m:merror><m:mtext>bad</m:mtext></m:merror></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;bad&quot;'"/>
+    </x:scenario>
+    <x:scenario label="action shows the first child">
+      <x:call function="mml:to-typst"><x:param><m:math><m:maction actiontype="toggle"><m:mi>a</m:mi><m:mi>b</m:mi></m:maction></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a'"/>
+    </x:scenario>
+    <x:scenario label="action shows the selected child">
+      <x:call function="mml:to-typst"><x:param><m:math><m:maction selection="2"><m:mi>a</m:mi><m:mi>b</m:mi></m:maction></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'b'"/>
+    </x:scenario>
+    <x:scenario label="semantics ignores annotations">
+      <x:call function="mml:to-typst"><x:param><m:math><m:semantics><m:mi>a</m:mi><m:annotation encoding="TeX">\b</m:annotation></m:semantics></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a'"/>
+    </x:scenario>
+    <x:scenario label="presentation in an annotation">
+      <x:call function="mml:to-typst"><x:param><m:math><m:semantics><m:apply><m:ci>c</m:ci></m:apply><m:annotation-xml encoding="MathML-Presentation"><m:mi>p</m:mi></m:annotation-xml></m:semantics></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'p'"/>
+    </x:scenario>
+    <x:scenario label="empty action">
+      <x:call function="mml:to-typst"><x:param><m:math><m:maction/><m:mi>a</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a'"/>
+    </x:scenario>
+    <x:scenario label="empty semantics">
+      <x:call function="mml:to-typst"><x:param><m:math><m:semantics/><m:mi>a</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a'"/>
+    </x:scenario>
+    <x:scenario label="box">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation="box"><m:mi>x</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.box(stroke: #0.5pt, inset: #(x: 0.2em), outset: #(y: 0.2em), #$x$)'"/>
+    </x:scenario>
+    <x:scenario label="rounded box">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation="roundedbox"><m:mi>x</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.box(stroke: #0.5pt, radius: #0.3em, inset: #(x: 0.2em), outset: #(y: 0.2em), #$x$)'"/>
+    </x:scenario>
+    <x:scenario label="top line">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation="top"><m:mi>x</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.box(stroke: #(top: 0.5pt), inset: #(x: 0.2em), outset: #(y: 0.2em), #$x$)'"/>
+    </x:scenario>
+    <x:scenario label="radical">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation="radical"><m:mi>x</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sqrt(x)'"/>
+    </x:scenario>
+    <x:scenario label="strike">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation="updiagonalstrike"><m:mi>x</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'cancel(x)'"/>
+    </x:scenario>
+    <x:scenario label="crossed out">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation="updiagonalstrike downdiagonalstrike"><m:mi>x</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'cancel(cross: #true, x)'"/>
+    </x:scenario>
+    <x:scenario label="horizontal strike">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation="horizontalstrike"><m:mi>x</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'cancel(angle: #90deg, x)'"/>
+    </x:scenario>
+    <x:scenario label="unknown element keeps its content">
+      <x:call function="mml:to-typst"><x:param><m:math><m:foo><m:mi>a</m:mi><m:mn>1</m:mn></m:foo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a 1'"/>
+    </x:scenario>
+    <x:scenario label="content MathML keeps identifiers and numbers">
+      <x:call function="mml:to-typst"><x:param><m:math><m:apply><m:plus/><m:ci>a</m:ci><m:cn>12</m:cn></m:apply></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a 12'"/>
+    </x:scenario>
+    <x:scenario label="empty equation">
+      <x:call function="mml:to-typst"><x:param><m:math/></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;&quot;'"/>
+    </x:scenario>
+    <x:scenario label="MathML without a prefix">
+      <x:call function="mml:to-typst"><x:param><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'x'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Unsupported elements">
+    <x:scenario label="supported elements and annotations are not reported">
+      <x:call function="mml:unsupported-elements"><x:param><m:math><m:semantics><m:mi>x</m:mi><m:annotation-xml><m:ci>x</m:ci></m:annotation-xml></m:semantics></m:math></x:param></x:call>
+      <x:expect label="empty" select="()"/>
+    </x:scenario>
+    <x:scenario label="each name is reported once">
+      <x:call function="mml:unsupported-elements"><x:param><m:math><m:apply><m:plus/><m:ci>x</m:ci><m:ci>y</m:ci></m:apply></m:math></x:param></x:call>
+      <x:expect label="names" select="'apply', 'plus', 'ci'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Single delimiters">
+    <x:scenario label="ceiling">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msqrt><m:mo>⌈</m:mo></m:msqrt></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sqrt(\⌈)'"/>
+    </x:scenario>
+    <x:scenario label="floor">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>⌊</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\⌊'"/>
+    </x:scenario>
+    <x:scenario label="corner">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>⌞</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\⌞'"/>
+    </x:scenario>
+    <x:scenario label="moustache">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>⎰</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'\⎰'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Tokens with several words and images">
+    <x:scenario label="operator of several words">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>there exists</m:mo><m:mi>δ</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'op(&quot;there exists&quot;) δ'"/>
+    </x:scenario>
+    <x:scenario label="no-break space">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>α</m:mi><m:mi>&#160;</m:mi><m:mi>α</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'α &quot; &quot; α'"/>
+    </x:scenario>
+    <x:scenario label="image of a character has its alternative text">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi><m:mglyph alt="23braid" src="a.png"/></m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'upright(&quot;23braid&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="image of a character in text">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtext>a <m:mglyph alt="b" src="b.png"/> c</m:mtext></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;a b c&quot;'"/>
+    </x:scenario>
+    <x:scenario label="image of a character without alternative text">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi><m:mglyph src="a.png"/></m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&quot;&quot;'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Line breaks">
+    <x:scenario label="before an operator">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>a</m:mi><m:mo linebreak="newline">+</m:mo><m:mi>b</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a \ &quot;&quot; \+ b'"/>
+    </x:scenario>
+    <x:scenario label="after an operator">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>a</m:mi><m:mo linebreak="newline" linebreakstyle="after">+</m:mo><m:mi>b</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a \+ \ &quot;&quot; b'"/>
+    </x:scenario>
+    <x:scenario label="duplicated operator">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mstyle infixlinebreakstyle="duplicate"><m:mi>a</m:mi><m:mo linebreak="newline">+</m:mo><m:mi>b</m:mi></m:mstyle></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a \+ \ &quot;&quot; \+ b'"/>
+    </x:scenario>
+    <x:scenario label="in display style">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mstyle displaystyle="true"><m:mi>a</m:mi><m:mo linebreak="newline">+</m:mo><m:mi>b</m:mi></m:mstyle></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'std.math.display(a \ &quot;&quot; \+ b)'"/>
+    </x:scenario>
+    <x:scenario label="operator in a fraction does not break">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mfrac><m:mrow><m:mi>a</m:mi><m:mo linebreak="newline">+</m:mo><m:mi>b</m:mi></m:mrow><m:mi>c</m:mi></m:mfrac></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'frac(a \+ b, c)'"/>
+    </x:scenario>
+    <x:scenario label="in a cell">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable><m:mtr><m:mtd><m:mi>a</m:mi><m:mspace linebreak="newline"/><m:mi>b</m:mi></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: #none, std.math.display(mat(delim: #none, align: #left, a; b)))'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Fences that end in a script">
+    <x:scenario label="superscript on a closing parenthesis">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>(</m:mo><m:mi>x</m:mi><m:msup><m:mo>)</m:mo><m:mn>2</m:mn></m:msup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach((x), t: 2)'"/>
+    </x:scenario>
+    <x:scenario label="subscript and superscript on a closing bar">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>|</m:mo><m:mi>x</m:mi><m:msubsup><m:mo>|</m:mo><m:mn>1</m:mn><m:mn>2</m:mn></m:msubsup></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(lr(\| x \|), b: 1, t: 2)'"/>
+    </x:scenario>
+    <x:scenario label="nested">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>(</m:mo><m:mo>(</m:mo><m:mi>x</m:mi><m:msup><m:mo>)</m:mo><m:mn>2</m:mn></m:msup><m:mo>)</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'(attach((x), t: 2))'"/>
+    </x:scenario>
+    <x:scenario label="divides signs as fences">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mo>∣</m:mo><m:mi>x</m:mi><m:mo>∣</m:mo></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'lr(\| x \|)'"/>
+    </x:scenario>
+    <x:scenario label="single divides sign">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mi>a</m:mi><m:mo>∣</m:mo><m:mi>b</m:mi></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a ∣ b'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Scripts in several pairs">
+    <x:scenario label="tensor indices">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mmultiscripts><m:mi>R</m:mi><m:mi>i</m:mi><m:none/><m:none/><m:mi>j</m:mi><m:mi>k</m:mi><m:none/></m:mmultiscripts></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(R, br: i std.hide(j) k, tr: std.hide(i) j std.hide(k))'"/>
+    </x:scenario>
+    <x:scenario label="only subscripts">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mmultiscripts><m:mi>R</m:mi><m:mi>i</m:mi><m:none/><m:mi>j</m:mi><m:none/></m:mmultiscripts></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(R, br: i j)'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Arrows with labels">
+    <x:scenario label="over">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover><m:mo>→</m:mo><m:mtext>label</m:mtext></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(limits(stretch(→)), t: &quot;label&quot;)'"/>
+    </x:scenario>
+    <x:scenario label="not stretchy">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mover><m:mo stretchy="false">→</m:mo><m:mtext>label</m:mtext></m:mover></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'attach(limits(→), t: &quot;label&quot;)'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Table labels and height">
+    <x:scenario label="label on the left">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable side="left"><m:mlabeledtr><m:mtd><m:mtext>(1)</m:mtext></m:mtd><m:mtd><m:mi>a</m:mi></m:mtd></m:mlabeledtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'mat(delim: #none, &quot;(1)&quot;, a)'"/>
+    </x:scenario>
+    <x:scenario label="table that may not fit on a page is lines of an equation">
+      <x:call function="mml:to-typst"><x:param><m:math><m:mtable><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'&amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b \ &amp; a std.h(#1em) &amp;&amp; b'"/>
+    </x:scenario>
+    <x:scenario label="tall table in a fraction is a matrix">
+      <x:call function="mml:to-typst"><x:param><m:math><m:msqrt><m:mtable><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd></m:mtr></m:mtable></m:msqrt></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'sqrt(mat(delim: #none, a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a; a))'"/>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="Empty notation">
+    <x:scenario label="no enclosure">
+      <x:call function="mml:to-typst"><x:param><m:math><m:menclose notation=""><m:mi>a</m:mi></m:menclose></m:math></x:param></x:call>
+      <x:expect label="typst" test="$x:result" select="'a'"/>
+    </x:scenario>
+  </x:scenario>
+
+</x:description>

@@ -26,7 +26,7 @@
     <xsl:sequence select="exists($node[self::par | self::heading | self::figure | self::list | self::enum | self::terms |
                                        self::note | self::table | self::outline | self::index |
                                        self::raw[@block = 'true'] | self::quote[@block = 'true'] |
-                                       self::image[@block = 'true'] | self::flag[@block = 'true'] | self::display])"/>
+                                       self::image[@block = 'true'] | self::flag[@block = 'true'] | self::math[@block = 'true'] | self::display])"/>
   </xsl:function>
 
   <!--
@@ -411,6 +411,10 @@
       <xsl:when test="normalize-space()">
         <xsl:apply-templates/>
       </xsl:when>
+      <!-- The source of an equation must not be escaped -->
+      <xsl:when test="$target[self::heading or caption]/descendant::math">
+        <xsl:apply-templates select="$target/(self::heading/node() | caption/node())[not(self::footnote)]"/>
+      </xsl:when>
       <xsl:when test="$target/self::heading">
         <xsl:value-of select="typ:escape($target)"/>
       </xsl:when>
@@ -446,6 +450,16 @@
       <xsl:apply-templates/>
       <xsl:text>]</xsl:text>
     </xsl:if>
+    <xsl:call-template name="end-call"/>
+  </xsl:template>
+
+  <!-- Typst writes the number of an equation in a reference -->
+  <xsl:template match="link[@label][not(normalize-space())][key('typ:target', @label)[1]/self::math[number]]"
+                priority="20">
+    <xsl:text>#ref(</xsl:text>
+    <xsl:value-of select="typ:label(@label)"/>
+    <xsl:text>)</xsl:text>
+    <xsl:call-template name="page-reference"/>
     <xsl:call-template name="end-call"/>
   </xsl:template>
 
@@ -560,6 +574,36 @@
       <xsl:text>#counter(footnote).update(n => n - 1)</xsl:text>
     </xsl:if>
     <xsl:call-template name="end-call"/>
+  </xsl:template>
+
+  <!-- Spaces inside the dollar signs make a block equation -->
+  <xsl:template match="math">
+    <xsl:variable name="source" as="xs:string"
+                  select="if (@block = 'true') then '$ ' || source || ' $' else '$' || source || '$'"/>
+    <xsl:choose>
+      <xsl:when test="number">
+        <xsl:text>#math.equation(block: true, numbering: </xsl:text>
+        <xsl:choose>
+          <xsl:when test="number/node()">
+            <xsl:text>_ => [(</xsl:text>
+            <xsl:apply-templates select="number/node()"/>
+            <xsl:text>)]</xsl:text>
+          </xsl:when>
+          <xsl:otherwise>"(1)"</xsl:otherwise>
+        </xsl:choose>
+        <xsl:value-of select="', ' || $source || ')'"/>
+        <xsl:call-template name="label-if-referenced"/>
+        <!-- An equation with its own number does not use a generated one -->
+        <xsl:if test="number/node()">
+          <xsl:text>#counter(math.equation).update(n => n - 1)</xsl:text>
+        </xsl:if>
+        <xsl:call-template name="end-call"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="$source"/>
+        <xsl:call-template name="label-if-referenced"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="anchor">

@@ -4,12 +4,29 @@
 
 | Content | Result | Warning in the log |
 |---|---|---|
-| MathML, and other `foreign` or `unknown` content except SVG | Left out | Yes |
+| `foreign` and `unknown` content except SVG and MathML | Left out | Yes |
 | Embedded SVG in a publication of a single topic, without a map | Left out | Yes |
 | `object`, such as video | Left out, including its description | No |
 | `longdescref` and `longquoteref` | Left out | No |
 | Image maps | Image with a numbered list of the links, without clickable areas | No |
 | Syntax diagrams | Text with brackets for optional syntax and braces for choices, not a railroad diagram | No |
+
+## Equations
+
+- The plug-in supports presentation MathML. For content MathML and unknown elements, the output has their text, with a warning in the log.
+- DITA-OT embeds the file that a `mathmlref` refers to, and the root element of the file must be `math`. For a fragment in `href`, DITA-OT needs an `xml:id`, or an `id` that is declared in a DTD. Otherwise it embeds the whole file.
+- These have no effect: colors and sizes, `linethickness` other than zero, `scriptlevel`, row and column lines and spans in tables, and alignment of single cells. Columns are aligned only if all have the same alignment.
+- Elementary math (`mstack` and `mlongdiv`) is written on one line, with a warning in the log.
+- A character image (`mglyph`) is replaced with its alternative text.
+- A right-to-left direction (`dir="rtl"`) has no effect.
+- A table whose `columnalign` starts with `right left` or `right center left` is written as aligned lines, if it is the whole equation. Other tables are matrices.
+- A table can continue on the next page only if it is the whole equation and has aligned lines or more than 30 rows. With more than 30 rows, its columns are aligned to the left. If the equation has a number, each page shows it.
+- An equation that is wider than the page breaks after operators. If that isn't enough, such as for a wide table, the equation is smaller.
+- `linebreak="newline"` has an effect only in the main row of an equation, or for `mspace`, in a table cell. The lines of an equation are centered.
+- The `menclose` notations `circle` and `roundedbox` are drawn as a box with rounded corners. Notations such as `phasorangle` are left out. A `verticalstrike` can be longer than the height of the content.
+- Arrows stretch only to the width of a label over or under them, or as accents. They don't stretch to the width of a table column or to the height of the content next to them.
+- Only one `equation-number` for each equation is used.
+- In the title of the document, such as in the page header, an equation is plain text.
 
 ## Glossary and flags
 

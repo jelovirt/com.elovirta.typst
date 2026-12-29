@@ -8,7 +8,7 @@
 
   <xsl:mode name="whitespace" on-no-match="shallow-copy"/>
 
-  <xsl:template match="raw" mode="whitespace">
+  <xsl:template match="raw | math/source" mode="whitespace">
     <xsl:copy-of select="."/>
   </xsl:template>
 

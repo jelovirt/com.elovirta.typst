@@ -66,4 +66,13 @@
     </x:scenario>
   </x:scenario>
 
+  <x:scenario label="whitespace in the source of an equation is kept">
+    <x:context mode="whitespace">
+      <math block="false"><source>a  b</source></math>
+    </x:context>
+    <x:expect label="math">
+      <math block="false"><source>a  b</source></math>
+    </x:expect>
+  </x:scenario>
+
 </x:description>
