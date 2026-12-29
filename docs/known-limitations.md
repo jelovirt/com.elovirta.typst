@@ -14,7 +14,7 @@
 ## Equations
 
 - The plug-in supports presentation MathML. For content MathML and unknown elements, the output has their text, with a warning in the log.
-- A `mathmlref` must refer to a file with the `format` `mathml` or `mml`. The fragment in `href`, if any, is the `id` of a MathML element. If the plug-in cannot read the MathML, it leaves out the equation, with a warning in the log.
+- DITA-OT embeds the file that a `mathmlref` refers to, and the root element of the file must be `math`. For a fragment in `href`, DITA-OT needs an `xml:id`, or an `id` that is declared in a DTD. Otherwise it embeds the whole file.
 - These have no effect: colors and sizes, `linethickness` other than zero, `scriptlevel`, row and column lines and spans in tables, and alignment of single cells. Columns are aligned only if all have the same alignment.
 - A table whose `columnalign` starts with `right left` or `right center left` is written as aligned lines, if it is the whole equation. Other tables are matrices.
 - The `menclose` notations `circle` and `roundedbox` are drawn as a box with rounded corners. Notations such as `phasorangle` are left out.

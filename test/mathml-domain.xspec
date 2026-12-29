@@ -2,8 +2,6 @@
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" xmlns:m="http://www.w3.org/1998/Math/MathML"
                xmlns:typ="com.elovirta.typst" stylesheet="../xsl/topic2model.xsl">
 
-  <x:param name="typ:input-uri" select="string(resolve-uri('fixtures/mathml/merged.xml', $x:xspec-uri))"/>
-
   <x:scenario label="inline equation">
     <x:context mode="model">
       <ph class="+ topic/ph equation-d/equation-inline "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></ph>
@@ -75,25 +73,6 @@
       <ref label="f" page="true">Figure 1</ref>
     </x:expect>
   </x:scenario>
-  <x:scenario label="mathmlref">
-    <x:context mode="model">
-      <mathml class="+ topic/foreign mathml-d/mathml "><mathmlref class="+ topic/xref mathml-d/mathmlref " href="referenced.mml"/></mathml>
-    </x:context>
-    <x:expect label="math from the file" test="name($x:result), $x:result/source/string()" select="'math', 'r'"/>
-  </x:scenario>
-  <x:scenario label="mathmlref with a fragment">
-    <x:context mode="model">
-      <mathml class="+ topic/foreign mathml-d/mathml "><mathmlref class="+ topic/xref mathml-d/mathmlref " href="referenced.mml#second"/></mathml>
-    </x:context>
-    <x:expect label="math from the element" test="$x:result/source/string()" select="'s'"/>
-  </x:scenario>
-  <x:scenario label="mathmlref to a missing file">
-    <x:context mode="model">
-      <mathml class="+ topic/foreign mathml-d/mathml "><mathmlref class="+ topic/xref mathml-d/mathmlref " href="missing.mml"/></mathml>
-    </x:context>
-    <x:expect label="nothing" test="empty($x:result)"/>
-  </x:scenario>
-
   <x:scenario label="MathML in the caption of an equation figure is inline">
     <x:context mode="model"><fig class="- topic/fig equation-d/equation-figure "><title class="- topic/title "><m:math display="block"><m:mi>x</m:mi></m:math></title><m:math><m:mi>x</m:mi></m:math></fig></x:context>
     <x:expect label="model"><figure kind="image"><caption><math block="false"><source>x</source></math></caption><content><math block="true"><source>x</source></math></content></figure></x:expect>
