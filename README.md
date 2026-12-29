@@ -42,6 +42,8 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `header-cell(body)` | Content of table header cells |
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
 
+To limit the table of contents, set `contents-depth` in the template to the number of heading levels to show. The default is `12`.
+
 To add a brief table of contents before the full one, set `brief-contents-depth` in the template to the number of heading levels to show, such as `1` or `2`. To change or translate its title, set `brief-contents-title`.
 
 The plug-in copies only the template file, so the template cannot import other local files.

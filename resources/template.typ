@@ -4,6 +4,10 @@
 // parameter to the copy. The generated document calls every function in this
 // file that is marked as required, so a custom template must define them.
 
+// Setting. Number of heading levels in the table of contents. The default is
+// high enough to show all levels in most documents.
+#let contents-depth = 12
+
 // Setting. Number of heading levels in a brief table of contents that comes
 // before the full one, for example 1 or 2. Use none for no brief contents.
 #let brief-contents-depth = none
@@ -17,7 +21,7 @@
     outline(title: brief-contents-title, depth: brief-contents-depth)
     pagebreak(weak: true)
   }
-  outline()
+  outline(depth: contents-depth)
 }
 
 // Required. Applies the document layout.

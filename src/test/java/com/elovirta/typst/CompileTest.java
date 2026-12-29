@@ -39,10 +39,20 @@ class CompileTest {
   @ParameterizedTest
   @MethodSource("fixtures")
   void compilesWithBriefContents(Path fixture) throws Exception {
+    assertCompiles(fixture, withSetting("brief-contents-depth", "none", "1"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("fixtures")
+  void compilesWithLimitedContents(Path fixture) throws Exception {
+    assertCompiles(fixture, withSetting("contents-depth", "12", "1"));
+  }
+
+  private static String withSetting(String name, String from, String to) throws IOException {
     var template = Files.readString(TEMPLATE);
-    var changed = template.replace("#let brief-contents-depth = none", "#let brief-contents-depth = 1");
+    var changed = template.replace("#let %s = %s\n".formatted(name, from), "#let %s = %s\n".formatted(name, to));
     assertNotEquals(template, changed, "setting not found in template");
-    assertCompiles(fixture, changed);
+    return changed;
   }
 
   private void assertCompiles(Path fixture, String template) throws Exception {
