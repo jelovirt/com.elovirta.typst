@@ -34,6 +34,7 @@ class CompileTest {
     var typ = temp.resolve("document.typ");
     convert(fixture, typ);
     Files.copy(Path.of("resources/template.typ"), temp.resolve("template.typ"));
+    Files.copy(Path.of("test/dita/images/box.svg"), temp.resolve("box.svg"));
 
     var log = temp.resolve("typst.log").toFile();
     var exit = new ProcessBuilder("typst", "compile", typ.toString(), temp.resolve("document.pdf").toString())

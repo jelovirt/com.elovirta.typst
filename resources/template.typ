@@ -106,8 +106,7 @@
     inset: (left: 10pt, y: 6pt),
     stroke: (left: 2pt + color),
     {
-      strong(text(fill: color, label))
-      parbreak()
+      block(sticky: true, strong(text(fill: color, label)))
       body
     },
   )

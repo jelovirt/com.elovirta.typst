@@ -15,6 +15,14 @@
 
   <xsl:mode name="model"/>
 
+  <xsl:key name="id" match="*[contains(@class, ' topic/')]" use="@id"/>
+
+  <!-- Get the ID that a reference to a topic or an element in the merged file points to -->
+  <xsl:function name="typ:target-id" as="xs:string">
+    <xsl:param name="href" as="xs:string"/>
+    <xsl:sequence select="replace($href, '^#(.*/)?', '')"/>
+  </xsl:function>
+
   <xsl:template match="/">
     <document>
       <xsl:apply-templates select="*"/>
@@ -113,7 +121,8 @@
   <xsl:template match="*[contains(@class, ' topic/related-links ')]">
     <xsl:variable name="links" as="element()*"
                   select="descendant::*[contains(@class, ' topic/link ')]
-                                       [(@role, '#default')[1] = tokenize($include.rellinks)]"/>
+                                       [(@role, '#default')[1] = tokenize($include.rellinks)]
+                                       [not(starts-with(@href, '#')) or exists(key('id', typ:target-id(@href)))]"/>
     <xsl:if test="exists($links)">
       <par>
         <strong>
@@ -437,7 +446,7 @@
     <xsl:choose>
       <xsl:when test="starts-with(@href, '#')">
         <xsl:element name="{if ($generated and @type = ('fig', 'table')) then 'ref' else 'link'}">
-          <xsl:attribute name="label" select="replace(@href, '^#(.*/)?', '')"/>
+          <xsl:attribute name="label" select="typ:target-id(@href)"/>
           <xsl:sequence select="$content"/>
         </xsl:element>
       </xsl:when>
@@ -464,8 +473,8 @@
   <xsl:template match="*[contains(@class, ' topic/fn ')][@id]" priority="10"/>
 
   <xsl:template match="*[contains(@class, ' topic/xref ')][@type = 'fn']" priority="30">
-    <xsl:variable name="id" select="replace(@href, '^#(.*/)?', '')" as="xs:string"/>
-    <xsl:variable name="fn" select="(//*[contains(@class, ' topic/fn ')][@id = $id])[1]" as="element()?"/>
+    <xsl:variable name="fn" as="element()?"
+                  select="key('id', typ:target-id(@href))[contains(@class, ' topic/fn ')][1]"/>
     <xsl:if test="exists($fn)">
       <footnote>
         <xsl:apply-templates select="$fn/node()"/>

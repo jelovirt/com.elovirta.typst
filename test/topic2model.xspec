@@ -267,8 +267,12 @@
       <x:expect label="model">A</x:expect>
     </x:scenario>
     <x:scenario label="related links">
-      <x:context mode="model"><related-links class="- topic/related-links "><link class="- topic/link " href="#p" role="parent"></link><link class="- topic/link " href="#t" role="friend"><linktext class="- topic/linktext ">A</linktext></link></related-links></x:context>
-      <x:expect label="model"><par><strong>Related information</strong></par><list><item><par><link label="t">A</link></par></item></list></x:expect>
+      <x:context mode="model"><related-links class="- topic/related-links "><link class="- topic/link " href="#p" role="parent"></link><link class="- topic/link " href="https://example.com/" scope="external" role="friend"><linktext class="- topic/linktext ">A</linktext></link></related-links></x:context>
+      <x:expect label="model"><par><strong>Related information</strong></par><list><item><par><link dest="https://example.com/">A</link></par></item></list></x:expect>
+    </x:scenario>
+    <x:scenario label="related link to a topic that is not in output">
+      <x:context mode="model"><related-links class="- topic/related-links "><link class="- topic/link " href="#t"/></related-links></x:context>
+      <x:expect label="model" select="()"/>
     </x:scenario>
     <x:scenario label="codeph">
       <x:context mode="model"><codeph class="+ topic/ph pr-d/codeph ">a_b</codeph></x:context>
