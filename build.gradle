@@ -50,7 +50,7 @@ tasks.register('dist', Zip) {
     group = 'distribution'
     description = 'Package the plug-in as a ZIP file that DITA-OT can install.'
     from('.') {
-        include 'plugin.xml', 'build.xml', 'LICENSE', 'README.md', 'resources/**', 'xsl/**'
+        include 'plugin.xml', 'build.xml', 'LICENSE', 'README.md', 'docs/**', 'resources/**', 'xsl/**'
         exclude '**/.DS_Store'
     }
     destinationDirectory = layout.buildDirectory.dir('distributions')

@@ -50,12 +50,9 @@ The plug-in copies only the template file, so the template cannot import other l
 
 To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watch document.typ` in the `typst` directory.
 
-## Limits
+## Limitations
 
-- Indexes, glossary lists, DITAVAL flagging, MathML, and embedded SVG are not supported.
-- Images must be local PNG, JPEG, GIF, SVG, WebP, or PDF files. For other images, the output has the alternative text.
-- A missing image file stops the build.
-- Lists of figures and tables use the titles "Figure" and "Table" in the document language.
+See [Known limitations](docs/known-limitations.md).
 
 ## Build
 

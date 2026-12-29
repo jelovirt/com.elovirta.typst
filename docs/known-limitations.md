@@ -1,0 +1,42 @@
+# Known limitations
+
+## Content that is not supported
+
+| Content | Result | Warning in the log |
+|---|---|---|
+| Index: `indexterm` and `indexlist` | Left out | For `indexlist` only |
+| Generated glossary list in a bookmap: `glossarylist` without `href` | Left out | Yes |
+| MathML, embedded SVG, and other `foreign` or `unknown` content | Left out | Yes |
+| `object`, such as video | Left out, including its description | No |
+| `draft-comment` and `required-cleanup` | Always left out | No |
+| Image maps | Image without clickable areas | No |
+| DITAVAL flagging, such as colors and revision bars. Filtering works. | Content without flags | Yes |
+
+## Links
+
+- A link to content that is not in the output becomes plain text, with a warning in the log. A related link without text is left out.
+- A link to an element inside a title, such as a `ph` with an ID, becomes plain text. A link to the topic or section works.
+
+## Images
+
+- Images must be local PNG, JPEG, GIF, SVG, WebP, or PDF files. For other images, the output has the alternative text.
+- A missing or damaged image file stops the build.
+
+## Tables and code
+
+- `frame`, `colsep`, `rowsep`, `orient`, and `rotate` in tables have no effect. The template sets the borders.
+- Line numbers in code blocks (`show-line-numbers`) are not supported.
+- Long inline code without spaces, such as a path, can run into the margin or be cut off at the edge of the page.
+- A code block in a figure does not continue on the next page, which can leave a gap at the end of a page.
+
+## Layout and language
+
+- Headings have no numbers, and chapters, parts, and appendices have no labels.
+- PDF themes and customizations for the `pdf` transformation type have no effect. Use a [Typst template](../README.md#change-the-layout) instead.
+- Lists of figures and tables have the titles "Figure" and "Table" in the document language.
+- The title of the brief table of contents is not translated. Set `brief-contents-title` in the template.
+- The default fonts don't include all writing systems. For others, such as Arabic or Japanese, Typst uses the fonts on the computer, so the result can vary. To choose the fonts, change the template.
+
+## Tested versions
+
+Only DITA-OT 4.4 and Typst 0.15.1 have been tested.
