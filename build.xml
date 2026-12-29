@@ -6,6 +6,7 @@
                    preprocess2,
                    typst.prepare,
                    typst.map2merge,
+                   typst.index,
                    typst.copy-image,
                    typst.merge2typ,
                    typst.typ2pdf,
@@ -49,6 +50,31 @@
     </pipeline>
   </target>
 
+  <target name="typst.index"
+          depends="typst.index.init,
+                   org.dita.index,
+                   typst.index.result"
+          description="Process index terms"/>
+
+  <!-- Set the properties that the org.dita.index target uses -->
+  <target name="typst.index.init">
+    <condition property="org.dita.index.skip" value="yes">
+      <isset property="noMap"/>
+    </condition>
+    <property name="inputFile" location="${typst.merged}"/>
+    <taskdef name="detect-lang" classname="com.suite.sol.ditaot.DetectLang"/>
+    <makeurl file="${inputFile}" property="typst.merged.url"/>
+    <detect-lang documentPath="${typst.merged.url}"/>
+    <property name="document.locale" value="${default.language}"/>
+    <property name="document.language" value="${default.language}"/>
+  </target>
+
+  <target name="typst.index.result">
+    <condition property="typst.input" value="${dita.temp.dir}/stage1.xml" else="${typst.merged}">
+      <available file="${dita.temp.dir}/stage1.xml"/>
+    </condition>
+  </target>
+
   <target name="typst.copy-image" description="Copy images for Typst">
     <!-- Image references in the merged file use temporary file names -->
     <copy todir="${typst.root.dir}" failonerror="false" overwrite="true">
@@ -62,7 +88,7 @@
     <property name="typst.output" location="${typst.root.dir}/document.typ"/>
     <pipeline>
       <xslt style="${dita.plugin.com.elovirta.typst.dir}/xsl/topic2typ.xsl"
-            in="${typst.merged}"
+            in="${typst.input}"
             out="${typst.output}">
         <param name="include.rellinks" expression="${include.rellinks}" if:set="include.rellinks"/>
       </xslt>

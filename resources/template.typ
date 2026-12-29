@@ -107,6 +107,98 @@
 #let list-of-figures(title: auto) = outline(title: title, target: figure.where(kind: image))
 #let list-of-tables(title: auto) = outline(title: title, target: figure.where(kind: table))
 
+// Page numbers of the terms in the text, as a dictionary from the key of a term
+// to links. A range that has no end shows only its first page.
+#let index-pages() = {
+  let locations = (:)
+  let open = (:)
+  for marker in query(<dita-index>) {
+    let key = marker.value.key
+    let range = marker.value.at("range", default: none)
+    if range == "end" {
+      if key in open {
+        locations.at(key).at(open.remove(key)).end = marker.location()
+      }
+    } else {
+      if key not in locations {
+        locations.insert(key, ())
+      }
+      if range == "start" {
+        open.insert(key, locations.at(key).len())
+      }
+      locations.at(key).push((start: marker.location(), end: none))
+    }
+  }
+  locations
+}
+
+// Required. Index.
+//
+// - title (content): Localized title.
+// - see (str), see-also (str): Localized text before references.
+// - groups (array): Dictionaries with label (content) and entries. An entry has
+//   body (content) and keys of markers in the text, and can have id (str), see
+//   and see-also references, and entries. A reference has body and id, which is
+//   none if the term is not in the index.
+#let index-list(title: [Index], see: ", see ", see-also: "see also ", groups) = {
+  let page-text(location) = numbering(
+    if location.page-numbering() == none { "1" } else { location.page-numbering() },
+    ..counter(page).at(location),
+  )
+  let page-links(entry, locations) = {
+    let links = (:)
+    for range in entry.keys.map(key => locations.at(key, default: ())).flatten() {
+      let label = page-text(range.start)
+      if range.end != none and page-text(range.end) != label {
+        label += "–" + page-text(range.end)
+      }
+      if label not in links {
+        links.insert(label, link(range.start, label))
+      }
+    }
+    links.values()
+  }
+  let references(targets) = targets
+    .map(target => if target.id == none { target.body } else { link(label("index-" + target.id), target.body) })
+    .join("; ")
+  let show-entry(entry, level, locations) = {
+    let children = entry.at("entries", default: ()).map(child => show-entry(child, level + 1, locations)).join()
+    let pages = page-links(entry, locations)
+    let see-targets = entry.at("see", default: ())
+    let see-also-targets = entry.at("see-also", default: ())
+    let line(level, body) = block(inset: (left: level * 1em), above: 0.55em, below: 0.55em, par(hanging-indent: 2em, body))
+    if children != none or pages.len() + see-targets.len() + see-also-targets.len() > 0 {
+      line(level, {
+        if "id" in entry [#metadata(none)#label("index-" + entry.id)]
+        entry.body
+        if pages.len() > 0 [ #pages.join(", ")]
+        if see-targets.len() > 0 {
+          emph(see)
+          references(see-targets)
+        }
+      })
+      if see-also-targets.len() > 0 {
+        line(level + 1, emph(see-also) + references(see-also-targets))
+      }
+      children
+    }
+  }
+
+  heading(level: 1, title)
+  set par(justify: false)
+  set text(size: 9pt)
+  context {
+    let locations = index-pages()
+    columns(2, for group in groups {
+      let entries = group.entries.map(entry => show-entry(entry, 0, locations)).join()
+      if entries != none {
+        block(above: 1.4em, below: 0.7em, sticky: true, strong(text(size: 11pt, group.label)))
+        entries
+      }
+    })
+  }
+}
+
 // Required. Content of a cell in a table header.
 #let header-cell(body) = strong(body)
 

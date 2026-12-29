@@ -273,5 +273,13 @@
     <x:context><document><anchor label="a"/><par><anchor label="b"/>B <link label="a">A</link><link label="b">B</link></par></document></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#metadata(none)&lt;a&gt;&#xA;&#xA;#metadata(none)&lt;b&gt;B #link(&lt;a&gt;)[A]#link(&lt;b&gt;)[B]&#xA;'"/>
   </x:scenario>
+  <x:scenario label="index marker">
+    <x:context><par>A<index-marker key="b:"/><index-marker key="c" range="start"/> d</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'A#metadata((key: &quot;b:&quot;))&lt;dita-index>#metadata((key: &quot;c&quot;, range: &quot;start&quot;))&lt;dita-index> d'"/>
+  </x:scenario>
+  <x:scenario label="index">
+    <x:context><index title="Index" see=", See " see-also="See also "><group title="C"><entry ref="i1"><key value="c:"/><text>c</text><entry><key value="c:d:"/><text><raw>d</raw></text><see><target ref="i1"><text>c</text></target><target><text>e</text><text>f</text></target></see></entry></entry></group></index></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#index-list(title: [Index], see: &quot;, See &quot;, see-also: &quot;See also &quot;, (&#xA;  (label: [C], entries: (&#xA;    (body: [c], keys: (&quot;c:&quot;,), id: &quot;i1&quot;, entries: (&#xA;      (body: [`d`], keys: (&quot;c:d:&quot;,), see: ((body: [c], id: &quot;i1&quot;), (body: [e, f], id: none),)),&#xA;    )),&#xA;  )),&#xA;))'"/>
+  </x:scenario>
 
 </x:description>

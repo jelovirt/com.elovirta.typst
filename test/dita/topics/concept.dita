@@ -4,7 +4,7 @@
   <title>Concept with <codeph>code</codeph></title>
   <shortdesc>Short description of a <term>concept</term>.</shortdesc>
   <conbody>
-    <p>Inline <b>bold</b>, <i>italic</i>, <u>underline</u>, <tt>teletype</tt>, <line-through>struck</line-through>, H<sub>2</sub>O, x<sup>2</sup>, <cite>Citation</cite>, <q>quoted</q>, <uicontrol>OK</uicontrol>, <menucascade><uicontrol>File</uicontrol><uicontrol>Save</uicontrol></menucascade>, <filepath>/etc/hosts</filepath>, <cmdname>ls</cmdname>, <varname>x</varname>, <tm tmtype="reg">Brand</tm>.</p>
+    <p><indexterm>cheese<indexterm>goat</indexterm></indexterm><indexterm>dairy<index-see>cheese</index-see></indexterm>Inline <b>bold</b>, <i>italic</i>, <u>underline</u>, <tt>teletype</tt>, <line-through>struck</line-through>, H<sub>2</sub>O, x<sup>2</sup>, <cite>Citation</cite>, <q>quoted</q>, <uicontrol>OK</uicontrol>, <menucascade><uicontrol>File</uicontrol><uicontrol>Save</uicontrol></menucascade>, <filepath>/etc/hosts</filepath>, <cmdname>ls</cmdname>, <varname>x</varname>, <tm tmtype="reg">Brand</tm>.</p>
     <p>A footnote<fn>Footnote with <b>bold</b> text.</fn> and an inline image <image href="../images/box.svg" height="10px"><alt>Small "box"</alt></image>.</p>
     <image href="../images/box.svg" placement="break" align="center"><alt>Box</alt></image>
     <ul>

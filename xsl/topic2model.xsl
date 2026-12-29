@@ -9,6 +9,7 @@
 
   <xsl:import href="variables.xsl"/>
   <xsl:include href="table.xsl"/>
+  <xsl:include href="index.xsl"/>
 
   <!-- Link roles to output, separated by spaces -->
   <xsl:param name="include.rellinks" select="'#default friend sample external other'" as="xs:string"/>
@@ -61,6 +62,9 @@
 
   <xsl:template match="*[contains(@class, ' map/map ')]">
     <xsl:apply-templates select="*[contains(@class, ' topic/topic ')] | ot-placeholder:*"/>
+    <xsl:if test="not(contains(@class, ' bookmap/bookmap '))">
+      <xsl:call-template name="typ:index"/>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template match="ot-placeholder:toc">
@@ -83,6 +87,9 @@
 
   <xsl:template match="*[contains(@class, ' topic/topic ')]">
     <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
+    <xsl:call-template name="typ:index-markers">
+      <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')], *[contains(@class, ' topic/prolog ')]"/>
+    </xsl:call-template>
     <xsl:apply-templates select="*[contains(@class, ' topic/abstract ')]"/>
     <xsl:apply-templates select="*[contains(@class, ' topic/shortdesc ')]"/>
     <xsl:apply-templates select="*[contains(@class, ' topic/body ')]"/>
@@ -109,6 +116,9 @@
           <xsl:apply-templates select="@id"/>
           <xsl:apply-templates select="*[contains(@class, ' topic/title ')]/node()"/>
         </heading>
+        <xsl:call-template name="typ:index-markers">
+          <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
+        </xsl:call-template>
         <xsl:apply-templates select="node() except *[contains(@class, ' topic/title ')]"/>
       </xsl:when>
       <xsl:otherwise>
@@ -176,12 +186,17 @@
     <xsl:variable name="content" as="node()*">
       <xsl:apply-templates/>
     </xsl:variable>
-    <xsl:if test="exists($content[self::* or normalize-space()])">
-      <par>
-        <xsl:apply-templates select="@id"/>
-        <xsl:sequence select="$content"/>
-      </par>
-    </xsl:if>
+    <xsl:choose>
+      <xsl:when test="exists($content[self::*[not(self::index-marker)] or normalize-space()])">
+        <par>
+          <xsl:apply-templates select="@id"/>
+          <xsl:sequence select="$content"/>
+        </par>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="$content[self::index-marker]"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/lines ')]">
@@ -206,6 +221,9 @@
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/fig ')]">
+    <xsl:call-template name="typ:index-markers">
+      <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
+    </xsl:call-template>
     <figure kind="image">
       <xsl:apply-templates select="@id"/>
       <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
@@ -229,6 +247,9 @@
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/pre ')]">
+    <xsl:call-template name="typ:index-markers">
+      <xsl:with-param name="content" select="."/>
+    </xsl:call-template>
     <raw block="true">
       <xsl:apply-templates select="@id"/>
       <xsl:variable name="language" select="tokenize(@outputclass)[starts-with(., 'language-')][1]" as="xs:string?"/>
@@ -528,6 +549,9 @@
                          contains(@class, ' markup-d/markupname ') or
                          contains(@class, ' hi-d/tt ')]"
                 priority="5">
+    <xsl:call-template name="typ:index-markers">
+      <xsl:with-param name="content" select="."/>
+    </xsl:call-template>
     <raw>
       <xsl:variable name="text" as="xs:string">
         <xsl:value-of>

@@ -13,6 +13,9 @@
   <xsl:template match="*[contains(@class, ' topic/table ')]">
     <xsl:choose>
       <xsl:when test="*[contains(@class, ' topic/title ')]">
+        <xsl:call-template name="typ:index-markers">
+          <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
+        </xsl:call-template>
         <figure kind="table">
           <xsl:apply-templates select="@id"/>
           <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
@@ -128,6 +131,9 @@
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="*[contains(@class, ' topic/title ')]">
+        <xsl:call-template name="typ:index-markers">
+          <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
+        </xsl:call-template>
         <figure kind="table">
           <xsl:apply-templates select="@id"/>
           <caption>

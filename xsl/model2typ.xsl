@@ -24,7 +24,7 @@
   <xsl:function name="typ:is-block" as="xs:boolean">
     <xsl:param name="node" as="node()"/>
     <xsl:sequence select="exists($node[self::par | self::heading | self::figure | self::list | self::enum | self::terms |
-                                       self::note | self::table | self::outline |
+                                       self::note | self::table | self::outline | self::index |
                                        self::raw[@block = 'true'] | self::quote[@block = 'true'] |
                                        self::image[@block = 'true']])"/>
   </xsl:function>
@@ -156,6 +156,74 @@
     <xsl:text>)</xsl:text>
   </xsl:template>
 
+  <xsl:template match="index">
+    <xsl:text>#index-list(title: [</xsl:text>
+    <xsl:value-of select="typ:escape(@title)"/>
+    <xsl:text>], see: </xsl:text>
+    <xsl:value-of select="typ:string(@see)"/>
+    <xsl:text>, see-also: </xsl:text>
+    <xsl:value-of select="typ:string(@see-also)"/>
+    <xsl:text>, (&#xA;</xsl:text>
+    <xsl:for-each select="group">
+      <xsl:text>  (label: [</xsl:text>
+      <xsl:value-of select="typ:escape(@title)"/>
+      <xsl:text>], entries: (&#xA;</xsl:text>
+      <xsl:apply-templates select="entry">
+        <xsl:with-param name="indent" select="2" as="xs:integer" tunnel="yes"/>
+      </xsl:apply-templates>
+      <xsl:text>  )),&#xA;</xsl:text>
+    </xsl:for-each>
+    <xsl:text>))</xsl:text>
+  </xsl:template>
+
+  <xsl:key name="typ:index-reference" match="target[@ref]" use="@ref"/>
+
+  <xsl:template match="entry">
+    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:value-of select="typ:indent($indent)"/>
+    <xsl:text>(body: </xsl:text>
+    <xsl:call-template name="index-text"/>
+    <xsl:text>, keys: (</xsl:text>
+    <xsl:value-of select="key/@value ! (typ:string(.) || ',')" separator=" "/>
+    <xsl:text>)</xsl:text>
+    <xsl:if test="exists(key('typ:index-reference', @ref))">
+      <xsl:text>, id: </xsl:text>
+      <xsl:value-of select="typ:string(@ref)"/>
+    </xsl:if>
+    <xsl:for-each select="see | see-also">
+      <xsl:value-of select="', ' || name() || ': ('"/>
+      <xsl:for-each select="target">
+        <xsl:if test="position() ne 1">
+          <xsl:text> </xsl:text>
+        </xsl:if>
+        <xsl:text>(body: </xsl:text>
+        <xsl:call-template name="index-text"/>
+        <xsl:value-of select="', id: ' || (if (@ref) then typ:string(@ref) else 'none') || '),'"/>
+      </xsl:for-each>
+      <xsl:text>)</xsl:text>
+    </xsl:for-each>
+    <xsl:if test="entry">
+      <xsl:text>, entries: (&#xA;</xsl:text>
+      <xsl:apply-templates select="entry">
+        <xsl:with-param name="indent" select="$indent + 1" as="xs:integer" tunnel="yes"/>
+      </xsl:apply-templates>
+      <xsl:value-of select="typ:indent($indent)"/>
+      <xsl:text>)</xsl:text>
+    </xsl:if>
+    <xsl:text>),&#xA;</xsl:text>
+  </xsl:template>
+
+  <xsl:template name="index-text">
+    <xsl:text>[</xsl:text>
+    <xsl:for-each select="text">
+      <xsl:if test="position() ne 1">
+        <xsl:text>, </xsl:text>
+      </xsl:if>
+      <xsl:apply-templates/>
+    </xsl:for-each>
+    <xsl:text>]</xsl:text>
+  </xsl:template>
+
   <xsl:template match="raw[@block = 'true']" priority="10">
     <xsl:text>#raw(</xsl:text>
     <xsl:value-of select="typ:string(.)"/>
@@ -172,7 +240,7 @@
     <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:variable name="tight" as="xs:boolean"
                   select="every $item in item/(self::*[not(description)] | description)
-                          satisfies count($item/par) le 1 and empty($item/* except $item/(par | list | enum | anchor))"/>
+                          satisfies count($item/par) le 1 and empty($item/* except $item/(par | list | enum | anchor | index-marker))"/>
     <xsl:for-each select="item">
       <xsl:if test="position() ne 1">
         <xsl:value-of select="if ($tight) then '&#xA;' else '&#xA;&#xA;'"/>
@@ -409,6 +477,16 @@
 
   <xsl:template match="anchor">
     <xsl:call-template name="anchor"/>
+  </xsl:template>
+
+  <!-- Invisible marker that the index uses to find the page of a term -->
+  <xsl:template match="index-marker">
+    <xsl:text>#metadata((key: </xsl:text>
+    <xsl:value-of select="typ:string(@key)"/>
+    <xsl:if test="@range">
+      <xsl:value-of select="', range: ' || typ:string(@range)"/>
+    </xsl:if>
+    <xsl:text>))&lt;dita-index></xsl:text>
   </xsl:template>
 
   <xsl:template match="linebreak">

@@ -4,13 +4,19 @@
 
 | Content | Result | Warning in the log |
 |---|---|---|
-| Index: `indexterm` and `indexlist` | Left out | For `indexlist` only |
 | Generated glossary list in a bookmap: `glossarylist` without `href` | Left out | Yes |
 | MathML, embedded SVG, and other `foreign` or `unknown` content | Left out | Yes |
 | `object`, such as video | Left out, including its description | No |
 | `draft-comment` and `required-cleanup` | Always left out | No |
 | Image maps | Image without clickable areas | No |
 | DITAVAL flagging, such as colors and revision bars. Filtering works. | Content without flags | Yes |
+
+## Index
+
+- A bookmap has an index only if it contains `indexlist`. A map has an index at the end, if it has index terms. A single topic has no index.
+- A page range (`start` and `end`) that has no end shows only the first page.
+- If several terms use the same `start` value, they all get the same page numbers.
+- The `noindex` value of `otherprops` has no effect.
 
 ## Links
 

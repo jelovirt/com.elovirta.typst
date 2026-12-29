@@ -4,7 +4,7 @@ DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
 
 ## Requirements
 
-- DITA-OT 4.4. Other versions have not been tested.
+- DITA-OT 4.4. Other versions have not been tested. The plug-in uses the `org.dita.index` and `org.dita.pdf2` plug-ins, which DITA-OT includes.
 - Typst 0.15.1. Other versions have not been tested. See [Typst installation](https://github.com/typst/typst#installation).
 
 ## Install
@@ -28,6 +28,7 @@ dita --input=book.ditamap --format=typst
 | `typst.exec` | Typst compiler, as a name on the `PATH` or as an absolute path. | `typst` |
 | `typst.template` | Typst template file that sets the layout and styles. | `resources/template.typ` |
 | `typst.keep.source` | Copy the Typst source, template, and images to the `typst` directory in the output directory. | `no` |
+| `org.dita.index.skip` | Leave out the index. | `no` |
 | `args.output.base` | Name of the PDF file, without the extension. | Name of the input file |
 
 ## Change the layout
@@ -38,6 +39,7 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 |---|---|
 | `document-template(title, subtitle, authors, lang, region, toc, body)` | Whole document, in a show rule |
 | `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Table of contents, and lists in a bookmap |
+| `index-list(title, see, see-also, groups)` | Index. The template comments describe `groups`. |
 | `note(type, label, body)` | Notes |
 | `header-cell(body)` | Content of table header cells |
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
@@ -101,13 +103,16 @@ To test the whole process, publish the source files in `test/dita`:
 | Step | File | Result |
 |---|---|---|
 | 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file |
-| 2 | `xsl/utils.xsl`, mode `flatten` | Blocks moved out of paragraphs |
-| 3 | `xsl/topic2model.xsl`, `xsl/table.xsl` | Model with elements that are close to Typst elements |
-| 4 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
-| 5 | `xsl/model2typ.xsl` | Typst markup |
-| 6 | `typst compile` | PDF |
+| 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
+| 3 | `xsl/utils.xsl`, mode `flatten` | Blocks moved out of paragraphs |
+| 4 | `xsl/topic2model.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
+| 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
+| 6 | `xsl/model2typ.xsl` | Typst markup |
+| 7 | `typst compile` | PDF |
 
-`xsl/topic2typ.xsl` runs steps 2–5, and `build.xml` runs the whole process.
+The Typst markup has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.
+
+`xsl/topic2typ.xsl` runs steps 3–6, and `build.xml` runs the whole process.
 
 ### Add support for an element
 

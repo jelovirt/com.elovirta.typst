@@ -11,4 +11,5 @@
   </chapter>
   <part href="topics/reference.dita" type="reference"/>
   <appendix href="topics/escape.dita"/>
+  <backmatter><booklists><indexlist/></booklists></backmatter>
 </bookmap>
