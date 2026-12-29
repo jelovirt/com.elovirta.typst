@@ -79,7 +79,7 @@
       <xsl:if test="exists($alignment)">
         <xsl:attribute name="align" select="$alignment" separator=" + "/>
       </xsl:if>
-      <xsl:apply-templates select="@id"/>
+      <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
       <xsl:apply-templates/>
     </cell>
   </xsl:template>
@@ -161,7 +161,7 @@
   <xsl:template match="*[contains(@class, ' topic/stentry ')]">
     <cell>
       <xsl:copy-of select="@rowspan, @colspan"/>
-      <xsl:apply-templates select="@id"/>
+      <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
       <xsl:apply-templates/>
     </cell>
   </xsl:template>

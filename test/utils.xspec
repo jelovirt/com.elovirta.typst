@@ -21,6 +21,7 @@
         <p class="- topic/p " id="a">Before<ul class="- topic/ul "/>After</p>
       </x:context>
       <x:expect label="siblings">
+        <ph class="- topic/ph " id="a"/>
         <p class="- topic/p ">Before</p>
         <ul class="- topic/ul "/>
         <p class="- topic/p ">After</p>

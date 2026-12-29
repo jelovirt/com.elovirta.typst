@@ -17,6 +17,8 @@
 
   <xsl:key name="typ:element" match="*[contains(@class, ' topic/')]" use="@id"/>
 
+  <xsl:key name="typ:link" match="*[contains(@class, ' topic/')][starts-with(@href, '#')]" use="typ:target-id(@href)"/>
+
   <!-- Get the ID that a reference to a topic or an element in the merged file points to -->
   <xsl:function name="typ:target-id" as="xs:string">
     <xsl:param name="href" as="xs:string"/>
@@ -32,6 +34,27 @@
   <!-- An element without a template keeps its content -->
   <xsl:template match="*" priority="-1">
     <xsl:apply-templates/>
+  </xsl:template>
+
+  <!-- Link targets -->
+
+  <!-- Elements that have a model element with a label, or a parent that takes only specific elements -->
+  <xsl:variable name="labelled-classes" as="xs:string*"
+                select="' topic/topic ', ' topic/shortdesc ', ' topic/p ', ' task/cmd ', ' topic/lines ', ' topic/fig ',
+                        ' topic/table ', ' topic/tgroup ', ' topic/row ', ' topic/entry ',
+                        ' topic/simpletable ', ' topic/sthead ', ' topic/strow ', ' topic/stentry ',
+                        ' topic/pre ', ' topic/note ', ' topic/lq ', ' topic/li ', ' topic/sli ',
+                        ' topic/dlentry ', ' topic/dlhead ', ' topic/image ', ' topic/fn '"/>
+
+  <!-- Titles are repeated in the table of contents, and Typst stops at a link to a label that is repeated -->
+  <xsl:template match="*[@id][exists(key('typ:link', @id))]
+                        [not(ancestor-or-self::*[contains(@class, ' topic/title ')])]
+                        [not(some $class in $labelled-classes satisfies contains(@class, $class))]
+                        [not(contains(@class, ' topic/section ') or contains(@class, ' topic/example ')) or
+                         not(*[contains(@class, ' topic/title ')])]"
+                priority="100">
+    <anchor label="{@id}"/>
+    <xsl:next-match/>
   </xsl:template>
 
   <!-- Structure -->
@@ -89,31 +112,9 @@
         <xsl:apply-templates select="node() except *[contains(@class, ' topic/title ')]"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:call-template name="labelled-blocks"/>
+        <xsl:apply-templates/>
       </xsl:otherwise>
     </xsl:choose>
-  </xsl:template>
-
-  <!-- Output content and move the ID to the first block, unless the block has its own -->
-  <xsl:template name="labelled-blocks">
-    <xsl:variable name="id" select="@id" as="attribute()?"/>
-    <xsl:variable name="content" as="node()*">
-      <xsl:apply-templates/>
-    </xsl:variable>
-    <xsl:variable name="first" select="$content[self::*][1]" as="element()?"/>
-    <xsl:for-each select="$content">
-      <xsl:choose>
-        <xsl:when test="exists($id) and . is $first and empty(@label)">
-          <xsl:copy>
-            <xsl:attribute name="label" select="$id"/>
-            <xsl:copy-of select="@* | node()"/>
-          </xsl:copy>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:copy-of select="."/>
-        </xsl:otherwise>
-      </xsl:choose>
-    </xsl:for-each>
   </xsl:template>
 
   <!-- Related links -->
@@ -340,11 +341,17 @@
           <xsl:if test="position() ne 1">
             <xsl:text>, </xsl:text>
           </xsl:if>
+          <xsl:if test="@id and exists(key('typ:link', @id))">
+            <anchor label="{@id}"/>
+          </xsl:if>
           <xsl:apply-templates/>
         </xsl:for-each>
       </term>
       <description>
         <xsl:for-each select="*[contains(@class, ' topic/dd ')]">
+          <xsl:if test="@id and exists(key('typ:link', @id))">
+            <anchor label="{@id}"/>
+          </xsl:if>
           <xsl:apply-templates/>
         </xsl:for-each>
         <xsl:for-each select="*[contains(@class, ' topic/ddhd ')]">

@@ -162,9 +162,9 @@
       <x:context mode="model"><topic class="- topic/topic "><body class="- topic/body "><section class="- topic/section " id="s"><title class="- topic/title ">T</title><p class="- topic/p ">A</p></section></body></topic></x:context>
       <x:expect label="model"><heading level="2" outlined="false" label="s">T</heading><par>A</par></x:expect>
     </x:scenario>
-    <x:scenario label="section without title moves ID to first block">
+    <x:scenario label="section without title">
       <x:context mode="model"><section class="- topic/section " id="s"><p class="- topic/p ">A</p><p class="- topic/p ">B</p></section></x:context>
-      <x:expect label="model"><par label="s">A</par><par>B</par></x:expect>
+      <x:expect label="model"><par>A</par><par>B</par></x:expect>
     </x:scenario>
     <x:scenario label="note">
       <x:context mode="model"><note class="- topic/note " type="warning"><p class="- topic/p ">A</p></note></x:context>
@@ -313,6 +313,36 @@
     <x:scenario label="indexterm">
       <x:context mode="model"><p class="- topic/p ">A<indexterm class="- topic/indexterm ">B</indexterm></p></x:context>
       <x:expect label="model"><par>A</par></x:expect>
+    </x:scenario>
+  </x:scenario>
+  <x:scenario label="Link target">
+    <x:scenario label="inline">
+      <x:context mode="model" select="/body/*[1]"><body><b class="+ topic/ph hi-d/b " id="a">B</b><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="model"><anchor label="a"/><strong>B</strong></x:expect>
+    </x:scenario>
+    <x:scenario label="list">
+      <x:context mode="model" select="/body/*[1]"><body><ul class="- topic/ul " id="a"><li class="- topic/li "><p class="- topic/p ">B</p></li></ul><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="model"><anchor label="a"/><list><item><par>B</par></item></list></x:expect>
+    </x:scenario>
+    <x:scenario label="section without title">
+      <x:context mode="model" select="/body/*[1]"><body><section class="- topic/section " id="a"><p class="- topic/p ">B</p></section><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="model"><anchor label="a"/><par>B</par></x:expect>
+    </x:scenario>
+    <x:scenario label="dt">
+      <x:context mode="model" select="/body/*[1]"><body><dlentry class="- topic/dlentry "><dt class="- topic/dt " id="a">B</dt><dd class="- topic/dd "><p class="- topic/p ">C</p></dd></dlentry><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="model"><item><term><anchor label="a"/>B</term><description><par>C</par></description></item></x:expect>
+    </x:scenario>
+    <x:scenario label="row">
+      <x:context mode="model" select="/body/*[1]"><body><strow class="- topic/strow " id="a"><stentry class="- topic/stentry ">B</stentry><stentry class="- topic/stentry ">C</stentry></strow><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="model"><row><cell label="a">B</cell><cell>C</cell></row></x:expect>
+    </x:scenario>
+    <x:scenario label="element that has its own label">
+      <x:context mode="model" select="/body/*[1]"><body><p class="- topic/p " id="a">B</p><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="model"><par label="a">B</par></x:expect>
+    </x:scenario>
+    <x:scenario label="inline in title, which is repeated in the table of contents">
+      <x:context mode="model" select="/body/*[1]"><body><title class="- topic/title "><b class="+ topic/ph hi-d/b " id="a">B</b></title><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="model"><strong>B</strong></x:expect>
     </x:scenario>
   </x:scenario>
 

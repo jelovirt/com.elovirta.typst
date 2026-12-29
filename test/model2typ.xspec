@@ -19,7 +19,7 @@
   </x:scenario>
   <x:scenario label="figure">
     <x:context><figure kind="image" label="f"><caption>Caption</caption><content><image src="a.svg" block="true"/></content></figure></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, caption: [Caption])[&#xA;#image(&quot;a.svg&quot;)&#xA;] &lt;f&gt;'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, caption: [Caption])[&#xA;#dita-image(&quot;a.svg&quot;)&#xA;] &lt;f&gt;'"/>
   </x:scenario>
   <x:scenario label="figure without caption">
     <x:context><figure kind="image"><content><par>Text</par></content></figure></x:context>
@@ -127,19 +127,19 @@
   </x:scenario>
   <x:scenario label="image">
     <x:context><image src="a.svg" block="true" width="2in" alt="a &quot;b&quot;" align="center"/></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#align(center, image(&quot;a.svg&quot;, width: 2in, alt: &quot;a \&quot;b\&quot;&quot;))'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#align(center, dita-image(&quot;a.svg&quot;, width: 2in, alt: &quot;a \&quot;b\&quot;&quot;))'"/>
   </x:scenario>
   <x:scenario label="image with width and height">
     <x:context><image src="a.svg" block="true" width="2in" height="1in"/></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#image(&quot;a.svg&quot;, width: 2in, height: 1in, fit: &quot;stretch&quot;)'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-image(&quot;a.svg&quot;, width: 2in, height: 1in, fit: &quot;stretch&quot;)'"/>
   </x:scenario>
   <x:scenario label="image with scale">
     <x:context><image src="a.svg" block="true" scale="50"/></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#scale(50%, reflow: true, image(&quot;a.svg&quot;))'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#scale(50%, reflow: true, dita-image(&quot;a.svg&quot;))'"/>
   </x:scenario>
   <x:scenario label="inline image">
     <x:context><par>a <image src="a.svg"/> b</par></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'a #box(image(&quot;a.svg&quot;)) b'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'a #box(dita-image(&quot;a.svg&quot;)) b'"/>
   </x:scenario>
   <x:scenario label="call before a period and a letter">
     <x:context><par><sub>2</sub>.txt</par></x:context>
@@ -260,6 +260,18 @@
   <x:scenario label="table cell with blocks">
     <x:context><table columns="1fr"><body><row><cell><par>A</par><list><item><par>B</par></item></list></cell></row></body></table></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#table(&#xA;  columns: (1fr,),&#xA;  [&#xA;A&#xA;&#xA;- B&#xA;],&#xA;)'"/>
+  </x:scenario>
+  <x:scenario label="strong that starts with a slash">
+    <x:context><strong>/a</strong></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#strong[/a]'"/>
+  </x:scenario>
+  <x:scenario label="strong that ends with a slash">
+    <x:context><strong>../</strong></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#strong[../]'"/>
+  </x:scenario>
+  <x:scenario label="anchor">
+    <x:context><document><anchor label="a"/><par><anchor label="b"/>B <link label="a">A</link><link label="b">B</link></par></document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#metadata(none)&lt;a&gt;&#xA;&#xA;#metadata(none)&lt;b&gt;B #link(&lt;a&gt;)[A]#link(&lt;b&gt;)[B]&#xA;'"/>
   </x:scenario>
 
 </x:description>

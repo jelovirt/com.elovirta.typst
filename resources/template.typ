@@ -91,6 +91,12 @@
 // Required. Content of a cell in a table header.
 #let header-cell(body) = strong(body)
 
+// Required. An image.
+//
+// Typst uses the file extension to select the format of a file, but detects the
+// format of data. Reading the data allows files that have a wrong extension.
+#let dita-image(path, ..args) = image(read(path, encoding: none), ..args)
+
 // Required. A note, such as a tip or a warning.
 //
 // - type (str): Value of the type attribute, for example "note" or "warning".

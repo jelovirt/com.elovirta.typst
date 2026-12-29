@@ -128,6 +128,15 @@
     </xsl:copy>
   </xsl:template>
 
+  <!-- Keep the ID of a paragraph that is divided or removed, because it can be a link target -->
+  <xsl:template name="flatten.id">
+    <xsl:if test="@id">
+      <ph class="- topic/ph ">
+        <xsl:copy-of select="@id"/>
+      </ph>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="*[contains(@class, ' topic/p ')]" mode="flatten" name="flatten.p"
                 priority="100">
     <xsl:choose>
@@ -135,9 +144,11 @@
       <xsl:when test="count(*) eq 1 and
                       (*[contains(@class, ' topic/note ') or x:block-content(.)]) and
                       empty(text()[normalize-space(.)])">
+        <xsl:call-template name="flatten.id"/>
         <xsl:apply-templates mode="flatten"/>
       </xsl:when>
       <xsl:when test="descendant::*[x:is-block(.)]">
+        <xsl:call-template name="flatten.id"/>
         <xsl:variable name="current" select="." as="element()"/>
         <xsl:for-each-group select="node()" group-adjacent="x:is-block(.)">
           <xsl:choose>

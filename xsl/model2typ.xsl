@@ -172,7 +172,7 @@
     <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:variable name="tight" as="xs:boolean"
                   select="every $item in item/(self::*[not(description)] | description)
-                          satisfies count($item/par) le 1 and empty($item/* except $item/(par | list | enum))"/>
+                          satisfies count($item/par) le 1 and empty($item/* except $item/(par | list | enum | anchor))"/>
     <xsl:for-each select="item">
       <xsl:if test="position() ne 1">
         <xsl:value-of select="if ($tight) then '&#xA;' else '&#xA;&#xA;'"/>
@@ -381,7 +381,8 @@
     <xsl:variable name="nested" select="ancestor::*/name() = name()" as="xs:boolean"/>
     <xsl:choose>
       <xsl:when test="empty(node())"/>
-      <xsl:when test="typ:has-padding(.) and not($nested)">
+      <!-- Next to a slash, an asterisk starts or ends a comment -->
+      <xsl:when test="typ:has-padding(.) and not($nested) and not(matches(., '^/|/$'))">
         <xsl:value-of select="$marker"/>
         <xsl:apply-templates/>
         <xsl:value-of select="$marker"/>
@@ -406,6 +407,10 @@
     <xsl:call-template name="end-call"/>
   </xsl:template>
 
+  <xsl:template match="anchor">
+    <xsl:call-template name="anchor"/>
+  </xsl:template>
+
   <xsl:template match="linebreak">
     <xsl:text>\ </xsl:text>
   </xsl:template>
@@ -413,7 +418,7 @@
   <xsl:template match="image">
     <xsl:variable name="image" as="xs:string">
       <xsl:value-of>
-        <xsl:text>image(</xsl:text>
+        <xsl:text>dita-image(</xsl:text>
         <xsl:value-of select="typ:string(@src)"/>
         <xsl:if test="@width">, width: <xsl:value-of select="@width"/></xsl:if>
         <xsl:if test="@height">, height: <xsl:value-of select="@height"/></xsl:if>

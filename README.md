@@ -40,6 +40,7 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Lists in a bookmap |
 | `note(type, label, body)` | Notes |
 | `header-cell(body)` | Content of table header cells |
+| `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
 
 The plug-in copies only the template file, so the template cannot import other local files.
 
