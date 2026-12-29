@@ -22,17 +22,23 @@
     <xsl:sequence select="string-join($value)"/>
   </xsl:function>
 
-  <!-- Get a generated text that only the pdf2 plug-in has. Returns the ID if there is no text for the language. -->
-  <xsl:function name="typ:pdf-variable" as="xs:string">
+  <!--
+    Get a generated text that only the pdf2 plug-in has, with a value in place of its parameter.
+    Returns an empty sequence if there is no text for the language.
+  -->
+  <xsl:function name="typ:pdf-variable" as="xs:string?">
     <xsl:param name="ctx" as="node()"/>
     <xsl:param name="id" as="xs:string"/>
+    <xsl:param name="value" as="xs:string"/>
     <xsl:variable name="language" as="xs:string"
                   select="lower-case(replace(($ctx/ancestor-or-self::*/@xml:lang)[last()], '-', '_'))"/>
     <xsl:variable name="files" as="xs:string*"
                   select="(replace($language, '_.*$', '') || upper-case(replace($language, '^[a-z]+', '')),
                            replace($language, '_.*$', ''))
                           ! ('plugin:org.dita.pdf2:cfg/common/vars/' || . || '.xml')"/>
-    <xsl:sequence select="($files[doc-available(.)] ! doc(.)//*[local-name() = 'variable'][@id = $id]/string(), $id)[1]"/>
+    <xsl:variable name="variable" as="element()?"
+                  select="($files[doc-available(.)] ! doc(.)//*[local-name() = 'variable'][@id = $id])[1]"/>
+    <xsl:sequence select="$variable ! string-join(node() ! (if (self::*:param) then $value else string(.)))"/>
   </xsl:function>
 
   <xsl:template name="typ:warn">

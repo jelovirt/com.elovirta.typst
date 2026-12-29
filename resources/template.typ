@@ -15,6 +15,21 @@
 // Setting. Title of the brief table of contents. Typst doesn't translate it.
 #let brief-contents-title = [Contents at a glance]
 
+// Setting. Whether chapters, appendices, and parts of a bookmap have labels such
+// as "Chapter 1", in headings and in the table of contents.
+#let chapter-labels = true
+
+// Setting. Whether a chapter starts with a list of the topics in it, and the
+// title of the list. Typst doesn't translate it.
+#let chapter-contents = false
+#let chapter-contents-title = [Topics:]
+
+// Setting. Whether cross-references that have generated text have page numbers.
+#let page-references = true
+
+// Setting. Lines between table cells.
+#let table-stroke = 0.5pt + luma(150)
+
 // Setting. Font for code.
 #let code-font = "DejaVu Sans Mono"
 
@@ -74,6 +89,80 @@
 } else {
   body
 }
+
+#let show-line-numbers = state("dita-line-numbers", false)
+
+// Required. Code block with line numbers.
+#let numbered-code(code, ..args) = {
+  show-line-numbers.update(true)
+  {
+    show raw.line: it => {
+      box(width: 0pt, place(right + bottom, dx: -8pt, text(fill: luma(110), str(it.number))))
+      it
+    }
+    raw(code, block: true, ..args)
+  }
+  show-line-numbers.update(false)
+}
+
+// Whether a heading has a label, such as "Chapter 1".
+#let has-chapter-label(it) = chapter-labels and it.supplement not in (none, auto, [])
+
+// Links to the topics directly inside the current topic.
+#let topics-in-chapter(level) = {
+  let next = query(selector(heading.where(outlined: true)).after(here(), inclusive: false))
+    .filter(it => it.level <= level)
+    .at(0, default: none)
+  let topics = selector(heading.where(level: level + 1, outlined: true)).after(here())
+  if next != none {
+    topics = topics.before(next.location(), inclusive: false)
+  }
+  if query(topics).len() > 0 {
+    block(sticky: true, strong(chapter-contents-title))
+    outline(title: none, target: topics)
+  }
+}
+
+// Required. Page number after a cross-reference. The generated document sets the
+// localized text before and after the number.
+#let page-reference(target, before: " on page ", after: "") = if page-references {
+  context {
+    let location = locate(target)
+    let number = numbering(if location.page-numbering() == none { "1" } else { location.page-numbering() }, ..counter(page).at(location))
+    before + link(location, number) + after
+  }
+}
+
+// Required. Content with display attributes.
+//
+// - scale (ratio): Size of the text.
+// - frame (str): Lines around the content: all, sides, top, bottom, or topbot.
+// - landscape (str): "page" for content on separate landscape pages, or "rotate"
+//   for content that is inside other content, which can't have its own page.
+#let display(scale: 100%, frame: none, landscape: none, body) = {
+  let content = body
+  if scale != 100% {
+    content = {
+      set text(size: scale / 100% * 1em)
+      content
+    }
+  }
+  if frame != none {
+    let sides = (all: ("left", "right", "top", "bottom"), sides: ("left", "right"), topbot: ("top", "bottom"))
+      .at(frame, default: (frame,))
+    content = block(width: 100%, inset: 6pt, stroke: sides.map(side => (side, 0.75pt)).to-dict(), content)
+  }
+  if landscape == "page" {
+    page(flipped: true, content)
+  } else if landscape == "rotate" {
+    layout(size => rotate(-90deg, reflow: true, block(width: calc.min(size.height, 20cm), content)))
+  } else {
+    content
+  }
+}
+
+// Required. Lines on the given sides of a table cell.
+#let table-rules(..sides) = sides.pos().map(side => (side, table-stroke)).to-dict()
 
 // Required. Table of contents, for both maps and bookmaps.
 #let table-of-contents() = {
@@ -153,16 +242,35 @@
   show link: set text(fill: rgb("#0b4f8a"))
   show ref: set text(fill: rgb("#0b4f8a"))
   show heading: set block(above: 1.6em, below: 0.9em)
-  show heading.where(level: 1, outlined: true): it => {
-    pagebreak(weak: true)
-    it
+  // The supplement is the label of a chapter, an appendix, or a part
+  set heading(supplement: none)
+  show heading.where(outlined: true): it => {
+    if it.level == 1 {
+      pagebreak(weak: true)
+    }
+    if has-chapter-label(it) {
+      block(sticky: true, text(size: 0.8em, fill: luma(90), it.supplement) + linebreak() + it.body)
+    } else {
+      it
+    }
+    if chapter-contents and it.supplement not in (none, auto, []) {
+      set text(size: 11pt, weight: "regular")
+      context topics-in-chapter(it.level)
+    }
+  }
+  show outline.entry: it => {
+    if it.element.func() == heading and has-chapter-label(it.element) {
+      link(it.element.location(), text(fill: black, it.indented(none, [#it.element.supplement: #it.inner()])))
+    } else {
+      it
+    }
   }
   show: break-code
   // Figures center their content, so align code to the start of the block.
-  show raw.where(block: true): it => block(
+  show raw.where(block: true): it => context block(
     width: 100%,
     fill: luma(245),
-    inset: 8pt,
+    inset: if show-line-numbers.get() { (left: 3.2em, rest: 8pt) } else { 8pt },
     radius: 2pt,
     align(start, break-code-lines(it)),
   )
@@ -173,7 +281,7 @@
     let level = numbers.pos().len()
     numbering(formats.at(calc.rem(level - 1, formats.len())), numbers.pos().last())
   })
-  set table(stroke: 0.5pt + luma(150), align: start)
+  set table(stroke: table-stroke, align: start)
   show table: set par(justify: false)
   // Keep bullets and numbers next to the text in a cell that isn't aligned to the start.
   show table.cell: it => {

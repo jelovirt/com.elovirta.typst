@@ -84,6 +84,13 @@
       <xsl:if test="exists($alignment)">
         <xsl:attribute name="align" select="$alignment" separator=" + "/>
       </xsl:if>
+      <xsl:if test="@rotate = '1'">
+        <xsl:attribute name="rotate" select="'true'"/>
+      </xsl:if>
+      <xsl:if test="typ:has-rules($tgroup)">
+        <xsl:attribute name="rules"
+                       select="typ:entry-rules(., $colspec, $tgroup, if ($end gt $start) then $end - $start + 1 else 1)"/>
+      </xsl:if>
       <xsl:if test="$tgroup/../@rowheader = 'firstcol' and exists($names) and (@colname, @namest) = $names[1]">
         <xsl:attribute name="header" select="'true'"/>
       </xsl:if>
@@ -159,7 +166,7 @@
                           then max((1, count(typ:property-columns(.))))
                           else max((1, * ! sum(*[contains(@class, ' topic/stentry ')] ! (@colspan, 1)[1] ! xs:integer(.))))"/>
     <xsl:variable name="widths" select="tokenize(@relcolwidth)" as="xs:string*"/>
-    <xsl:variable name="table" as="element()">
+    <xsl:variable name="content" as="element()">
       <table>
         <xsl:attribute name="columns" separator=" "
                        select="if (count($widths) eq $columns)
@@ -185,6 +192,18 @@
           <xsl:apply-templates select="*[contains(@class, ' topic/strow ')]"/>
         </body>
       </table>
+    </xsl:variable>
+    <xsl:variable name="table" as="element()">
+      <xsl:choose>
+        <xsl:when test="@frame != 'all'">
+          <xsl:apply-templates select="$content" mode="simple-frame">
+            <xsl:with-param name="frame" select="string(@frame)" as="xs:string" tunnel="yes"/>
+          </xsl:apply-templates>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:sequence select="$content"/>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="*[contains(@class, ' topic/title ')]">

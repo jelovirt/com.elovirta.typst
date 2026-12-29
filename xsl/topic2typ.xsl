@@ -56,6 +56,10 @@
     <xsl:variable name="region" select="$language[position() gt 1][matches(., '^[A-Za-z]{2}$')][1]" as="xs:string?"/>
 
     <xsl:text>#import "template.typ": *&#xA;&#xA;</xsl:text>
+    <xsl:variable name="on-page" select="tokenize((typ:pdf-variable(., 'On the page', '|'), ' on page |')[1], '\|')" as="xs:string+"/>
+    <xsl:text>#let page-reference = page-reference.with(</xsl:text>
+    <xsl:value-of select="'before: ' || typ:string($on-page[1]) || ', after: ' || typ:string(string($on-page[2]))"/>
+    <xsl:text>)&#xA;&#xA;</xsl:text>
     <xsl:text>#show: document-template.with(&#xA;</xsl:text>
     <xsl:text>  title: [</xsl:text>
     <xsl:value-of select="typ:escape(normalize-space(typ:text($title)))"/>

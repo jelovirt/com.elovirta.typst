@@ -26,7 +26,7 @@
     <xsl:sequence select="exists($node[self::par | self::heading | self::figure | self::list | self::enum | self::terms |
                                        self::note | self::table | self::outline | self::index |
                                        self::raw[@block = 'true'] | self::quote[@block = 'true'] |
-                                       self::image[@block = 'true'] | self::flag[@block = 'true']])"/>
+                                       self::image[@block = 'true'] | self::flag[@block = 'true'] | self::display])"/>
   </xsl:function>
 
   <!--
@@ -93,6 +93,15 @@
         <xsl:text>#heading(level: </xsl:text>
         <xsl:value-of select="@level"/>
         <xsl:text>, outlined: false)[</xsl:text>
+        <xsl:apply-templates/>
+        <xsl:text>]</xsl:text>
+      </xsl:when>
+      <xsl:when test="@supplement">
+        <xsl:text>#heading(level: </xsl:text>
+        <xsl:value-of select="@level"/>
+        <xsl:text>, supplement: [</xsl:text>
+        <xsl:value-of select="typ:escape(@supplement)"/>
+        <xsl:text>])[</xsl:text>
         <xsl:apply-templates/>
         <xsl:text>]</xsl:text>
       </xsl:when>
@@ -231,9 +240,11 @@
   </xsl:template>
 
   <xsl:template match="raw[@block = 'true']" priority="10">
-    <xsl:text>#raw(</xsl:text>
+    <xsl:value-of select="if (@line-numbers) then '#numbered-code(' else '#raw('"/>
     <xsl:value-of select="typ:string(.)"/>
-    <xsl:text>, block: true</xsl:text>
+    <xsl:if test="not(@line-numbers)">
+      <xsl:text>, block: true</xsl:text>
+    </xsl:if>
     <xsl:if test="@lang">
       <xsl:text>, lang: </xsl:text>
       <xsl:value-of select="typ:string(@lang)"/>
@@ -295,6 +306,9 @@
     <xsl:value-of select="$columns" separator=", "/>
     <xsl:if test="count($columns) eq 1">,</xsl:if>
     <xsl:text>),&#xA;</xsl:text>
+    <xsl:if test="*/row/cell/@rules">
+      <xsl:text>  stroke: none,&#xA;</xsl:text>
+    </xsl:if>
     <xsl:if test="header/row">
       <xsl:text>  table.header(&#xA;</xsl:text>
       <xsl:apply-templates select="header/row">
@@ -324,11 +338,14 @@
 
   <xsl:template match="cell">
     <xsl:variable name="arguments" as="xs:string*"
-                  select="(@colspan, @rowspan, @align) ! (name() || ': ' || .), @fill ! ('fill: rgb(' || typ:string(.) || ')')"/>
+                  select="(@colspan, @rowspan, @align) ! (name() || ': ' || .), @fill ! ('fill: rgb(' || typ:string(.) || ')'),
+                          @rules[normalize-space()] ! ('stroke: table-rules(' || string-join(tokenize(.) ! typ:string(.), ', ') || ')')"/>
     <xsl:variable name="content">
       <!-- Typst ignores show rules for table.header in PDF output, so the template styles each header cell -->
+      <xsl:if test="@rotate">rotate(-90deg, reflow: true, </xsl:if>
       <xsl:if test="ancestor::header or @header">header-cell</xsl:if>
       <xsl:call-template name="content-block"/>
+      <xsl:if test="@rotate">)</xsl:if>
     </xsl:variable>
     <xsl:choose>
       <xsl:when test="exists($arguments)">
@@ -340,6 +357,19 @@
         <xsl:value-of select="$content"/>
       </xsl:otherwise>
     </xsl:choose>
+  </xsl:template>
+
+  <xsl:template match="display">
+    <xsl:variable name="nested" as="xs:boolean"
+                  select="exists(ancestor::*[self::item or self::cell or self::content or self::note or self::quote or
+                                             self::flag or self::display])"/>
+    <xsl:text>#display(</xsl:text>
+    <xsl:value-of select="@scale ! ('scale: ' || . || '%'),
+                          @frame ! ('frame: ' || typ:string(.)),
+                          @orient ! ('landscape: ' || (if ($nested) then '&quot;rotate&quot;' else '&quot;page&quot;'))"
+                  separator=", "/>
+    <xsl:text>)</xsl:text>
+    <xsl:call-template name="body-block"/>
   </xsl:template>
 
   <!-- Inline -->
@@ -395,7 +425,16 @@
       </xsl:otherwise>
     </xsl:choose>
     <xsl:text>]</xsl:text>
+    <xsl:call-template name="page-reference"/>
     <xsl:call-template name="end-call"/>
+  </xsl:template>
+
+  <xsl:template name="page-reference">
+    <xsl:if test="@page">
+      <xsl:text>#page-reference(</xsl:text>
+      <xsl:value-of select="typ:label(@label)"/>
+      <xsl:text>)</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template match="link[@dest]">
@@ -426,6 +465,7 @@
     <xsl:text>#ref(</xsl:text>
     <xsl:value-of select="typ:label(@label)"/>
     <xsl:text>)</xsl:text>
+    <xsl:call-template name="page-reference"/>
     <xsl:call-template name="end-call"/>
   </xsl:template>
 
@@ -437,6 +477,7 @@
         <xsl:text>)[</xsl:text>
         <xsl:apply-templates/>
         <xsl:text>]</xsl:text>
+        <xsl:call-template name="page-reference"/>
         <xsl:call-template name="end-call"/>
       </xsl:when>
       <xsl:otherwise>

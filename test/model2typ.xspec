@@ -129,6 +129,22 @@
     <x:context><quote>a</quote></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#quote[a]'"/>
   </x:scenario>
+  <x:scenario label="chapter heading">
+    <x:context><heading level="1" supplement="Chapter 1">a</heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#heading(level: 1, supplement: [Chapter 1])[a]'"/>
+  </x:scenario>
+  <x:scenario label="display attributes">
+    <x:context><display block="true" scale="80" frame="all"><par>a</par></display></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#display(scale: 80%, frame: &quot;all&quot;)[&#xA;a&#xA;]'"/>
+  </x:scenario>
+  <x:scenario label="landscape inside a list item">
+    <x:context><list><item><display block="true" orient="land"><par>a</par></display></item></list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- #display(landscape: &quot;rotate&quot;)[&#xA;a&#xA;]'"/>
+  </x:scenario>
+  <x:scenario label="table rules">
+    <x:context><table columns="1fr"><body><row><cell rules="top" rotate="true">a</cell></row></body></table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#table(&#xA;  columns: (1fr,),&#xA;  stroke: none,&#xA;  table.cell(stroke: table-rules(&quot;top&quot;), rotate(-90deg, reflow: true, [a])),&#xA;)'"/>
+  </x:scenario>
   <x:scenario label="inline flag">
     <x:context><par><flag color="#008000" style="bold underline">a</flag>(b)</par></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#flag(color: &quot;#008000&quot;, style: (&quot;bold&quot;,&quot;underline&quot;,))[a];(b)'"/>

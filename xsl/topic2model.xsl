@@ -2,8 +2,9 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
+                xmlns:opentopic="http://www.idiominc.com/opentopic"
                 xmlns:ot-placeholder="http://suite-sol.com/namespaces/ot-placeholder"
-                exclude-result-prefixes="xs typ ot-placeholder"
+                exclude-result-prefixes="xs typ ot-placeholder opentopic"
                 version="3.0"
                 default-mode="model">
 
@@ -12,6 +13,7 @@
   <xsl:include href="index.xsl"/>
   <xsl:include href="domains.xsl"/>
   <xsl:include href="flagging.xsl"/>
+  <xsl:include href="display.xsl"/>
 
   <!-- Link roles to output, separated by spaces -->
   <xsl:param name="include.rellinks" select="'#default friend sample external other'" as="xs:string"/>
@@ -158,7 +160,7 @@
 
   <xsl:template match="ot-placeholder:glossarylist">
     <heading level="{typ:topic-level(.) + 1}">
-      <xsl:value-of select="typ:pdf-variable(., 'Glossary')"/>
+      <xsl:value-of select="(typ:pdf-variable(., 'Glossary', ''), 'Glossary')[1]"/>
     </heading>
     <xsl:call-template name="typ:topics"/>
   </xsl:template>
@@ -174,12 +176,45 @@
       <xsl:apply-templates/>
     </xsl:variable>
     <heading level="{typ:topic-level(.)}">
+      <xsl:if test="exists(typ:chapter-label(..))">
+        <xsl:attribute name="supplement" select="typ:chapter-label(..)"/>
+      </xsl:if>
       <xsl:apply-templates select="../@id"/>
       <xsl:sequence select="fold-right(typ:flagged-topics(..), $content, function($flagged, $result) {
                               typ:wrap-flag($result, $flagged, false(), false())
                             })"/>
     </heading>
   </xsl:template>
+
+  <xsl:key name="typ:chapter"
+           match="opentopic:map//*[contains(@class, ' bookmap/chapter ') or contains(@class, ' bookmap/appendix ') or
+                                   contains(@class, ' bookmap/part ')]"
+           use="@id"/>
+
+  <!-- Get the numbered label of a topic that is a chapter, an appendix, or a part of a bookmap, for example "Chapter 1" -->
+  <xsl:function name="typ:chapter-label" as="xs:string?">
+    <xsl:param name="topic" as="element()"/>
+    <xsl:for-each select="$topic/@id/key('typ:chapter', ., root($topic))[1]">
+      <xsl:variable name="number" as="xs:string">
+        <xsl:choose>
+          <xsl:when test="contains(@class, ' bookmap/chapter ')">
+            <xsl:number level="any" count="*[contains(@class, ' bookmap/chapter ')]" format="1"/>
+          </xsl:when>
+          <xsl:when test="contains(@class, ' bookmap/appendix ')">
+            <xsl:number level="any" count="*[contains(@class, ' bookmap/appendix ')]" format="A"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:number level="any" count="*[contains(@class, ' bookmap/part ')]" format="I"/>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:variable name="type" as="xs:string"
+                    select="if (contains(@class, ' bookmap/chapter ')) then 'Chapter'
+                            else if (contains(@class, ' bookmap/appendix ')) then 'Appendix'
+                            else 'Part'"/>
+      <xsl:sequence select="(typ:pdf-variable($topic, $type || ' with number', $number), $type || ' ' || $number)[1]"/>
+    </xsl:for-each>
+  </xsl:function>
 
   <!-- Get the ID of the generated title of an element in a task, or an empty sequence if it has none -->
   <xsl:function name="typ:task-label" as="xs:string?">
@@ -458,6 +493,9 @@
       <xsl:variable name="language" select="tokenize(@outputclass)[starts-with(., 'language-')][1]" as="xs:string?"/>
       <xsl:if test="exists($language)">
         <xsl:attribute name="lang" select="substring-after($language, 'language-')"/>
+      </xsl:if>
+      <xsl:if test="tokenize(@outputclass) = 'show-line-numbers'">
+        <xsl:attribute name="line-numbers" select="'true'"/>
       </xsl:if>
       <xsl:variable name="text" as="xs:string">
         <xsl:value-of>
@@ -746,6 +784,10 @@
       <xsl:when test="starts-with(@href, '#')">
         <xsl:element name="{if ($generated and @type = ('fig', 'table')) then 'ref' else 'link'}">
           <xsl:attribute name="label" select="typ:target-id(@href)"/>
+          <xsl:if test="($generated or contains(@class, ' topic/link ')) and
+                        empty(ancestor::*[contains(@class, ' topic/title ')])">
+            <xsl:attribute name="page" select="'true'"/>
+          </xsl:if>
           <xsl:sequence select="$content"/>
         </xsl:element>
       </xsl:when>

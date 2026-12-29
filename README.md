@@ -44,12 +44,25 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `index-list(title, see, see-also, groups)` | Index. The template comments describe `groups`. |
 | `note(type, label, body)` | Notes |
 | `flag(color, background, style, bar, block, body)` | Content with DITAVAL flags. `document-template` draws the change bars. |
+| `display(scale, frame, landscape, body)` | Content with display attributes, such as `scale` |
+| `numbered-code(code, lang)` | Code blocks with line numbers |
+| `page-reference(target, before, after)` | Page numbers in cross-references |
+| `table-rules(..sides)` | Borders of table cells, if the table sets its borders |
 | `header-cell(body)` | Content of table header cells |
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
 
 To limit the table of contents, set `contents-depth` in the template to the number of heading levels to show. The default is `12`.
 
 To add a brief table of contents before the full one, set `brief-contents-depth` in the template to the number of heading levels to show, such as `1` or `2`. To change or translate its title, set `brief-contents-title`.
+
+Other settings in the template:
+
+| Setting | Description | Default |
+|---|---|---|
+| `chapter-labels` | Labels such as "Chapter 1" for chapters, appendices, and parts of a bookmap | `true` |
+| `chapter-contents`, `chapter-contents-title` | List of topics at the start of a chapter, and its title | `false`, `[Topics:]` |
+| `page-references` | Page numbers in cross-references that have generated text, and in related links | `true` |
+| `table-stroke` | Lines between table cells | `0.5pt + luma(150)` |
 
 Long lines of code break with an arrow at the end of the line. To turn this off, set `code-line-breaks` in the template to `false`. The arrow comes from the font in `resources/fonts`. To compile the kept source yourself, use `typst compile --font-path fonts document.typ`.
 
@@ -111,7 +124,7 @@ To test the whole process, publish the source files in `test/dita`:
 | 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
 | 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
 | 3 | `xsl/flagging.xsl`, mode `flags`, and `xsl/utils.xsl`, mode `flatten` | DITAVAL flags as attributes, and blocks moved out of paragraphs |
-| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/flagging.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
+| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
 | 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
 | 6 | `xsl/model2typ.xsl` | Typst markup |
 | 7 | `typst compile` | PDF |
