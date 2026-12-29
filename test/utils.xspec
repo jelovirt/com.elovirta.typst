@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/utils.xsl">
+
+  <x:scenario label="flatten">
+    <x:scenario label="p with only text is kept">
+      <x:context mode="flatten">
+        <p class="- topic/p ">Text</p>
+      </x:context>
+      <x:expect label="p">
+        <p class="- topic/p ">Text</p>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="empty p is removed">
+      <x:context mode="flatten">
+        <p class="- topic/p "/>
+      </x:context>
+      <x:expect label="nothing" select="()"/>
+    </x:scenario>
+    <x:scenario label="p with block content is split">
+      <x:context mode="flatten">
+        <p class="- topic/p " id="a">Before<ul class="- topic/ul "/>After</p>
+      </x:context>
+      <x:expect label="siblings">
+        <p class="- topic/p ">Before</p>
+        <ul class="- topic/ul "/>
+        <p class="- topic/p ">After</p>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="text in li is wrapped in p">
+      <x:context mode="flatten">
+        <li class="- topic/li ">Item</li>
+      </x:context>
+      <x:expect label="li/p">
+        <li class="- topic/li "><p class="- topic/p ">Item</p></li>
+      </x:expect>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="whitespace">
+    <x:scenario label="outer whitespace is trimmed and inner whitespace is collapsed">
+      <x:context mode="whitespace">
+        <par>  One   two  </par>
+      </x:context>
+      <x:expect label="par">
+        <par>One two</par>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="space next to an inline element is kept">
+      <x:context mode="whitespace">
+        <par>One <strong>two</strong> three</par>
+      </x:context>
+      <x:expect label="par">
+        <par>One <strong>two</strong> three</par>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="raw text is kept" pending="Step 3: keep line breaks in code">
+      <x:context mode="whitespace">
+        <raw block="true">a
+  b</raw>
+      </x:context>
+      <x:expect label="raw">
+        <raw block="true">a
+  b</raw>
+      </x:expect>
+    </x:scenario>
+  </x:scenario>
+
+</x:description>

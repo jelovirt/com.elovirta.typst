@@ -19,9 +19,6 @@
         <xsl:apply-templates select="*" mode="flatten"/>
       </xsl:document>
     </xsl:variable>
-    <xsl:result-document href="/Users/jarno.elovirta/Downloads/tmp/flatten.xml" method="xml">
-      <xsl:sequence select="$flatten"/>
-    </xsl:result-document>
     <xsl:variable name="model" as="document-node()">
       <xsl:document>
         <xsl:apply-templates select="$flatten/*" mode="model"/>
@@ -32,9 +29,6 @@
         <xsl:apply-templates select="$model/*" mode="whitespace"/>
       </xsl:document>
     </xsl:variable>
-    <xsl:result-document href="/Users/jarno.elovirta/Downloads/tmp/model.xml" method="xml">
-      <xsl:sequence select="$model-trimmed"/>
-    </xsl:result-document>
     <xsl:apply-templates select="$model-trimmed/*"/>
   </xsl:template>
 

@@ -71,7 +71,7 @@
   </xsl:template>
 
   <xsl:template match="list/item">
-    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:if test="$indent gt 0">
       <xsl:for-each select="1 to $indent">
         <xsl:text>  </xsl:text>
@@ -86,7 +86,7 @@
   </xsl:template>
   
   <xsl:template match="enum/item">
-    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:call-template name="indent"/>
     <xsl:text>+ </xsl:text>
     <xsl:apply-templates>
@@ -96,7 +96,7 @@
   </xsl:template>
 
   <xsl:template match="terms/item">
-    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:apply-templates select="*">
       <xsl:with-param name="indent" select="$indent + 1" as="xs:integer" tunnel="yes"/>
     </xsl:apply-templates>
@@ -104,7 +104,7 @@
   </xsl:template>
 
   <xsl:template match="terms/item/term">
-    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:call-template name="indent"/>
     <xsl:text>/ </xsl:text>
     <xsl:apply-templates/>
@@ -112,7 +112,7 @@
   </xsl:template>
 
   <xsl:template match="table">
-    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:call-template name="indent"/>
     <xsl:text>#table(</xsl:text>
     <xsl:text>columns: </xsl:text>
@@ -285,7 +285,7 @@
   <!-- Utils -->
 
   <xsl:template name="indent">
-    <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
+    <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:if test="$indent gt 0 and not(parent::item and empty(preceding-sibling::*))">
       <xsl:for-each select="1 to $indent">
         <xsl:text>  </xsl:text>

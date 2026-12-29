@@ -1,0 +1,71 @@
+package com.elovirta.typst;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+import javax.xml.transform.stream.StreamSource;
+import net.sf.saxon.s9api.Processor;
+import net.sf.saxon.s9api.SaxonApiException;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+/** Checks that the Typst compiler accepts the output, which a comparison of strings can't tell. */
+class CompileTest {
+
+  @TempDir
+  private Path temp;
+
+  static Stream<Path> fixtures() throws IOException {
+    try (var paths = Files.list(Path.of("test/fixtures"))) {
+      return paths.filter(path -> path.toString().endsWith(".xml")).sorted().toList().stream();
+    }
+  }
+
+  @ParameterizedTest
+  @MethodSource("fixtures")
+  void compiles(Path fixture) throws Exception {
+    assumeTrue(isTypstInstalled(), "typst is not on PATH");
+    var typ = temp.resolve("document.typ");
+    convert(fixture, typ);
+
+    var log = temp.resolve("typst.log").toFile();
+    var exit = new ProcessBuilder("typst", "compile", typ.toString(), temp.resolve("document.pdf").toString())
+      .redirectErrorStream(true)
+      .redirectOutput(log)
+      .start()
+      .waitFor();
+
+    assertEquals(0, exit, () -> read(log) + "\n" + read(typ.toFile()));
+  }
+
+  private static void convert(Path merged, Path typ) throws SaxonApiException {
+    var processor = new Processor(false);
+    var stylesheet = processor.newXsltCompiler().compile(new File("xsl/topic2typ.xsl"));
+    var source = processor.newDocumentBuilder().build(new StreamSource(merged.toFile()));
+    var transformer = stylesheet.load30();
+    transformer.setGlobalContextItem(source);
+    transformer.applyTemplates(source, transformer.newSerializer(typ.toFile()));
+  }
+
+  private static boolean isTypstInstalled() throws InterruptedException {
+    try {
+      return new ProcessBuilder("typst", "--version").start().waitFor() == 0;
+    } catch (IOException e) {
+      return false;
+    }
+  }
+
+  private static String read(File file) {
+    try {
+      return Files.readString(file.toPath());
+    } catch (IOException e) {
+      return e.toString();
+    }
+  }
+}

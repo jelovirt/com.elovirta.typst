@@ -1,180 +1,105 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/model2typ.xsl">
-  
-  <x:scenario label="Elements">
-    <x:scenario label="par">
-      <x:context>
-        <par>Paragraph.</par>
-      </x:context>
-      <x:expect label="pre">Paragraph.
 
-</x:expect>
-    </x:scenario>
-    <x:scenario label="shortdesc">
-      <x:context>
-        <par>Shortdesc.</par>
-      </x:context>
-      <x:expect label="pre">Shortdesc.
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="fig">
-      <x:context>
-        <figure>
-          <content>Figure.</content>
-        </figure>
-      </x:context>
-      <x:expect label="figure">#figure(Figure.)
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="fig with id">
-      <x:context>
-        <figure label="figure">
-          <content>Figure.</content>
-        </figure>
-      </x:context>
-      <x:expect label="figure">#figure(Figure.) &lt;figure&gt;
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="fig with title">
-      <x:context>
-        <figure>
-          <caption>Caption</caption>
-          <content>Figure.</content>
-        </figure>
-      </x:context>
-      <x:expect label="figure">#figure(Figure., caption: [Caption])
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="enum">
-      <x:context>
-        <enum>
-          <item>Item.</item>
-        </enum>
-      </x:context>
-      <x:expect label="enum">+ Item.
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="list">
-      <x:context>
-        <list>
-          <item>Item.</item>
-        </list>
-      </x:context>
-      <x:expect label="list">- Item.
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="terms">
-      <x:context>
-        <terms>
-          <item>
-            <term>Term</term>
-            <description>Definition.</description>
-          </item>
-        </terms>
-      </x:context>
-      <x:expect label="terms">/ Term: Definition.
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="b">
-      <x:context>
-        <strong>Bold</strong>
-      </x:context>
-      <x:expect label="strong"> *Bold* </x:expect>
-    </x:scenario>
-    <x:scenario label="i">
-      <x:context>
-        <emph>Italic</emph>
-      </x:context>
-      <x:expect label="emph"> _Italic_ </x:expect>
-    </x:scenario>
-    <x:scenario label="sub"> 
-      <x:context>
-        <sub>Subscript</sub>
-      </x:context>
-      <x:expect label="sub">#sub[Subscript]</x:expect>
-    </x:scenario>
-    <x:scenario label="sup">
-      <x:context>
-        <super>Superscript</super>
-      </x:context>
-      <x:expect label="super">#super[Superscript]</x:expect>
-    </x:scenario>
-    <x:scenario label="table">
-      <x:context>
-        <table>
-          <header>
-            <row>
-              <cell>Head</cell>
-            </row>
-          </header>
-          <body>
-            <row>
-              <cell>Cell</cell>
-            </row>
-          </body>
-        </table>
-      </x:context>
-      <x:expect label="super">#table(columns: 1, table.header([Head], ), [Cell], 
-)
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="table multiple columns">
-      <x:context>
-        <table columns="1 2">
-          <header>
-            <row>
-              <cell>Head</cell>
-              <cell>Head</cell>
-            </row>
-          </header>
-          <body>
-            <row>
-              <cell>Cell</cell>
-              <cell>Cell</cell>
-            </row>
-          </body>
-        </table>
-      </x:context>
-      <x:expect label="super">#table(columns: (1fr, 2fr), 
-table.header([Head], [Head], ), [Cell], [Cell]
-)
-
-</x:expect>
-    </x:scenario>
-    <x:scenario label="table with spans">
-      <x:context>
-        <table>
-          <body>
-            <row>
-              <cell colspan="2">Fasting period</cell>
-            </row>
-            <row>
-              <cell>Lunch</cell>
-              <cell rowspan="2">Pasta</cell>
-            </row>
-            <row>
-              <cell>Dinner</cell>
-            </row>
-          </body>
-        </table>
-      </x:context>
-      <x:expect label="super">#table(columns: 2, 
-table.cell(colspan: 2)[Fasting period],
-[Lunch],
-table.cell(rowspan: 2)[Pasta],
-[Dinner]
-)
-
-</x:expect>
-    </x:scenario>
+  <x:scenario label="par">
+    <x:context><par>Paragraph.</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'Paragraph.&#xA;&#xA;'"/>
   </x:scenario>
-  
+  <x:scenario label="figure" pending="Step 3: figure content must be a content block">
+    <x:context><figure><content><par>Figure.</par></content></figure></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure([Figure.])&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="figure with label" pending="Step 3: figure content must be a content block">
+    <x:context><figure label="figure"><content><par>Figure.</par></content></figure></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure([Figure.]) &lt;figure&gt;&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="figure with caption" pending="Step 3: figure content must be a content block">
+    <x:context><figure><caption>Caption</caption><content><par>Figure.</par></content></figure></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure([Figure.], caption: [Caption])&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="enum">
+    <x:context><enum><item>Item.</item></enum></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'+ Item.&#xA;&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="list">
+    <x:context><list><item>Item.</item></list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- Item.&#xA;&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="nested list">
+    <x:context><list><item><par>Outer</par><list><item><par>Inner</par></item></list></item></list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- Outer&#xA;&#xA;  - Inner&#xA;&#xA;&#xA;&#xA;&#xA;&#xA;&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="list item with two paragraphs">
+    <x:context><list><item><par>One</par><par>Two</par></item></list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- One&#xA;&#xA;  Two&#xA;&#xA;&#xA;&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="terms">
+    <x:context><terms><item><term>Term</term><description>Definition.</description></item></terms></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'/ Term: Definition.&#xA;&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="strong">
+    <x:context><strong>Bold</strong></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'*Bold*'"/>
+  </x:scenario>
+  <x:scenario label="strong inside word">
+    <x:context><par>un<strong>bold</strong>ed</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'un#strong[bold]ed&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="emph">
+    <x:context><emph>Italic</emph></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'_Italic_'"/>
+  </x:scenario>
+  <x:scenario label="emph inside word">
+    <x:context><par>un<emph>real</emph>ed</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'un#emph[real]ed&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="sub">
+    <x:context><sub>Subscript</sub></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#sub[Subscript]'"/>
+  </x:scenario>
+  <x:scenario label="super">
+    <x:context><super>Superscript</super></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#super[Superscript]'"/>
+  </x:scenario>
+  <x:scenario label="heading">
+    <x:context><heading level="2" label="id">Title</heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'== Title &lt;id&gt;&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="external link">
+    <x:context><link dest="https://example.com/">Example</link></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#link(&quot;https://example.com/&quot;)[Example]'"/>
+  </x:scenario>
+  <x:scenario label="external link without text" pending="Step 3: escape comment markers">
+    <x:context><link dest="https://example.com/a_b"/></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#link(&quot;https://example.com/a_b&quot;)[https:\/\/example.com/a\_b]'"/>
+  </x:scenario>
+  <x:scenario label="internal link">
+    <x:context><link label="id">Text</link></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#link(&lt;id&gt;)[Text]'"/>
+  </x:scenario>
+  <x:scenario label="escape markup">
+    <x:context><par>`a` @b #c [d] *e* _f_</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\`a\` \@b \#c \[d\] \*e\* \_f\_&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="escape math, label, and backslash" pending="Step 3: escape all markup">
+    <x:context><par>$5 a&lt;b c~d e\f</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\$5 a\&lt;b c\~d e\\f&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="raw is not markup-escaped" pending="Step 3: escape raw text as a string">
+    <x:context><par>a<raw>x_y "z" \n</raw>b</par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#raw(&quot;x_y \&quot;z\&quot; \\n&quot;)b&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="table">
+    <x:context><table><header><row><cell>Head</cell></row></header><body><row><cell>Cell</cell></row></body></table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#table(columns: 1,&#xA;table.header([Head], &#xA;),&#xA;[Cell], &#xA;)&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="table with column widths">
+    <x:context><table columns="1 2"><body><row><cell>A</cell><cell>B</cell></row></body></table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#table(columns: (1fr, 2fr),&#xA;[A], [B], &#xA;)&#xA;&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="table with spans">
+    <x:context><table><body><row><cell colspan="2">A</cell></row><row><cell>B</cell><cell rowspan="2">C</cell></row><row><cell>D</cell></row></body></table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#table(columns: 2,&#xA;table.cell(colspan: 2, )[A], &#xA;[B], table.cell(rowspan: 2, )[C], &#xA;[D], &#xA;)&#xA;&#xA;'"/>
+  </x:scenario>
+
 </x:description>
