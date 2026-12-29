@@ -3,8 +3,8 @@
   Converts presentation MathML to Typst math markup, see https://typst.app/docs/reference/math/.
 
   Call mml:to-typst with an m:math element. The result has no dollar signs and no surrounding whitespace, so the caller
-  chooses between an inline and a block equation. This stylesheet has no dependencies on DITA or DITA-OT. Every construct becomes a function call or an escaped character,
-  because Typst reads many character sequences in math as syntax.
+  chooses between an inline and a block equation. This stylesheet has no dependencies on DITA or DITA-OT. Every
+  construct becomes a function call or an escaped character, because Typst reads many character sequences in math as syntax.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
@@ -24,16 +24,30 @@
   <!-- Invisible function application, times, separator, and plus -->
   <xsl:variable name="mml:invisible" select="'&#x2061;&#x2062;&#x2063;&#x2064;'" as="xs:string"/>
 
-  <xsl:variable name="mml:openers" as="xs:string+" select="'(', '[', '{', '⟨', '〈', '⌊', '⌈', '⟦', '⟪'"/>
-  <xsl:variable name="mml:closers" as="xs:string+" select="')', ']', '}', '⟩', '〉', '⌋', '⌉', '⟧', '⟫'"/>
+  <!-- The full name, because a template can have its own function with the name display -->
+  <xsl:variable name="mml:display" select="'std.math.display'" as="xs:string"/>
+
+  <!-- Line break. The empty string keeps the backslash from escaping what follows it. -->
+  <xsl:variable name="mml:newline" select="'\ &quot;&quot;'" as="xs:string"/>
+
+  <xsl:variable name="mml:openers" as="xs:string+" select="'(', '[', '{', '⟨', '〈', '⌊', '⌈', '⟦', '⟪', '⎰'"/>
+  <xsl:variable name="mml:closers" as="xs:string+" select="')', ']', '}', '⟩', '〉', '⌋', '⌉', '⟧', '⟫', '⎱'"/>
   <!-- Fences that are the same at both ends -->
-  <xsl:variable name="mml:bars" as="xs:string+" select="'|', '‖', '∥'"/>
+  <xsl:variable name="mml:bars" as="xs:string+" select="'|', '∣', '‖', '∥'"/>
 
   <xsl:variable name="mml:functions" as="xs:string+"
                 select="'arccos', 'arcsin', 'arctan', 'arg', 'cos', 'cosh', 'cot', 'coth', 'csc', 'csch', 'ctg', 'deg',
                         'det', 'dim', 'exp', 'gcd', 'lcm', 'hom', 'id', 'im', 'inf', 'ker', 'lg', 'lim', 'liminf',
                         'limsup', 'ln', 'log', 'max', 'min', 'mod', 'Pr', 'sec', 'sech', 'sin', 'sinc', 'sinh', 'sup',
                         'tan', 'tanh', 'tg', 'tr'"/>
+
+  <!-- Arrows that stretch to the width of their labels -->
+  <xsl:variable name="mml:arrows" as="xs:string+"
+                select="'←', '→', '↔', '⇐', '⇒', '⇔', '⟵', '⟶', '⟷', '⟸', '⟹', '⟺', '↦', '⟼', '↩', '↪', '↞', '↠',
+                        '↼', '↽', '⇀', '⇁', '⇋', '⇌'"/>
+
+  <!-- Number of rows in a table that may not fit on a page. A Typst matrix does not break across pages. -->
+  <xsl:variable name="mml:tall-table-rows" select="30" as="xs:integer"/>
 
   <xsl:variable name="mml:integrals" as="xs:string+" select="'∫', '∬', '∭', '∮', '∯', '∰'"/>
 
@@ -107,6 +121,17 @@
     <xsl:sequence select="mml:row(mml:items(.))"/>
   </xsl:template>
 
+  <!-- Typst ignores line breaks in a matrix cell, so the lines are rows of a nested matrix -->
+  <xsl:template match="m:mtd[(. | m:mrow)/m:mspace[@linebreak = 'newline']]" mode="mml:typst" as="xs:string">
+    <xsl:variable name="lines" as="xs:string*">
+      <xsl:for-each-group select="mml:items(.) ! (if (self::m:mrow) then mml:items(.) else .)"
+                          group-ending-with="m:mspace[@linebreak = 'newline']">
+        <xsl:sequence select="mml:argument-row(current-group()[not(self::m:mspace[@linebreak = 'newline'])])"/>
+      </xsl:for-each-group>
+    </xsl:variable>
+    <xsl:sequence select="mml:call($mml:display, 'mat(delim: #none, align: #left, ' || string-join($lines, '; ') || ')')"/>
+  </xsl:template>
+
   <xsl:template match="m:*" mode="mml:typst" priority="-1" as="xs:string">
     <xsl:sequence select="if (*) then mml:row(mml:items(.)) else mml:token(mml:content(.), .)"/>
   </xsl:template>
@@ -117,7 +142,7 @@
 
   <xsl:template match="m:mstyle" mode="mml:typst" as="xs:string">
     <xsl:variable name="content" select="mml:row(mml:items(.))" as="xs:string"/>
-    <xsl:sequence select="if (@displaystyle = 'true' and $content) then mml:call('display', $content)
+    <xsl:sequence select="if (@displaystyle = 'true' and $content) then mml:call($mml:display, $content)
                           else if (@displaystyle = 'false' and $content) then mml:call('inline', $content)
                           else $content"/>
   </xsl:template>
@@ -157,6 +182,14 @@
     <xsl:sequence select="$node[self::m:mo] ! mml:content(.)"/>
   </xsl:function>
 
+  <!-- Get the text of an operator that can close a fence, which can have scripts, as in (x)² -->
+  <xsl:function name="mml:closing-operator" as="xs:string?">
+    <xsl:param name="node" as="node()?"/>
+    <xsl:sequence select="if ($node[self::m:msub or self::m:msup or self::m:msubsup])
+                          then mml:operator(mml:core($node/*[1]))[. = ($mml:closers, $mml:bars)]
+                          else mml:operator($node)"/>
+  </xsl:function>
+
   <!-- Get the position of the fence that closes the fence at $start, or an empty sequence if there is none -->
   <xsl:function name="mml:closing" as="xs:integer?">
     <xsl:param name="nodes" as="node()*"/>
@@ -164,7 +197,7 @@
     <xsl:variable name="open" select="mml:operator($nodes[$start])" as="xs:string"/>
     <xsl:iterate select="$start + 1 to count($nodes)">
       <xsl:param name="depth" select="0" as="xs:integer"/>
-      <xsl:variable name="operator" select="mml:operator($nodes[current()])" as="xs:string?"/>
+      <xsl:variable name="operator" select="mml:closing-operator($nodes[current()])" as="xs:string?"/>
       <xsl:choose>
         <xsl:when test="$depth eq 0 and
                         (if ($open = $mml:bars) then $operator = $open else $operator = $mml:closers)">
@@ -187,12 +220,14 @@
     <xsl:param name="nodes" as="node()*"/>
     <xsl:variable name="operators" as="xs:string*"
                   select="for $node in $nodes return (mml:operator($node), '')[1]"/>
+    <xsl:variable name="closing-operators" as="xs:string*"
+                  select="for $node in $nodes return (mml:closing-operator($node), '')[1]"/>
     <!-- A single bar, as in a conditional probability, is not a fence -->
     <xsl:variable name="start" as="xs:integer?"
                   select="(for $i in 1 to count($nodes)
                            return $i[$operators[$i] = $mml:openers or
                                      ($operators[$i] = $mml:bars and
-                                      count($operators[. = $operators[$i]]) mod 2 = 0)])[1]"/>
+                                      count($closing-operators[. = $operators[$i]]) mod 2 = 0)])[1]"/>
     <xsl:variable name="end" select="$start ! mml:closing($nodes, .)" as="xs:integer?"/>
     <xsl:variable name="parts" as="xs:string*">
       <xsl:choose>
@@ -200,9 +235,13 @@
           <xsl:sequence select="$nodes ! mml:node(.)"/>
         </xsl:when>
         <xsl:when test="exists($end)">
+          <xsl:variable name="closing-node" select="$nodes[$end]" as="element()"/>
+          <xsl:variable name="fence" select="$closing-node/(if (self::m:mo) then . else mml:core(*[1]))" as="element()"/>
+          <xsl:variable name="fenced" as="xs:string"
+                        select="mml:fenced($operators[$start], subsequence($nodes, $start + 1, $end - $start - 1),
+                                           $closing-operators[$end], not(($nodes[$start], $fence)/@stretchy = 'false'))"/>
           <xsl:sequence select="$nodes[position() lt $start] ! mml:node(.),
-                                mml:fenced($operators[$start], subsequence($nodes, $start + 1, $end - $start - 1),
-                                           $operators[$end], not(($nodes[$start], $nodes[$end])/@stretchy = 'false')),
+                                if ($closing-node/self::m:mo) then $fenced else mml:scripts($closing-node, $fenced),
                                 mml:row($nodes[position() gt $end])"/>
         </xsl:when>
         <xsl:when test="$operators[$start] = '{' and exists(mml:table($nodes[$start + 1]))">
@@ -244,12 +283,12 @@
                   select="if ($open = '(' and $close = ')') then '('
                           else if ($open = '[' and $close = ']') then '['
                           else if ($open = '{' and $close = '}') then '{'
-                          else if ($open = '|' and $close = '|') then '|'
+                          else if ($open = ('|', '∣') and $close = $open) then '|'
                           else if ($open = ('‖', '∥') and $close = $open) then '‖'
                           else ()"/>
-    <!-- The parallel sign is spaced like a relation, but the double bar is a fence -->
+    <!-- The parallel and divides signs are spaced like relations, but bars are fences -->
     <xsl:variable name="pair" as="xs:string*"
-                  select="mml:symbols(translate($open, '∥', '‖')), $content[.], mml:symbols(translate($close, '∥', '‖'))"/>
+                  select="mml:symbols(translate($open, '∥∣', '‖|')), $content[.], mml:symbols(translate($close, '∥∣', '‖|'))"/>
     <xsl:sequence
         select="if (exists($table) and exists($delimiter)) then mml:matrix($table, $delimiter)
                 else if (exists($table) and $open = '{' and $close = '') then mml:cases($table, false())
@@ -290,9 +329,12 @@
 
   <!-- Tokens -->
 
+  <!-- Get the text of a token. An image of a character is replaced with its alternative text. -->
   <xsl:function name="mml:content" as="xs:string">
     <xsl:param name="node" as="node()"/>
-    <xsl:sequence select="normalize-space(translate($node, $mml:invisible, ''))"/>
+    <xsl:variable name="text" select="string-join($node/(descendant-or-self::text() | descendant-or-self::m:mglyph/@alt))"
+                  as="xs:string"/>
+    <xsl:sequence select="normalize-space(translate($text, $mml:invisible, ''))"/>
   </xsl:function>
 
   <xsl:function name="mml:string" as="xs:string">
@@ -313,8 +355,10 @@
           <xsl:when test="$c = ' '">
             <xsl:sequence select="' '"/>
           </xsl:when>
-          <!-- ASCII punctuation, fences, and roots are syntax -->
-          <xsl:when test="(. lt 128 and not(matches($c, '[A-Za-z0-9]'))) or matches($c, '[\p{Ps}\p{Pe}√∛∜‖]')">
+          <!-- Typst ignores a no-break space outside a string -->
+          <xsl:when test="$c = '&#xA0;'">"&#xA0;"</xsl:when>
+          <!-- ASCII punctuation, fences, and roots are syntax. Some fences are not in the categories Ps and Pe. -->
+          <xsl:when test="(. lt 128 and not(matches($c, '[A-Za-z0-9]'))) or matches($c, '[\p{Ps}\p{Pe}⌈-⌋⌜-⌟⎰⎱√∛∜‖]')">
             <xsl:sequence select="'\' || $c"/>
           </xsl:when>
           <xsl:otherwise>
@@ -381,11 +425,30 @@
     <xsl:variable name="text" select="mml:content(.)" as="xs:string"/>
     <xsl:sequence select="if ($text = '') then ''
                           else if ($text = $mml:functions) then $text
-                          else if (matches($text, '^\p{L}{2,}$')) then mml:call('op', mml:string($text))
+                          else if (matches($text, '\p{L}{2,}')) then mml:call('op', mml:string($text))
                           (: A string keeps the characters of an ASCII relation, such as != or ->, together :)
                           else if (matches($text, '^[!&lt;&gt;=:\-+~]{2,}$') and matches($text, '[&lt;&gt;=]'))
                           then mml:call('class', ('&quot;relation&quot;', mml:string($text)))
                           else mml:variant(mml:symbols($text), .)"/>
+  </xsl:template>
+
+  <!-- Test if an element is in the main row of an equation, where Typst allows line breaks -->
+  <xsl:function name="mml:in-main-row" as="xs:boolean">
+    <xsl:param name="element" as="element()"/>
+    <xsl:sequence select="every $ancestor in $element/ancestor::m:*
+                          satisfies $ancestor[self::m:math or self::m:mrow or self::m:mpadded or self::m:semantics or
+                                              self::m:mstyle]"/>
+  </xsl:function>
+
+  <xsl:template match="m:mo[@linebreak = 'newline'][mml:in-main-row(.)]" mode="mml:typst" priority="10" as="xs:string">
+    <xsl:variable name="operator" as="xs:string">
+      <xsl:next-match/>
+    </xsl:variable>
+    <xsl:variable name="style" select="(@linebreakstyle, ancestor::m:*[@infixlinebreakstyle][1]/@infixlinebreakstyle)[1]"
+                  as="xs:string?"/>
+    <xsl:sequence select="string-join(if ($style = 'after') then ($operator[.], $mml:newline)
+                                      else if ($style = 'duplicate') then ($operator[.], $mml:newline, $operator[.])
+                                      else ($mml:newline, $operator[.]), ' ')"/>
   </xsl:template>
 
   <xsl:template match="m:mtext" mode="mml:typst" as="xs:string">
@@ -398,8 +461,7 @@
 
   <xsl:template match="m:mspace" mode="mml:typst" as="xs:string">
     <xsl:variable name="width" select="mml:length(string(@width))" as="xs:string?"/>
-    <!-- The empty string keeps the backslash from escaping what follows it -->
-    <xsl:sequence select="if (@linebreak = 'newline') then '\ &quot;&quot;'
+    <xsl:sequence select="if (@linebreak = 'newline') then $mml:newline
                           else if (exists($width)) then mml:call('std.h', if (starts-with($width, '-')) then '#(' || $width || ')' else '#' || $width)
                           else ''"/>
   </xsl:template>
@@ -491,33 +553,37 @@
     <xsl:param name="base" as="element()?"/>
     <xsl:variable name="movable" select="mml:core($base)[self::m:mo | self::m:mi] ! mml:content(.) = $mml:movable-limits"
                   as="xs:boolean"/>
-    <xsl:sequence select="mml:call('limits', (mml:argument($base), 'inline: #false'[$movable]))"/>
+    <xsl:variable name="argument" as="xs:string"
+                  select="if (mml:core($base)[not(@stretchy = 'false')] ! mml:operator(.) = $mml:arrows)
+                          then mml:call('stretch', mml:argument($base))
+                          else mml:argument($base)"/>
+    <xsl:sequence select="mml:call('limits', ($argument, 'inline: #false'[$movable]))"/>
   </xsl:function>
 
-  <xsl:template match="m:msub" mode="mml:typst" as="xs:string">
-    <xsl:sequence select="mml:call('attach', (mml:script-base(*[1]), 'b: ' || mml:argument(*[2])))"/>
-  </xsl:template>
-
-  <xsl:template match="m:msup" mode="mml:typst" as="xs:string">
-    <xsl:variable name="script" select="(mml:operator(mml:core(*[2])), mml:core(*[2])[self::m:mi] ! mml:content(.))[1]"
-                  as="xs:string?"/>
-    <xsl:variable name="primes" select="translate($script, '″‴''', '′′′′′′′')" as="xs:string"/>
+  <!-- Attach the scripts of an msub, msup, or msubsup element to a base -->
+  <xsl:function name="mml:scripts" as="xs:string">
+    <xsl:param name="element" as="element()"/>
+    <xsl:param name="base" as="xs:string"/>
+    <xsl:variable name="script" as="xs:string?"
+                  select="$element/self::m:msup/*[2] !
+                          (mml:operator(mml:core(.)), mml:core(.)[self::m:mi] ! mml:content(.))[1]"/>
     <xsl:variable name="count" as="xs:integer"
                   select="if (matches($script, '^[′″‴'']+$'))
                           then sum(string-to-codepoints($script) ! (if (. = 8243) then 2 else if (. = 8244) then 3 else 1))
                           else 0"/>
-    <xsl:variable name="base" select="mml:script-base(*[1])" as="xs:string"/>
     <xsl:sequence
         select="if ($count gt 0 and string-length($base) eq 1 and matches($base, '\p{L}'))
                 then $base || string-join((1 to $count) ! '''')
                 else if ($count gt 0)
                 then mml:call('attach', ($base, 'tr: ' || string-join((1 to $count) ! '′')))
-                else mml:call('attach', ($base, 't: ' || mml:argument(*[2])))"/>
-  </xsl:template>
+                else mml:call('attach', ($base,
+                                         $element[self::m:msub or self::m:msubsup] ! ('b: ' || mml:argument(*[2])),
+                                         $element/self::m:msup ! ('t: ' || mml:argument(*[2])),
+                                         $element/self::m:msubsup ! ('t: ' || mml:argument(*[3]))))"/>
+  </xsl:function>
 
-  <xsl:template match="m:msubsup" mode="mml:typst" as="xs:string">
-    <xsl:sequence select="mml:call('attach', (mml:script-base(*[1]), 'b: ' || mml:argument(*[2]),
-                                              't: ' || mml:argument(*[3])))"/>
+  <xsl:template match="m:msub | m:msup | m:msubsup" mode="mml:typst" as="xs:string">
+    <xsl:sequence select="mml:scripts(., mml:script-base(*[1]))"/>
   </xsl:template>
 
   <!-- Get the text of an accent, which may be an operator, identifier, or text -->
@@ -567,20 +633,26 @@
     <xsl:variable name="post" as="element()*"
                   select="*[position() gt 1][empty($separator) or . &lt;&lt; $separator]"/>
     <xsl:variable name="pre" select="*[exists($separator) and . >> $separator]" as="element()*"/>
-    <xsl:variable name="scripts" as="function(element()?, xs:string) as xs:string?"
-                  select="function($element, $name) {
-                            $element[not(self::m:none)] ! mml:node(.)[.] ! ($name || ': ' || .)
-                          }"/>
-    <xsl:variable name="pre-pairs" select="count($pre) idiv 2" as="xs:integer"/>
-    <!-- Further pairs of scripts are around the previous ones, so the first prescripts are outermost -->
-    <xsl:sequence select="fold-left(1 to max(($pre-pairs, count($post) idiv 2)), mml:script-base(*[1]),
-                            function($inner, $i) {
-                              let $p := $pre-pairs - $i,
-                                  $arguments := ($scripts($pre[2 * $p + 1], 'bl'), $scripts($pre[2 * $p + 2], 'tl'),
-                                                 $scripts($post[2 * $i - 1], 'br'), $scripts($post[2 * $i], 'tr'))
-                              return if (exists($arguments)) then mml:call('attach', ($inner, $arguments)) else $inner
-                            })"/>
+    <xsl:sequence select="mml:call('attach', (mml:script-base(*[1]),
+                            mml:script-row($pre, 1) ! ('bl: ' || .), mml:script-row($pre, 2) ! ('tl: ' || .),
+                            mml:script-row($post, 1) ! ('br: ' || .), mml:script-row($post, 2) ! ('tr: ' || .)))"/>
   </xsl:template>
+
+  <!--
+    Get the subscripts (1) or superscripts (2) from pairs of scripts. A missing script takes the space of the other
+    script in its pair, so that the pairs stay in order. Returns an empty sequence if there are no scripts.
+  -->
+  <xsl:function name="mml:script-row" as="xs:string?">
+    <xsl:param name="scripts" as="element()*"/>
+    <xsl:param name="offset" as="xs:integer"/>
+    <xsl:variable name="converted" select="$scripts ! mml:node(.)" as="xs:string*"/>
+    <xsl:variable name="pairs" select="(count($scripts) + 1) idiv 2" as="xs:integer"/>
+    <xsl:variable name="row" as="xs:string*"
+                  select="for $i in 1 to $pairs
+                          return ($converted[2 * ($i - 1) + $offset][.],
+                                  $converted[2 * ($i - 1) + 3 - $offset][.] ! mml:call('std.hide', .))[1]"/>
+    <xsl:sequence select="if ($converted[position() mod 2 eq $offset mod 2] != '') then string-join($row, ' ') else ()"/>
+  </xsl:function>
 
   <!-- Tables -->
 
@@ -589,6 +661,14 @@
     <xsl:sequence select="if ($row/self::m:mtr) then $row/* ! mml:node(.)
                           else if ($row/self::m:mlabeledtr) then $row/*[position() gt 1] ! mml:node(.)
                           else mml:node($row)"/>
+  </xsl:function>
+
+  <!-- Get the cells of a row and its label, which is a cell at the side that the table defines -->
+  <xsl:function name="mml:labeled-cells" as="xs:string*">
+    <xsl:param name="row" as="element()"/>
+    <xsl:variable name="label" select="$row/self::m:mlabeledtr/*[1] ! mml:node(.)[.]" as="xs:string?"/>
+    <xsl:variable name="left" select="$row/../@side = ('left', 'leftoverlap')" as="xs:boolean"/>
+    <xsl:sequence select="($label[$left], mml:cells($row), $label[not($left)]) ! (if (.) then . else '&quot;&quot;')"/>
   </xsl:function>
 
   <!-- Get the label of a row as an additional part of its last cell -->
@@ -610,13 +690,7 @@
     <xsl:param name="table" as="element(m:mtable)"/>
     <xsl:param name="delimiter" as="xs:string?"/>
     <xsl:variable name="align" select="distinct-values(mml:column-align($table))" as="xs:string*"/>
-    <xsl:variable name="rows" as="xs:string*">
-      <xsl:for-each select="$table/*">
-        <xsl:variable name="cells" select="mml:cells(.), mml:row-label(.) ! substring-after(., 'quad ')"
-                      as="xs:string*"/>
-        <xsl:sequence select="string-join($cells ! (if (.) then . else '&quot;&quot;'), ', ')"/>
-      </xsl:for-each>
-    </xsl:variable>
+    <xsl:variable name="rows" select="$table/* ! string-join(mml:labeled-cells(.), ', ')" as="xs:string*"/>
     <xsl:variable name="arguments" as="xs:string*"
                   select="'delim: ' || (if (empty($delimiter)) then '#none' else '&quot;' || $delimiter || '&quot;'),
                           $align[count($align) eq 1 and . = ('left', 'right')] ! ('align: #' || .)"/>
@@ -639,7 +713,9 @@
   <xsl:function name="mml:is-equation" as="xs:boolean">
     <xsl:param name="table" as="element(m:mtable)"/>
     <xsl:sequence select="every $ancestor in $table/ancestor::m:*
-                          satisfies count($ancestor/(* except (m:annotation | m:annotation-xml))) eq 1"/>
+                          satisfies $ancestor[self::m:math or self::m:mrow or self::m:mpadded or self::m:semantics or
+                                              self::m:mstyle]
+                                             [count(* except (m:annotation | m:annotation-xml)) eq 1]"/>
   </xsl:function>
 
   <!--
@@ -664,6 +740,11 @@
         </xsl:variable>
         <xsl:sequence select="string-join($rows, ' \ ')"/>
       </xsl:when>
+      <!-- Lines of an equation can break across pages. Two alignment points before a column align it to the left. -->
+      <xsl:when test="count(*) gt $mml:tall-table-rows and mml:is-equation(.)">
+        <xsl:sequence select="string-join(* ! ('&amp; ' || string-join(mml:labeled-cells(.), ' std.h(#1em) &amp;&amp; ')),
+                                          ' \ ')"/>
+      </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="mml:matrix(., ())"/>
       </xsl:otherwise>
@@ -673,7 +754,7 @@
   <!-- Enclosures -->
 
   <xsl:template match="m:menclose" mode="mml:typst" as="xs:string">
-    <xsl:variable name="notations" select="tokenize(normalize-space((@notation, 'longdiv')[1]), ' ')" as="xs:string+"/>
+    <xsl:variable name="notations" select="tokenize((@notation, 'longdiv')[1])" as="xs:string*"/>
     <xsl:variable name="content" select="mml:argument-row(mml:items(.))" as="xs:string"/>
     <xsl:variable name="bordered" select="$notations = ('box', 'roundedbox', 'circle')" as="xs:boolean"/>
     <xsl:variable name="sides" as="xs:string*"
