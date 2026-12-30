@@ -14,10 +14,10 @@
                          contains(@class, ' topic/simpletable ')]
                         [exists(typ:display-attributes(.))]"
                 priority="150">
-    <display block="true">
+    <typ:display block="true">
       <xsl:sequence select="typ:display-attributes(.)"/>
       <xsl:next-match/>
-    </display>
+    </typ:display>
   </xsl:template>
 
   <!-- Get the attributes that apply to a whole element. The frame of a table sets its outer rules instead. -->
@@ -79,16 +79,18 @@
   <!-- Add the frame of a simple table to the cells of its model -->
   <xsl:mode name="simple-frame" on-no-match="shallow-copy"/>
 
-  <xsl:template match="cell" mode="simple-frame">
+  <xsl:template match="typ:cell" mode="simple-frame">
     <xsl:param name="frame" as="xs:string" tunnel="yes"/>
     <xsl:copy>
       <xsl:copy-of select="@*"/>
       <xsl:attribute name="rules"
                      select="typ:cell-rules($frame,
-                                            empty(preceding-sibling::cell),
-                                            empty(following-sibling::cell),
-                                            empty(preceding::row[ancestor::table[1] is current()/ancestor::table[1]]),
-                                            empty(following::row[ancestor::table[1] is current()/ancestor::table[1]]),
+                                            empty(preceding-sibling::typ:cell),
+                                            empty(following-sibling::typ:cell),
+                                            empty(preceding::typ:row[ancestor::typ:table[1] is
+                                                                     current()/ancestor::typ:table[1]]),
+                                            empty(following::typ:row[ancestor::typ:table[1] is
+                                                                     current()/ancestor::typ:table[1]]),
                                             true(), true())"/>
       <xsl:copy-of select="node()"/>
     </xsl:copy>

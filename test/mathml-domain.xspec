@@ -7,7 +7,7 @@
       <ph class="+ topic/ph equation-d/equation-inline "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></ph>
     </x:context>
     <x:expect label="math">
-      <math block="false"><source>x</source></math>
+      <typ:math block="false"><typ:source>x</typ:source></typ:math>
     </x:expect>
   </x:scenario>
   <x:scenario label="display attribute makes a block">
@@ -15,21 +15,21 @@
       <foreign class="- topic/foreign "><m:math display="block"><m:mi>x</m:mi></m:math></foreign>
     </x:context>
     <x:expect label="math">
-      <math block="true"><source>x</source></math>
+      <typ:math block="true"><typ:source>x</typ:source></typ:math>
     </x:expect>
   </x:scenario>
   <x:scenario label="content MathML">
     <x:context mode="model">
       <foreign class="- topic/foreign "><m:math><m:apply><m:divide/><m:apply><m:sin/><m:ci>x</m:ci></m:apply><m:ci>y</m:ci></m:apply></m:math></foreign>
     </x:context>
-    <x:expect label="math" test="starts-with($x:result/source, 'sin ') and contains($x:result/source, '/')"/>
+    <x:expect label="math" test="starts-with($x:result/typ:source, 'sin ') and contains($x:result/typ:source, '/')"/>
   </x:scenario>
   <x:scenario label="equation block">
     <x:context mode="model">
       <div class="+ topic/div equation-d/equation-block "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div>
     </x:context>
     <x:expect label="math">
-      <math block="true"><source>x</source></math>
+      <typ:math block="true"><typ:source>x</typ:source></typ:math>
     </x:expect>
   </x:scenario>
   <x:scenario label="equation figure">
@@ -37,7 +37,7 @@
       <fig class="+ topic/fig equation-d/equation-figure "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></fig>
     </x:context>
     <x:expect label="figure">
-      <figure kind="image"><content><math block="true"><source>x</source></math></content></figure>
+      <typ:figure kind="image"><typ:content><typ:math block="true"><typ:source>x</typ:source></typ:math></typ:content></typ:figure>
     </x:expect>
   </x:scenario>
   <x:scenario label="equation number">
@@ -45,7 +45,7 @@
       <div class="+ topic/div equation-d/equation-block "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml><ph class="+ topic/ph equation-d/equation-number ">3.2</ph></div>
     </x:context>
     <x:expect label="math with number">
-      <math block="true"><source>x</source><number>3.2</number></math>
+      <typ:math block="true"><typ:source>x</typ:source><typ:number>3.2</typ:number></typ:math>
     </x:expect>
   </x:scenario>
   <x:scenario label="empty equation number before the equation">
@@ -53,7 +53,7 @@
       <div class="+ topic/div equation-d/equation-block "><ph class="+ topic/ph equation-d/equation-number "/><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div>
     </x:context>
     <x:expect label="math with generated number">
-      <math block="true"><source>x</source><number/></math>
+      <typ:math block="true"><typ:source>x</typ:source><typ:number/></typ:math>
     </x:expect>
   </x:scenario>
   <x:scenario label="equation number without MathML">
@@ -67,8 +67,8 @@
       <body class="- topic/body "><div class="+ topic/div equation-d/equation-block " id="e"><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div><xref class="- topic/xref " href="#t/e"/></body>
     </x:context>
     <x:expect label="math with label">
-      <math block="true" label="e"><source>x</source></math>
-      <link label="e" page="true"/>
+      <typ:math block="true" label="e"><typ:source>x</typ:source></typ:math>
+      <typ:link label="e" page="true"/>
     </x:expect>
   </x:scenario>
   <x:scenario label="generated link text of an equation figure">
@@ -76,12 +76,12 @@
       <xref class="- topic/xref " href="#t/f" type="equation-figure"><?ditaot gentext?>Figure 1</xref>
     </x:context>
     <x:expect label="reference">
-      <ref label="f" page="true">Figure 1</ref>
+      <typ:ref label="f" page="true">Figure 1</typ:ref>
     </x:expect>
   </x:scenario>
   <x:scenario label="MathML in the caption of an equation figure is inline">
     <x:context mode="model"><fig class="- topic/fig equation-d/equation-figure "><title class="- topic/title "><m:math display="block"><m:mi>x</m:mi></m:math></title><m:math><m:mi>x</m:mi></m:math></fig></x:context>
-    <x:expect label="model"><figure kind="image"><caption><math block="false"><source>x</source></math></caption><content><math block="true"><source>x</source></math></content></figure></x:expect>
+    <x:expect label="model"><typ:figure kind="image"><typ:caption><typ:math block="false"><typ:source>x</typ:source></typ:math></typ:caption><typ:content><typ:math block="true"><typ:source>x</typ:source></typ:math></typ:content></typ:figure></x:expect>
   </x:scenario>
 
 </x:description>

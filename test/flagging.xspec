@@ -28,37 +28,37 @@
   <x:scenario label="Model">
     <x:scenario label="inline">
       <x:context mode="model"><ph class="- topic/ph " typ:flag="true" typ:color="#008000">A</ph></x:context>
-      <x:expect label="model"><flag color="#008000">A</flag></x:expect>
+      <x:expect label="model"><typ:flag color="#008000">A</typ:flag></x:expect>
     </x:scenario>
     <x:scenario label="paragraph">
       <x:context mode="model"><p class="- topic/p " typ:flag="true" typ:background="#008000">A</p></x:context>
-      <x:expect label="model"><flag background="#008000" block="true"><par>A</par></flag></x:expect>
+      <x:expect label="model"><typ:flag background="#008000" block="true"><typ:par>A</typ:par></typ:flag></x:expect>
     </x:scenario>
     <x:scenario label="images only">
       <x:context mode="model"><p class="- topic/p " typ:flag="true" typ:start="a.png&#x9;B" typ:end="&#x9;C">A</p></x:context>
-      <x:expect label="model"><par><image src="a.png" alt="B"/>A [C] </par></x:expect>
+      <x:expect label="model"><typ:par><typ:image src="a.png" alt="B"/>A [C] </typ:par></x:expect>
     </x:scenario>
     <x:scenario label="list item">
       <x:context mode="model"><li class="- topic/li " typ:flag="true" typ:color="#008000"><p class="- topic/p ">A</p></li></x:context>
-      <x:expect label="model"><item><par><flag color="#008000">A</flag></par></item></x:expect>
+      <x:expect label="model"><typ:item><typ:par><typ:flag color="#008000">A</typ:flag></typ:par></typ:item></x:expect>
     </x:scenario>
     <x:scenario label="table row">
       <x:context mode="model"><strow class="- topic/strow " typ:flag="true" typ:background="#008000" typ:start="&#x9;S" typ:end="&#x9;E"><stentry class="- topic/stentry ">A</stentry><stentry class="- topic/stentry ">B</stentry></strow></x:context>
-      <x:expect label="model"><row><cell fill="#008000"><flag background="#008000"> [S] A</flag></cell><cell fill="#008000"><flag background="#008000">B [E] </flag></cell></row></x:expect>
+      <x:expect label="model"><typ:row><typ:cell fill="#008000"><typ:flag background="#008000"> [S] A</typ:flag></typ:cell><typ:cell fill="#008000"><typ:flag background="#008000">B [E] </typ:flag></typ:cell></typ:row></x:expect>
     </x:scenario>
     <x:scenario label="definition list entry">
       <x:context mode="model"><dlentry class="- topic/dlentry " typ:flag="true" typ:color="#008000"><dt class="- topic/dt ">A</dt><dd class="- topic/dd "><p class="- topic/p ">B</p></dd></dlentry></x:context>
-      <x:expect label="model"><item><term><flag color="#008000">A</flag></term><description><par><flag color="#008000">B</flag></par></description></item></x:expect>
+      <x:expect label="model"><typ:item><typ:term><typ:flag color="#008000">A</typ:flag></typ:term><typ:description><typ:par><typ:flag color="#008000">B</typ:flag></typ:par></typ:description></typ:item></x:expect>
     </x:scenario>
     <x:scenario label="topic, including nested topics">
       <x:context mode="model"><topic class="- topic/topic " id="a" typ:flag="true" typ:color="#008000"><title class="- topic/title ">A</title><topic class="- topic/topic " id="b"><title class="- topic/title ">B</title><body class="- topic/body "><p class="- topic/p ">C</p></body></topic></topic></x:context>
-      <x:expect label="model"><heading level="1" label="a"><flag color="#008000">A</flag></heading><heading level="2" label="b"><flag color="#008000">B</flag></heading><flag color="#008000" block="true"><par>C</par></flag></x:expect>
+      <x:expect label="model"><typ:heading level="1" label="a"><typ:flag color="#008000">A</typ:flag></typ:heading><typ:heading level="2" label="b"><typ:flag color="#008000">B</typ:flag></typ:heading><typ:flag color="#008000" block="true"><typ:par>C</typ:par></typ:flag></x:expect>
     </x:scenario>
   </x:scenario>
 
   <x:scenario label="Glossary list">
     <x:context mode="model"><ph:glossarylist><glossentry class="- topic/topic concept/concept glossentry/glossentry " id="a"><glossterm class="- topic/title concept/title glossentry/glossterm ">A</glossterm><glossdef class="- topic/abstract concept/abstract glossentry/glossdef "><p class="- topic/p ">B</p></glossdef><glossBody class="- topic/body concept/conbody glossentry/glossBody "><glossSurfaceForm class="- topic/p glossentry/glossSurfaceForm ">C</glossSurfaceForm></glossBody></glossentry><glossgroup class="- topic/topic concept/concept glossgroup/glossgroup " id="g"><title class="- topic/title ">G</title><glossentry class="- topic/topic concept/concept glossentry/glossentry " id="b"><glossterm class="- topic/title concept/title glossentry/glossterm ">D</glossterm></glossentry></glossgroup></ph:glossarylist></x:context>
-    <x:expect label="model"><heading level="1">Glossary</heading><terms><item label="a"><term>A</term><description><par>B</par></description></item></terms><heading level="2" label="g">G</heading><terms><item label="b"><term>D</term><description/></item></terms></x:expect>
+    <x:expect label="model"><typ:heading level="1">Glossary</typ:heading><typ:terms><typ:item label="a"><typ:term>A</typ:term><typ:description><typ:par>B</typ:par></typ:description></typ:item></typ:terms><typ:heading level="2" label="g">G</typ:heading><typ:terms><typ:item label="b"><typ:term>D</typ:term><typ:description/></typ:item></typ:terms></x:expect>
   </x:scenario>
 
 </x:description>

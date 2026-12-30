@@ -27,7 +27,7 @@
                           else ($body/*[contains(@class, ' glossentry/glossAlt ')]
                                      /*[contains(@class, ' glossentry/glossAcronym ') or
                                         contains(@class, ' glossentry/glossAbbreviation ')], $term)[1]"/>
-    <emph>
+    <typ:emph>
       <xsl:choose>
         <xsl:when test="exists($form)">
           <xsl:apply-templates select="$form/node()"/>
@@ -36,7 +36,7 @@
           <xsl:apply-templates/>
         </xsl:otherwise>
       </xsl:choose>
-    </emph>
+    </typ:emph>
   </xsl:template>
 
   <!-- Hazard statement -->
@@ -66,15 +66,15 @@
     <xsl:variable name="links" as="element()*"
                   select="*[contains(@class, ' ut-d/area ')]/*[contains(@class, ' topic/xref ')]"/>
     <xsl:if test="exists($links)">
-      <enum>
+      <typ:enum>
         <xsl:for-each select="$links">
-          <item>
-            <par>
+          <typ:item>
+            <typ:par>
               <xsl:apply-templates select="."/>
-            </par>
-          </item>
+            </typ:par>
+          </typ:item>
         </xsl:for-each>
-      </enum>
+      </typ:enum>
     </xsl:if>
   </xsl:template>
 
@@ -101,14 +101,14 @@
           <xsl:apply-templates select="current-group()"/>
         </xsl:when>
         <xsl:otherwise>
-          <par>
+          <typ:par>
             <xsl:for-each select="current-group()">
               <xsl:if test="position() ne 1 and not(typ:is-syntax(., 'synnote'))">
                 <xsl:text> </xsl:text>
               </xsl:if>
               <xsl:apply-templates select="."/>
             </xsl:for-each>
-          </par>
+          </typ:par>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each-group>
@@ -146,9 +146,9 @@
   <xsl:template match="*[typ:is-syntax(., ('kwd', 'oper', 'delim', 'sep', 'repsep'))]" priority="40">
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
-        <raw>
+        <typ:raw>
           <xsl:value-of select="normalize-space()"/>
-        </raw>
+        </typ:raw>
       </xsl:with-param>
     </xsl:call-template>
   </xsl:template>
@@ -156,17 +156,17 @@
   <xsl:template match="*[typ:is-syntax(., 'var')]" priority="40">
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
-        <emph>
+        <typ:emph>
           <xsl:apply-templates/>
-        </emph>
+        </typ:emph>
       </xsl:with-param>
     </xsl:call-template>
   </xsl:template>
 
   <xsl:template match="*[typ:is-syntax(., 'synph')]/text()[normalize-space()]" priority="40">
-    <raw>
+    <typ:raw>
       <xsl:value-of select="replace(., '\s+', ' ')"/>
-    </raw>
+    </typ:raw>
   </xsl:template>
 
   <!-- Write syntax in brackets if it is optional, and underline a default value -->
@@ -179,9 +179,9 @@
         <xsl:text>]</xsl:text>
       </xsl:when>
       <xsl:when test="@importance = 'default'">
-        <underline>
+        <typ:underline>
           <xsl:sequence select="$content"/>
-        </underline>
+        </typ:underline>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="$content"/>
@@ -197,7 +197,7 @@
         <xsl:apply-templates/>
       </xsl:when>
       <xsl:otherwise>
-        <link label="{$target/@id}">
+        <typ:link label="{$target/@id}">
           <xsl:choose>
             <xsl:when test="normalize-space()">
               <xsl:apply-templates/>
@@ -206,7 +206,7 @@
               <xsl:value-of select="normalize-space($target/*[contains(@class, ' topic/title ')])"/>
             </xsl:otherwise>
           </xsl:choose>
-        </link>
+        </typ:link>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:text>></xsl:text>
