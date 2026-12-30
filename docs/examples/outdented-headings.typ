@@ -1,7 +1,7 @@
 // Numbered headings at the page margin, with the body text and section titles moved to the right.
 #import "base.typ": configure
 
-// Distance of the body text and section titles from the page margin.
+// Distance of the body text from the page margin.
 #let indent = 40pt
 
 // The number and the title, or only the title if it has no number, for example in a preface.

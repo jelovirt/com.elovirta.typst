@@ -1,7 +1,7 @@
 // Heading numbers at the page margin, with the titles aligned with the body text.
 #import "base.typ": configure
 
-// Distance of the body text and the titles from the page margin.
+// Distance of the body text from the page margin.
 #let indent = 40pt
 
 // The number and the title, or only the title if it has no number, for example in a preface.
