@@ -30,6 +30,9 @@
 // Setting. Lines between table cells.
 #let table-stroke = 0.5pt + luma(150)
 
+// Setting. Maximum height of icons in text. The unit em is the text size.
+#let icon-height = 1em
+
 // Setting. Font for code.
 #let code-font = "DejaVu Sans Mono"
 
@@ -457,7 +460,7 @@
 
 // Required. An image in a line of text.
 //
-// An icon is centered on the capital letters, and is not higher than the text size. An image that is higher than 2.5
+// An icon is centered on the capital letters, and is not higher than icon-height. An image that is higher than 2.5
 // times the text size is not an icon, and is placed on the baseline.
 //
 // - sized (bool): Whether the source sets the size of the image, which is then not changed.
@@ -467,10 +470,9 @@
   if height > 2.5 * text-size {
     return box(body)
   }
-  let icon = if sized or height <= text-size {
+  let icon = {
+    set image(height: icon-height) if not sized and height > icon-height.to-absolute()
     body
-  } else {
-    scale(text-size / height * 100%, reflow: true, body)
   }
   let overhang = (measure(icon).height - measure[H].height) / 2
   // The part of the icon that fits between the lines does not add to the line height.
