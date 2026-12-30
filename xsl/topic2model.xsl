@@ -64,7 +64,7 @@
                         [not(some $class in $labelled-classes satisfies contains-token(@class, $class))]
                         [not(contains-token(@class, 'equation-d/equation-block') and exists(typ:equations(.)))]
                         [not(contains-token(@class, 'topic/section') or contains-token(@class, 'topic/example')) or
-                         not(*[contains-token(@class, 'topic/title')] or @spectitle or exists(typ:task-label(.)))]"
+                         not(*[contains-token(@class, 'topic/title')] or @spectitle or exists(typ:section-label(.)))]"
                 priority="100">
     <typ:anchor label="{@id}"/>
     <xsl:next-match/>
@@ -239,6 +239,29 @@
     </xsl:if>
   </xsl:function>
 
+  <!-- Get the generated title of a section in a task or a troubleshooting topic, or an empty sequence if it has none -->
+  <xsl:function name="typ:section-label" as="xs:string?">
+    <xsl:param name="element" as="element()"/>
+    <xsl:variable name="class" select="$element/@class" as="xs:string"/>
+    <xsl:sequence select="(typ:task-label($element) ! typ:variable($element, .),
+                           ('condition', 'cause', 'remedy')[contains-token($class, 'troubleshooting/' || .)]
+                             ! typ:own-variable($element, .))[1]"/>
+  </xsl:function>
+
+  <xsl:template match="*[contains-token(@class, 'troubleshooting/responsibleParty')]" priority="20">
+    <xsl:variable name="label" select="typ:own-variable(., 'responsibleParty')" as="xs:string?"/>
+    <typ:par>
+      <xsl:apply-templates select="@id"/>
+      <xsl:if test="exists($label)">
+        <typ:strong>
+          <xsl:value-of select="$label"/>
+        </typ:strong>
+        <xsl:text> </xsl:text>
+      </xsl:if>
+      <xsl:apply-templates/>
+    </typ:par>
+  </xsl:template>
+
   <xsl:template match="*[contains-token(@class, 'task/steps') or contains-token(@class, 'task/steps-unordered')]
                         [exists(typ:task-label(.))][not(parent::*[contains-token(@class, 'task/step')])]"
                 priority="90">
@@ -250,7 +273,7 @@
 
   <xsl:template match="*[contains-token(@class, 'topic/section') or contains-token(@class, 'topic/example')]">
     <xsl:variable name="generated-title" as="xs:string?"
-                  select="(@spectitle, typ:task-label(.) ! typ:variable(current(), .))[1]"/>
+                  select="(@spectitle, typ:section-label(.))[1]"/>
     <xsl:choose>
       <xsl:when test="*[contains-token(@class, 'topic/title')] or $generated-title">
         <typ:heading level="{typ:topic-level(.) + 1}" outlined="false">
@@ -540,17 +563,23 @@
   <xsl:template match="*[contains-token(@class, 'topic/lq')]">
     <typ:quote block="true">
       <xsl:apply-templates select="@id"/>
-      <xsl:if test="@reftitle or @href">
+      <xsl:variable name="title" select="@reftitle" as="attribute()?"/>
+      <xsl:variable name="source" as="element()?"
+                    select="(self::*[@href], descendant::*[contains-token(@class, 'topic/longquoteref')][@href])
+                              [typ:has-link-target(.)][1]"/>
+      <xsl:if test="exists(($title, $source))">
         <typ:attribution>
           <xsl:choose>
-            <xsl:when test="not(@href and typ:has-link-target(.))">
-              <xsl:value-of select="@reftitle"/>
+            <xsl:when test="exists($source)">
+              <typ:link>
+                <xsl:for-each select="$source">
+                  <xsl:call-template name="typ:link-target"/>
+                </xsl:for-each>
+                <xsl:value-of select="$title"/>
+              </typ:link>
             </xsl:when>
             <xsl:otherwise>
-              <typ:link>
-                <xsl:call-template name="typ:link-target"/>
-                <xsl:value-of select="@reftitle"/>
-              </typ:link>
+              <xsl:value-of select="$title"/>
             </xsl:otherwise>
           </xsl:choose>
         </typ:attribution>
@@ -733,6 +762,28 @@
                         [count(*) eq 1 and *[contains-token(@class, 'topic/image')] and not(text()[normalize-space()])]"
                 priority="10">
     <xsl:apply-templates select="*"/>
+  </xsl:template>
+
+  <!-- PDF output can't play media, so it has the description, with a link if the media is on the web -->
+  <xsl:template match="*[contains-token(@class, 'topic/object')]">
+    <xsl:variable name="description" as="node()*">
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/desc')]/node()"/>
+    </xsl:variable>
+    <xsl:choose>
+      <xsl:when test="matches(@data, '^https?:')">
+        <typ:link dest="{@data}">
+          <xsl:sequence select="$description"/>
+        </typ:link>
+      </xsl:when>
+      <xsl:when test="normalize-space(string-join($description))">
+        <xsl:sequence select="$description"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="typ:warn">
+          <xsl:with-param name="message" select="'The object ''' || @data || ''' has no description, leaving it out.'"/>
+        </xsl:call-template>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <!-- Convert a DITA length to a Typst length. Returns an empty sequence if the length is not valid. -->
