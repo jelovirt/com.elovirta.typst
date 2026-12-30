@@ -113,6 +113,16 @@ class CompileTest {
     assertCompiles(fixture, Files.readString(TEMPLATE) + rules);
   }
 
+  @ParameterizedTest
+  @ValueSource(booleans = { true, false })
+  void numbersTitles(boolean isBookmap) throws Exception {
+    assumeTrue(isTypstInstalled(), "typst is not on PATH");
+    var typ = temp.resolve("title-content.typ");
+    Files.copy(Path.of("src/test/resources/title-content.typ"), typ);
+    writeTemplate(temp, Files.readString(TEMPLATE));
+    assertTypstCompiles(typ, "--input", "bookmap=" + isBookmap);
+  }
+
   @Test
   void reportsUnknownSetting() throws Exception {
     assumeTrue(isTypstInstalled(), "typst is not on PATH");

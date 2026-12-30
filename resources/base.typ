@@ -65,6 +65,10 @@
   // - highlight (color): Background of text in a line.
   // - content (function): Gets the content, and returns what to show instead.
   //
+  // For the titles h1 to h6, chapter, part, and appendix, and for the entries toc-1 to toc-6, toc-chapter,
+  // toc-part, and toc-appendix, content gets a dictionary of fields: title, number, such as "1.2.3", and
+  // label, such as "Chapter 1". A field that has no value is none.
+  //
   // A size in em is relative to the text around the element. For headings, it is
   // relative to the default size of the heading.
   styles: (
@@ -293,6 +297,34 @@
 
 // Whether content is in a table of contents.
 #let in-outline = state("dita-outline", false)
+
+// Names of the styles for titles and entries of the table of contents, in which content gets fields.
+#let title-style-names = regex("^(h[1-6]|chapter|part|appendix|toc-.+)$")
+
+// Get the full number of a heading, such as 1.2.3, or none if it has no number. This requires context.
+#let title-number(it) = {
+  let chapter = chapter-of(it)
+  if chapter != none {
+    return chapter.number
+  }
+  if it.numbering == none {
+    return none
+  }
+  let numbers = counter(heading).at(it.location())
+  let current = current-chapter.at(it.location())
+  if current == auto {
+    numbers.map(str).join(".")
+  } else if current != none and it.level > current.level {
+    (current.number, ..numbers.slice(current.level).map(str)).join(".")
+  }
+}
+
+// Get the fields for the title of a heading. This requires context.
+#let title-fields(it) = (
+  title: it.body,
+  number: title-number(it),
+  label: if chapter-of(it) != none { it.supplement },
+)
 
 // Get the headings for the chapter fields of headers and footers. In a map that has no
 // chapters, these are the topics at the first level. Typst calls this only once.
@@ -663,19 +695,14 @@
   // Whether a heading has a label, such as "Chapter 1".
   let has-chapter-label(it) = chapter-labels and chapter-of(it) != none
 
-  // Get the number of a heading, or none if it has no number. This requires context.
-  let heading-number(it) = {
-    if it.level > title-numbering-depth or it.numbering == none {
-      return none
-    }
-    let numbers = counter(heading).at(it.location())
-    let chapter = current-chapter.at(it.location())
-    if chapter == auto {
-      numbers.map(str).join(".")
-    } else if chapter != none and it.level > chapter.level {
-      (chapter.number, ..numbers.slice(chapter.level).map(str)).join(".")
-    }
-  }
+  // Whether headings need a counter, for the numbers in titles.
+  let needs-numbers = (
+    title-numbering-depth > 0
+      or styles.pairs().any(((name, style)) => "content" in style and name.match(title-style-names) != none)
+  )
+
+  // Get the number of a heading if the settings add numbers to topics, or none. This requires context.
+  let heading-number(it) = if it.level <= title-numbering-depth and chapter-of(it) == none { title-number(it) }
 
   let is-indented = (
     body-indent != 0pt
@@ -819,7 +846,7 @@
     // The supplement is the label of a chapter, an appendix, or a part
     set heading(supplement: none)
     // The counter of headings needs a numbering, but the show rule writes the numbers
-    set heading(numbering: "1.1") if title-numbering-depth > 0
+    set heading(numbering: "1.1") if needs-numbers
     show heading.where(outlined: false): set heading(numbering: none)
     show heading.where(outlined: false): it => {
       let title-style = style-of("section-title")
@@ -843,7 +870,10 @@
         })
       }
       let style = style-of("h" + str(it.level), ..if chapter != none { (chapter.kind,) })
-      if has-chapter-label(it) {
+      if "content" in style {
+        let content = style.remove("content")
+        context styled-heading(style, content(title-fields(it)))
+      } else if has-chapter-label(it) {
         styled-heading(style, with-text-style(style-of("chapter-label"), it.supplement) + linebreak() + it.body)
       } else if it.numbering != none {
         context {
@@ -867,10 +897,14 @@
       let chapter = chapter-of(it.element)
       let style = style-of("toc-" + str(it.level), ..if chapter != none { ("toc-" + chapter.kind,) })
       let number = heading-number(it.element)
-      let entry = if has-chapter-label(it.element) {
+      let entry = if "content" in style {
+        let content = style.remove("content")
+        let line = content(title-fields(it.element)) + [ ] + box(width: 1fr, it.fill) + [ ] + it.page()
+        link(it.element.location(), it.indented(none, with-text-style(style, line)))
+      } else if has-chapter-label(it.element) {
         let title = with-text-style(style, [#it.element.supplement: #it.inner()])
         link(it.element.location(), text(fill: black, it.indented(none, title)))
-      } else if number != none or style != (:) {
+      } else if needs-numbers or style != (:) {
         let prefix = if number != none { with-text-style(style, number) }
         link(it.element.location(), it.indented(prefix, with-text-style(style, it.inner())))
       } else {

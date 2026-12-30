@@ -163,7 +163,7 @@ In a map that has no chapters, the `chapter` fields are for the topics at the fi
 | `body` | `styles.body` | Yes, `text` and `par` only |
 | `h1` – `h6`, `topic`, `topic-topic`, … | `styles.h1` – `h6` | Yes |
 | `chapter`, `part`, `appendix` | The same | Yes. They add to the style of the level. The label is `chapter-label`. |
-| `title-numbering` | `title-numbering-depth` | Partly. A number of levels instead of a value for each level. In a bookmap, only chapters, appendices, parts, and the topics in them have numbers. |
+| `title-numbering` | `content` in the styles of titles and `toc-…` entries, or `title-numbering-depth` | Yes. For `chapter`, `content: it => [#it.label #it.title]` gives "Chapter 1 Title". For `h1` – `h6`, `content: it => [#it.number #it.title]` gives "1.2 Title". A title can have no number, for example in a preface, so check for `none`. |
 | `chapter.numbering` | None | No. Chapter numbers continue through parts. |
 | `cover` | `styles.cover` | Yes. The background of the page is `page: (fill: …)`. |
 | `cover-title`, `cover-titlealt` | The same | Partly. `content` can change the title, but has no other fields. |

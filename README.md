@@ -88,6 +88,23 @@ The plug-in copies only the template and `base.typ`, so the template cannot impo
 
 To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watch document.typ` in the `typst` directory.
 
+### Number titles
+
+To number topics, set `title-numbering-depth`. Chapters then keep labels such as "Chapter 1". To change the format of titles, set `content` in their styles. It is a function that gets the fields `title`, `number`, and `label`:
+
+```typst
+#let numbered = (content: it => if it.number == none { it.title } else [#it.number #it.title])
+
+// … in the call of configure
+styles: (
+  h1: numbered, h2: numbered, h3: numbered,
+  toc-1: numbered, toc-2: numbered, toc-3: numbered,
+  part: (content: it => [#it.label: #it.title]),
+)
+```
+
+For example, the title of a chapter is then "1 Install" instead of "Chapter 1" and "Install" on separate lines, and its topics are "1.1 Windows" and "1.2 Linux". The styles `chapter`, `part`, and `appendix` replace `content` of the heading level. The styles `toc-chapter`, `toc-part`, and `toc-appendix` do the same in the table of contents.
+
 ### Add Typst rules
 
 If there is no setting for a change, wrap `document-template` at the end of the template:
