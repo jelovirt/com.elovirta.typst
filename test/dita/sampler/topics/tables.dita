@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="tables">
+  <title>Tables</title>
+  <shortdesc>Tables compare values in rows and columns.</shortdesc>
+  <conbody>
+    <p>This chapter shows full tables, simple tables, and property tables. Check the rules, the padding in the cells, the alignment, and what happens at a page break.</p>
+  </conbody>
+</concept>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE glossentry PUBLIC "-//OASIS//DTD DITA Glossary Entry//EN" "glossentry.dtd">
+<glossentry id="gloss-pid">
+  <glossterm>proportional-integral-derivative controller</glossterm>
+  <glossdef>A control method that holds the boiler temperature close to its target.</glossdef>
+  <glossBody>
+    <glossSurfaceForm>proportional-integral-derivative (PID) controller</glossSurfaceForm>
+    <glossAlt><glossAcronym>PID</glossAcronym></glossAlt>
+  </glossBody>
+  <related-links><link href="gloss-ppm.dita"/></related-links>
+</glossentry>

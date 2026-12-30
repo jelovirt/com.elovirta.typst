@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE troubleshooting PUBLIC "-//OASIS//DTD DITA Troubleshooting//EN" "troubleshooting.dtd">
+<troubleshooting id="troubleshooting-noflow">
+  <title>No coffee comes out</title>
+  <shortdesc>The pump runs, but no coffee reaches the cup.</shortdesc>
+  <troublebody>
+    <condition><p>You press <uicontrol>Brew</uicontrol>, you hear the pump, and the cup stays empty.</p></condition>
+    <troubleSolution>
+      <cause><p>The water tank is not seated, so the pump draws air.</p></cause>
+      <remedy>
+        <responsibleParty>User</responsibleParty>
+        <steps>
+          <step><cmd>Lift the tank out and set it back firmly.</cmd></step>
+          <step><cmd>Run one rinse cycle.</cmd></step>
+        </steps>
+      </remedy>
+    </troubleSolution>
+    <troubleSolution>
+      <cause><p>The coffee is ground too finely and blocks the filter.</p></cause>
+      <remedy>
+        <title>Grind coarser</title>
+        <steps-unordered>
+          <step><cmd>Turn the grinder dial one notch towards coarse.</cmd></step>
+          <step><cmd>Brew two test shots.</cmd></step>
+        </steps-unordered>
+      </remedy>
+    </troubleSolution>
+    <troubleSolution>
+      <cause><p>Scale has closed a pipe.</p></cause>
+      <remedy>
+        <responsibleParty>Service centre</responsibleParty>
+        <steps-informal><p>Descale the machine. If that does not help, send it to a service centre.</p></steps-informal>
+      </remedy>
+    </troubleSolution>
+  </troublebody>
+</troubleshooting>

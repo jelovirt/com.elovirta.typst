@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA Reference//EN" "reference.dtd">
+<reference id="programming-phrases">
+  <title>Programming and markup phrases</title>
+  <shortdesc>Names from source code and from XML have dedicated elements.</shortdesc>
+  <refbody>
+    <section>
+      <title>Programming phrases</title>
+      <p>Call <apiname>Grinder.grind()</apiname> with the <parmname>grams</parmname> parameter. In running code, write <codeph>grinder.grind(grams=18)</codeph>. The <option>--strength</option> option accepts a number from 1 to 5.</p>
+      <p>A short syntax phrase shows a command form: <synph><kwd>brew</kwd> <option>-s</option> <var>strength</var> <delim>[</delim><var>size</var><sep>,</sep> <var>cups</var><delim>]</delim> <oper>+</oper> <kwd>milk</kwd></synph>.</p>
+    </section>
+    <section>
+      <title>XML and markup phrases</title>
+      <p>The element <xmlelement>recipe</xmlelement> has the attribute <xmlatt>temperature</xmlatt>. The text entity <textentity>brand</textentity> and the parameter entity <parameterentity>recipe.content</parameterentity> are declared in the DTD. The character reference <numcharref>#xB0</numcharref> produces a degree sign.</p>
+      <p>The prefix <xmlnsname>brew</xmlnsname> names a namespace, <xmlpi>xml-stylesheet</xmlpi> is a processing instruction, and <markupname>recipe-step</markupname> is a general markup name.</p>
+    </section>
+  </refbody>
+</reference>

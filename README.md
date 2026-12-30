@@ -211,6 +211,12 @@ To test the whole process, publish the source files in `test/dita`:
 <dita-ot>/bin/dita --input=test/dita/book.ditamap --format=typst --output=out --typst.keep.source=yes
 ```
 
+`test/dita/sampler/sampler.ditamap` is a book that uses every element of DITA 1.3 that is visible in the output, except learning and training content. To see the draft comments and flags too:
+
+```shell
+<dita-ot>/bin/dita --input=test/dita/sampler/sampler.ditamap --filter=test/dita/sampler/sampler.ditaval --format=typst --output=out --args.draft=yes
+```
+
 ### How the conversion works
 
 | Step | File | Result |

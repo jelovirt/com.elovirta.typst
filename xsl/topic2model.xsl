@@ -375,6 +375,7 @@
                        *[contains-token(@class, 'topic/required-cleanup')][not($args.draft = 'yes')] |
                        *[contains-token(@class, 'topic/longdescref')] |
                        *[contains-token(@class, 'topic/indexterm')] |
+                       *[contains-token(@class, 'topic/indextermref')] |
                        *[contains-token(@class, 'topic/data')] |
                        *[contains-token(@class, 'topic/data-about')] |
                        *[contains-token(@class, 'topic/param')] |

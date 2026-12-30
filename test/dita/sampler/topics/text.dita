@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="text">
+  <title>Text and phrases</title>
+  <shortdesc>Inline elements mark individual words and phrases inside a paragraph.</shortdesc>
+  <conbody>
+    <p>Inline elements carry meaning that a converter turns into typography. Good inline styling is distinct enough to notice and quiet enough not to interrupt reading.</p>
+  </conbody>
+</concept>

@@ -37,6 +37,10 @@
         <typ:par role="shortdesc">Shortdesc.</typ:par>
       </x:expect>
     </x:scenario>
+    <x:scenario label="indextermref">
+      <x:context mode="model"><p class="- topic/p ">A<indextermref class="- topic/indextermref ">b</indextermref></p></x:context>
+      <x:expect label="left out"><typ:par>A</typ:par></x:expect>
+    </x:scenario>
     <x:scenario label="fig">
        <x:context mode="model">
         <fig class="- topic/fig ">Figure.</fig>

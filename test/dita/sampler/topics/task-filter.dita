@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Machinery Task//EN" "machineryTask.dtd">
+<task id="task-filter">
+  <title>Replacing the water filter</title>
+  <shortdesc>A simple job needs no special resources.</shortdesc>
+  <taskbody>
+    <prelreqs>
+      <reqconds><noconds/></reqconds>
+      <supequip><nosupeq/></supequip>
+      <supplies><nosupply/></supplies>
+      <spares><nospares/></spares>
+      <safety><nosafety/></safety>
+    </prelreqs>
+    <steps>
+      <step><cmd>Twist the old filter out of the tank.</cmd></step>
+      <step><cmd>Soak the new filter for five minutes, and then twist it into place.</cmd></step>
+    </steps>
+    <closereqs><reqconds><noconds/></reqconds></closereqs>
+  </taskbody>
+</task>

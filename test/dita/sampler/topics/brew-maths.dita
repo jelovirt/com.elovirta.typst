@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="brew-maths">
+  <title>Brewing arithmetic</title>
+  <body>
+    <section>
+      <title>Inline equations</title>
+      <p>The brew ratio is <equation-inline><i>r</i> = <i>y</i> / <i>d</i></equation-inline>, where <i>y</i> is the yield and <i>d</i> is the dose. With MathML, the same ratio is <equation-inline><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mfrac><m:mi>y</m:mi><m:mi>d</m:mi></m:mfrac></m:math></mathml></equation-inline>, and the area of a filter basket is <equation-inline><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mi>π</m:mi><m:msup><m:mi>r</m:mi><m:mn>2</m:mn></m:msup></m:math></mathml></equation-inline>.</p>
+    </section>
+    <section>
+      <title>Block equations</title>
+      <p>A numbered equation with an automatic number:</p>
+      <equation-block id="eq-yield"><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mi>E</m:mi><m:mo>=</m:mo><m:mfrac><m:mrow><m:mi>y</m:mi><m:mo>×</m:mo><m:mi>s</m:mi></m:mrow><m:mi>d</m:mi></m:mfrac></m:math></mathml><equation-number/></equation-block>
+      <p>An equation with a written number:</p>
+      <equation-block id="eq-root"><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mi>v</m:mi><m:mo>=</m:mo><m:msqrt><m:mfrac><m:mrow><m:mn>2</m:mn><m:mi>p</m:mi></m:mrow><m:mi>ρ</m:mi></m:mfrac></m:msqrt></m:math></mathml><equation-number>A.1</equation-number></equation-block>
+      <p>A sum and an integral:</p>
+      <equation-block><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mover><m:mi>T</m:mi><m:mo>¯</m:mo></m:mover><m:mo>=</m:mo><m:mfrac><m:mn>1</m:mn><m:mi>n</m:mi></m:mfrac><m:munderover><m:mo>∑</m:mo><m:mrow><m:mi>i</m:mi><m:mo>=</m:mo><m:mn>1</m:mn></m:mrow><m:mi>n</m:mi></m:munderover><m:msub><m:mi>T</m:mi><m:mi>i</m:mi></m:msub></m:math></mathml><equation-number/></equation-block>
+      <equation-block><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mi>Q</m:mi><m:mo>=</m:mo><m:munderover><m:mo>∫</m:mo><m:mn>0</m:mn><m:mi>t</m:mi></m:munderover><m:mi>q</m:mi><m:mo>(</m:mo><m:mi>τ</m:mi><m:mo>)</m:mo><m:mspace width="thinmathspace"/><m:mi>d</m:mi><m:mi>τ</m:mi></m:math></mathml></equation-block>
+      <p>A matrix and a case distinction:</p>
+      <equation-block><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mi mathvariant="bold">M</m:mi><m:mo>=</m:mo><m:mrow><m:mo>(</m:mo><m:mtable><m:mtr><m:mtd><m:mn>18</m:mn></m:mtd><m:mtd><m:mn>36</m:mn></m:mtd></m:mtr><m:mtr><m:mtd><m:mn>25</m:mn></m:mtd><m:mtd><m:mn>93</m:mn></m:mtd></m:mtr></m:mtable><m:mo>)</m:mo></m:mrow></m:math></mathml></equation-block>
+      <equation-block><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mi>g</m:mi><m:mo>=</m:mo><m:mrow><m:mo>{</m:mo><m:mtable columnalign="left"><m:mtr><m:mtd><m:mtext>fine</m:mtext></m:mtd><m:mtd><m:mrow><m:mtext>if </m:mtext><m:mi>t</m:mi><m:mo>&lt;</m:mo><m:mn>25</m:mn></m:mrow></m:mtd></m:mtr><m:mtr><m:mtd><m:mtext>coarse</m:mtext></m:mtd><m:mtd><m:mrow><m:mtext>if </m:mtext><m:mi>t</m:mi><m:mo>&gt;</m:mo><m:mn>30</m:mn></m:mrow></m:mtd></m:mtr></m:mtable></m:mrow></m:math></mathml></equation-block>
+      <p>A referenced MathML file:</p>
+      <equation-block><mathml><mathmlref href="extraction.mml"/></mathml><equation-number/></equation-block>
+      <p>See <xref href="#brew-maths/eq-yield"/> and <xref href="#brew-maths/eq-root"/>.</p>
+    </section>
+    <section>
+      <title>Equation figures</title>
+      <equation-figure id="fig-ratio">
+        <title>Extraction yield</title>
+        <desc>The share of the dry coffee that ends up in the cup.</desc>
+        <equation-block><mathml><m:math xmlns:m="http://www.w3.org/1998/Math/MathML"><m:mtext>yield</m:mtext><m:mo>=</m:mo><m:mfrac><m:mtext>dissolved mass</m:mtext><m:mtext>dose</m:mtext></m:mfrac><m:mo>×</m:mo><m:mn>100</m:mn><m:mo>%</m:mo></m:math></mathml><equation-number/></equation-block>
+      </equation-figure>
+    </section>
+  </body>
+</topic>

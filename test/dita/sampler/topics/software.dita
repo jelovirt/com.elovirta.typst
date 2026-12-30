@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="software">
+  <title>Software and user interface phrases</title>
+  <shortdesc>Messages, file names, commands, and controls have their own elements.</shortdesc>
+  <body>
+    <section>
+      <title>Software phrases</title>
+      <p>The companion tool <cmdname>brewctl</cmdname> reads settings from <filepath>/etc/brewctl/profile.conf</filepath>. Set the variable <varname>BREW_PROFILE</varname>, then type <userinput>brewctl status</userinput>. The tool answers <systemoutput>Tank 80%, hopper 45%</systemoutput>.</p>
+      <p>If something is wrong, you see message <msgnum>BRW-042</msgnum>: <msgph>Water tank is not seated</msgph>.</p>
+    </section>
+    <section>
+      <title>User interface phrases</title>
+      <p>In the <wintitle>Maintenance</wintitle> window, click <uicontrol>Start descaling</uicontrol>. To open the window, select <menucascade><uicontrol>Settings</uicontrol><uicontrol>Service</uicontrol><uicontrol>Maintenance</uicontrol></menucascade>.</p>
+      <p>A keyboard shortcut underlines one letter of a control: <uicontrol><shortcut>B</shortcut>rew</uicontrol> and <uicontrol>S<shortcut>t</shortcut>op</uicontrol>.</p>
+      <screen>+------------------------+
+|  LARKSPUR AROMA 300    |
+|  > Espresso      30 ml |
+|    Lungo        110 ml |
++------------------------+</screen>
+    </section>
+  </body>
+</topic>

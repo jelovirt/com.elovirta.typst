@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="inline">
+  <title>Terms, titles, and quotations</title>
+  <shortdesc>General-purpose phrase elements for names, terms, citations, and values.</shortdesc>
+  <body>
+    <p>A <xmlelement>term</xmlelement> introduces vocabulary, such as <term>crema</term>, the light foam on a fresh espresso. A <xmlelement>cite</xmlelement> names a work, such as <cite>The Patient Barista</cite>. A <xmlelement>q</xmlelement> marks a short quotation: the manual calls the first cup <q>a rinsing cup</q>, and a quotation can nest, as in <q>press <q>Brew</q> once</q>.</p>
+    <p>The <xmlelement>keyword</xmlelement> element marks a name such as <keyword>Aroma 300</keyword>. A <xmlelement>ph</xmlelement> element wraps <ph>any phrase that needs its own attributes</ph>, and <xmlelement>text</xmlelement> holds <text>plain reusable text</text>.</p>
+    <p>Trademarks use <xmlelement>tm</xmlelement>: <tm tmtype="tm">AromaLock</tm>, <tm tmtype="reg" trademark="Larkspur">Larkspur</tm>, and <tm tmtype="service">BeanCare</tm>.</p>
+    <section>
+      <title>Values and states</title>
+      <p>A <xmlelement>state</xmlelement> element records a named value: <state name="power" value="standby"/>. A <xmlelement>boolean</xmlelement> element, kept for compatibility, records yes or no: <boolean state="yes"/> and <boolean state="no"/>.</p>
+    </section>
+  </body>
+</topic>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="paragraphs">
+  <title>Paragraphs, divisions, and sections</title>
+  <titlealts><navtitle>Paragraphs and sections</navtitle><searchtitle>DITA paragraph, div, and section elements</searchtitle></titlealts>
+  <abstract>The containers in this topic group text. <shortdesc>Paragraphs, divisions, sections, and examples organize the body of a topic.</shortdesc> Some add space or a heading, and some add nothing visible.</abstract>
+  <body>
+    <p>A <xmlelement>p</xmlelement> element holds one idea. A good paragraph has a topic sentence and a few sentences that support it. Long paragraphs test justification, hyphenation, and line length: an espresso machine heats a small quantity of water under pressure and forces it through finely ground coffee, extracting oils, sugars, and aromatic compounds in less than half a minute.</p>
+    <p>A second paragraph follows immediately, so that you can judge the space between paragraphs.</p>
+    <div>
+      <p>This paragraph is inside a <xmlelement>div</xmlelement>. A division groups content without adding a heading.</p>
+      <p>It is the second paragraph of the same division.</p>
+    </div>
+    <bodydiv>
+      <p>This paragraph is inside a <xmlelement>bodydiv</xmlelement>, which groups content at the body level.</p>
+    </bodydiv>
+    <section>
+      <title>A section with a title</title>
+      <p>A <xmlelement>section</xmlelement> divides a topic. Its title is a heading that is not listed in the table of contents.</p>
+      <sectiondiv>
+        <p>This paragraph is inside a <xmlelement>sectiondiv</xmlelement>.</p>
+      </sectiondiv>
+      <sectiondiv>A second section division holds bare text without a paragraph element.</sectiondiv>
+    </section>
+    <section spectitle="Section with a specialized title">
+      <p>This section has no <xmlelement>title</xmlelement> element. Its heading comes from the <xmlatt>spectitle</xmlatt> attribute.</p>
+    </section>
+    <section>Text can start a section directly, without any paragraph element around it.</section>
+    <example>
+      <title>Example: a morning routine</title>
+      <p>Fill the tank, switch on the machine, and let it rinse. While the machine heats, weigh 18 g of beans.</p>
+    </example>
+    <example>
+      <p>This <xmlelement>example</xmlelement> has no title. A 1:2 ratio means that 18 g of coffee gives 36 g of espresso.</p>
+    </example>
+  </body>
+</topic>

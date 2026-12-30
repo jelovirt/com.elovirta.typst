@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE glossgroup PUBLIC "-//OASIS//DTD DITA Glossary Group//EN" "glossgroup.dtd">
+<glossgroup id="glossgroup">
+  <title>Brewing terms</title>
+  <glossentry id="gl-crema">
+    <glossterm>crema</glossterm>
+    <glossdef>The light brown foam on top of a fresh espresso.</glossdef>
+  </glossentry>
+  <glossentry id="gl-tamper">
+    <glossterm>tamper</glossterm>
+    <glossdef>A flat weight that presses ground coffee evenly into the filter basket.</glossdef>
+  </glossentry>
+  <glossentry id="gl-portafilter">
+    <glossterm>portafilter</glossterm>
+    <glossdef>The handle that holds the filter basket and locks into the brew head.</glossdef>
+  </glossentry>
+</glossgroup>

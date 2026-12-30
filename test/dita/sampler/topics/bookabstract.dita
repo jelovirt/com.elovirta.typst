@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="bookabstract">
+  <title>Abstract</title>
+  <abstract><shortdesc>A guided tour of the DITA 1.3 elements that can appear on a printed page.</shortdesc>
+    <p>The chapters move from words and phrases to blocks, lists, tables, figures, code, equations, information types, links, and conditional flagging. Two appendixes cover the glossary and the elements that have no visible output.</p>
+  </abstract>
+</topic>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="index-entries">
+  <title>Index entries</title>
+  <prolog><metadata><keywords>
+    <indexterm>index<indexterm>entries in the prolog</indexterm></indexterm>
+  </keywords></metadata></prolog>
+  <body>
+    <p><indexterm start="range-maintenance">maintenance</indexterm>Index terms are invisible where they are written and appear in the index at the back of the book. This topic starts the range for <q>maintenance</q>.</p>
+    <p>A term with three levels<indexterm>water<indexterm>hardness<indexterm>test strips</indexterm></indexterm></indexterm> and two sibling entries.<indexterm>water<indexterm>filter</indexterm></indexterm><indexterm>water<indexterm>tank</indexterm></indexterm></p>
+    <p>A redirection sends the reader elsewhere.<indexterm>limescale<index-see>scale</index-see></indexterm><indexterm>scale</indexterm> A second kind adds a pointer.<indexterm>descaling<index-see-also>water</index-see-also></indexterm></p>
+    <p>A sort key changes the position of an entry.<indexterm><codeph>brewctl</codeph><index-sort-as>brewctl</index-sort-as></indexterm><indexterm>&#201;spresso<index-sort-as>Espresso</index-sort-as></indexterm></p>
+    <p><indexterm>crema</indexterm>This paragraph carries a single index term.</p>
+  </body>
+</topic>

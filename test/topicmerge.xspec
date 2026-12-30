@@ -29,6 +29,11 @@
     </x:scenario>
   </x:scenario>
 
+  <x:scenario label="Base of an index term is left out">
+    <x:context><indexterm class="- topic/indexterm ">a<index-base class="- topic/index-base ">b</index-base></indexterm></x:context>
+    <x:expect label="index term" test="string($x:result) = 'a'"/>
+  </x:scenario>
+
   <x:scenario label="MathML is not changed">
     <x:context><foreign class="- topic/foreign "><math xmlns="http://www.w3.org/1998/Math/MathML"/></foreign></x:context>
     <x:expect label="foreign" test="exists($x:result/self::foreign/*:math) and empty($x:result//image)"/>

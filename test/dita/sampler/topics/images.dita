@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="images">
+  <title>Image placement and size</title>
+  <body>
+    <section>
+      <title>Inline images</title>
+      <p>Icons can sit inside a sentence: <image href="../images/icon-water.svg" height="1em"><alt>Water</alt></image> marks water, <image href="../images/icon-bean.svg" placement="inline" height="1em"><alt>Bean</alt></image> marks beans, and <image href="../images/icon-hot.svg" height="1em"><alt>Hot</alt></image> marks heat. An inline image at its natural size, <image href="../images/icon-water.svg"><alt>Water</alt></image>, changes the line spacing.</p>
+    </section>
+    <section>
+      <title>Block images and alignment</title>
+      <image href="../images/cup.svg" placement="break" align="left"><alt>Cup, aligned left</alt></image>
+      <image href="../images/cup.svg" placement="break" align="center"><alt>Cup, centred</alt></image>
+      <image href="../images/cup.svg" placement="break" align="right"><alt>Cup, aligned right</alt></image>
+    </section>
+    <section>
+      <title>Width, height, and scale</title>
+      <p>The same drawing with a width of 30 mm:</p>
+      <image href="../images/machine.svg" placement="break" width="30mm"><alt>Machine, 30 mm wide</alt></image>
+      <p>With a height of 20 mm:</p>
+      <image href="../images/machine.svg" placement="break" height="20mm"><alt>Machine, 20 mm high</alt></image>
+      <p>At a scale of 50 percent:</p>
+      <image href="../images/machine.svg" placement="break" scale="50"><alt>Machine at half size</alt></image>
+      <p>A bitmap image, scaled to fit:</p>
+      <image href="../images/tray.png" placement="break" scalefit="yes" width="90mm"><alt>Drip tray diagram</alt><longdescref href="https://www.example.com/sampler/tray-description" scope="external" format="html"/></image>
+    </section>
+  </body>
+</topic>

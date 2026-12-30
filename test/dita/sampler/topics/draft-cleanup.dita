@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="draft-cleanup">
+  <title>Draft comments and required cleanup</title>
+  <shortdesc>Review remarks are normally visible only in draft output.</shortdesc>
+  <body>
+    <p>The <xmlelement>draft-comment</xmlelement> element holds a remark for the writing team.</p>
+    <draft-comment author="R. Example" time="2026-11-04" disposition="open">Confirm the standby time with the product team before release.</draft-comment>
+    <p>A comment can also appear in a sentence.<draft-comment author="Q. Sample">Is <q>brew head</q> the approved term?</draft-comment></p>
+    <p>The <xmlelement>required-cleanup</xmlelement> element marks content that a migration could not convert: <required-cleanup remap="font">old red warning text</required-cleanup>.</p>
+    <required-cleanup remap="table"><p>A block of legacy content that needs a new structure.</p></required-cleanup>
+  </body>
+</topic>

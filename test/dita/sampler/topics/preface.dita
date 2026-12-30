@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="preface">
+  <title>Preface</title>
+  <shortdesc>How this book is organized and how to read it.</shortdesc>
+  <body>
+    <p>Good typography is easiest to judge in a real book. A page of dummy text hides the problems that readers notice: a heading stranded at the foot of a page, a table that loses its header, or a long command that runs into the margin.</p>
+    <p>Each topic in this book explains a group of elements and then uses them. The running example is the <keyword>Larkspur Aroma 300</keyword>, a fictional coffee machine with a water tank, a bean hopper, and a small display.</p>
+    <section>
+      <title>Conventions</title>
+      <p>Element names appear in code style, for example <xmlelement>note</xmlelement>. Attribute names, such as <xmlatt>type</xmlatt>, follow the same convention.</p>
+    </section>
+  </body>
+</topic>

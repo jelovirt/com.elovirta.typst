@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="colophon">
+  <title>Colophon</title>
+  <body>
+    <p>This book was written in DITA 1.3 and converted to PDF. The text was marked up by hand, and the illustrations are small vector drawings made for this edition.</p>
+    <p>No coffee beans were harmed during proofreading. Several were consumed.</p>
+  </body>
+</topic>

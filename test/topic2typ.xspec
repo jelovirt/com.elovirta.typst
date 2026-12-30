@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+               xmlns:typ="com.elovirta.typst"
+               stylesheet="../xsl/topic2typ.xsl">
+
+  <x:scenario label="Author names">
+    <x:scenario label="plain author">
+      <x:call function="typ:author-names"><x:param><author class="- topic/author "> A
+        B </author></x:param></x:call>
+      <x:expect label="text" select="'A B'"/>
+    </x:scenario>
+    <x:scenario label="empty author">
+      <x:call function="typ:author-names"><x:param><author class="- topic/author "/></x:param></x:call>
+      <x:expect label="nothing" select="()"/>
+    </x:scenario>
+    <x:scenario label="person and organization">
+      <x:call function="typ:author-names"><x:param><authorinformation class="+ topic/author xnal-d/authorinformation "><personinfo class="+ topic/data xnal-d/personinfo "><namedetails class="+ topic/data xnal-d/namedetails "><personname class="+ topic/data xnal-d/personname "><honorific class="+ topic/data xnal-d/honorific ">Dr.</honorific><firstname class="+ topic/data xnal-d/firstname ">A</firstname><middlename class="+ topic/data xnal-d/middlename ">B</middlename><lastname class="+ topic/data xnal-d/lastname ">C</lastname><generationidentifier class="+ topic/data xnal-d/generationidentifier ">III</generationidentifier><otherinfo class="+ topic/data xnal-d/otherinfo ">Writer</otherinfo></personname></namedetails><emailaddresses class="+ topic/data xnal-d/emailaddresses "><emailaddress class="+ topic/data xnal-d/emailaddress ">a@example.com</emailaddress></emailaddresses></personinfo><organizationinfo class="+ topic/data xnal-d/organizationinfo "><namedetails class="+ topic/data xnal-d/namedetails "><organizationnamedetails class="+ topic/ph xnal-d/organizationnamedetails "><organizationname class="+ topic/ph xnal-d/organizationname ">D</organizationname></organizationnamedetails></namedetails></organizationinfo></authorinformation></x:param></x:call>
+      <x:expect label="name of the person" select="'Dr. A B C III'"/>
+    </x:scenario>
+    <x:scenario label="only an organization">
+      <x:call function="typ:author-names"><x:param><authorinformation class="+ topic/author xnal-d/authorinformation "><organizationinfo class="+ topic/data xnal-d/organizationinfo "><namedetails class="+ topic/data xnal-d/namedetails "><organizationnamedetails class="+ topic/ph xnal-d/organizationnamedetails "><organizationname class="+ topic/ph xnal-d/organizationname ">D</organizationname><otherinfo class="+ topic/data xnal-d/otherinfo ">E</otherinfo></organizationnamedetails></namedetails></organizationinfo></authorinformation></x:param></x:call>
+      <x:expect label="name of the organization" select="'D'"/>
+    </x:scenario>
+  </x:scenario>
+</x:description>

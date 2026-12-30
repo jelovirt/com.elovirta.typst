@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="abbreviations">
+  <title>Abbreviated forms</title>
+  <body>
+    <p>The <xmlelement>abbreviated-form</xmlelement> element shows the long form of a term the first time, and the short form afterwards.</p>
+    <p>First use: hardness is measured in <abbreviated-form keyref="ppm"/>. Second use: the limit is 150 <abbreviated-form keyref="ppm"/>.</p>
+    <p>First use: the machine has a <abbreviated-form keyref="pid"/>. Second use: the <abbreviated-form keyref="pid"/> is tuned at the factory.</p>
+    <p>Coffee strength is given as <abbreviated-form keyref="tds"/>. A second mention of <abbreviated-form keyref="tds"/> is short.</p>
+  </body>
+</topic>

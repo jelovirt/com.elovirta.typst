@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="table-long">
+  <title>Long tables</title>
+  <body>
+    <p>A table that is longer than a page must repeat its header row on every page.</p>
+    <table id="tbl-log">
+      <title>Tasting log</title>
+      <desc>Sixty test shots, with the bean, dose, and extraction time of each.</desc>
+      <tgroup cols="5">
+        <colspec colwidth="12mm"/><colspec colwidth="3*"/><colspec colwidth="2*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Shot</entry><entry>Coffee</entry><entry>Species</entry><entry>Dose</entry><entry>Time</entry></row></thead>
+        <tbody>
+          <row><entry>01</entry><entry>Harbour Reserve</entry><entry>Robusta</entry><entry>16.1 g</entry><entry>25 s</entry></row>
+          <row><entry>02</entry><entry>Hillside Select</entry><entry>Liberica</entry><entry>17.2 g</entry><entry>26 s</entry></row>
+          <row><entry>03</entry><entry>Lantern Roast</entry><entry>Blend</entry><entry>18.3 g</entry><entry>27 s</entry></row>
+          <row><entry>04</entry><entry>Orchard Reserve</entry><entry>Arabica</entry><entry>19.4 g</entry><entry>28 s</entry></row>
+          <row><entry>05</entry><entry>Meadow Select</entry><entry>Robusta</entry><entry>20.5 g</entry><entry>29 s</entry></row>
+          <row><entry>06</entry><entry>Morning Roast</entry><entry>Liberica</entry><entry>21.6 g</entry><entry>30 s</entry></row>
+          <row><entry>07</entry><entry>Harbour Reserve</entry><entry>Blend</entry><entry>22.7 g</entry><entry>31 s</entry></row>
+          <row><entry>08</entry><entry>Hillside Select</entry><entry>Arabica</entry><entry>15.8 g</entry><entry>32 s</entry></row>
+          <row><entry>09</entry><entry>Lantern Roast</entry><entry>Robusta</entry><entry>16.9 g</entry><entry>24 s</entry></row>
+          <row><entry>10</entry><entry>Orchard Reserve</entry><entry>Liberica</entry><entry>17.0 g</entry><entry>25 s</entry></row>
+          <row><entry>11</entry><entry>Meadow Select</entry><entry>Blend</entry><entry>18.1 g</entry><entry>26 s</entry></row>
+          <row><entry>12</entry><entry>Morning Roast</entry><entry>Arabica</entry><entry>19.2 g</entry><entry>27 s</entry></row>
+          <row><entry>13</entry><entry>Harbour Reserve</entry><entry>Robusta</entry><entry>20.3 g</entry><entry>28 s</entry></row>
+          <row><entry>14</entry><entry>Hillside Select</entry><entry>Liberica</entry><entry>21.4 g</entry><entry>29 s</entry></row>
+          <row><entry>15</entry><entry>Lantern Roast</entry><entry>Blend</entry><entry>22.5 g</entry><entry>30 s</entry></row>
+          <row><entry>16</entry><entry>Orchard Reserve</entry><entry>Arabica</entry><entry>15.6 g</entry><entry>31 s</entry></row>
+          <row><entry>17</entry><entry>Meadow Select</entry><entry>Robusta</entry><entry>16.7 g</entry><entry>32 s</entry></row>
+          <row><entry>18</entry><entry>Morning Roast</entry><entry>Liberica</entry><entry>17.8 g</entry><entry>24 s</entry></row>
+          <row><entry>19</entry><entry>Harbour Reserve</entry><entry>Blend</entry><entry>18.9 g</entry><entry>25 s</entry></row>
+          <row><entry>20</entry><entry>Hillside Select</entry><entry>Arabica</entry><entry>19.0 g</entry><entry>26 s</entry></row>
+          <row><entry>21</entry><entry>Lantern Roast</entry><entry>Robusta</entry><entry>20.1 g</entry><entry>27 s</entry></row>
+          <row><entry>22</entry><entry>Orchard Reserve</entry><entry>Liberica</entry><entry>21.2 g</entry><entry>28 s</entry></row>
+          <row><entry>23</entry><entry>Meadow Select</entry><entry>Blend</entry><entry>22.3 g</entry><entry>29 s</entry></row>
+          <row><entry>24</entry><entry>Morning Roast</entry><entry>Arabica</entry><entry>15.4 g</entry><entry>30 s</entry></row>
+          <row><entry>25</entry><entry>Harbour Reserve</entry><entry>Robusta</entry><entry>16.5 g</entry><entry>31 s</entry></row>
+          <row><entry>26</entry><entry>Hillside Select</entry><entry>Liberica</entry><entry>17.6 g</entry><entry>32 s</entry></row>
+          <row><entry>27</entry><entry>Lantern Roast</entry><entry>Blend</entry><entry>18.7 g</entry><entry>24 s</entry></row>
+          <row><entry>28</entry><entry>Orchard Reserve</entry><entry>Arabica</entry><entry>19.8 g</entry><entry>25 s</entry></row>
+          <row><entry>29</entry><entry>Meadow Select</entry><entry>Robusta</entry><entry>20.9 g</entry><entry>26 s</entry></row>
+          <row><entry>30</entry><entry>Morning Roast</entry><entry>Liberica</entry><entry>21.0 g</entry><entry>27 s</entry></row>
+          <row><entry>31</entry><entry>Harbour Reserve</entry><entry>Blend</entry><entry>22.1 g</entry><entry>28 s</entry></row>
+          <row><entry>32</entry><entry>Hillside Select</entry><entry>Arabica</entry><entry>15.2 g</entry><entry>29 s</entry></row>
+          <row><entry>33</entry><entry>Lantern Roast</entry><entry>Robusta</entry><entry>16.3 g</entry><entry>30 s</entry></row>
+          <row><entry>34</entry><entry>Orchard Reserve</entry><entry>Liberica</entry><entry>17.4 g</entry><entry>31 s</entry></row>
+          <row><entry>35</entry><entry>Meadow Select</entry><entry>Blend</entry><entry>18.5 g</entry><entry>32 s</entry></row>
+          <row><entry>36</entry><entry>Morning Roast</entry><entry>Arabica</entry><entry>19.6 g</entry><entry>24 s</entry></row>
+          <row><entry>37</entry><entry>Harbour Reserve</entry><entry>Robusta</entry><entry>20.7 g</entry><entry>25 s</entry></row>
+          <row><entry>38</entry><entry>Hillside Select</entry><entry>Liberica</entry><entry>21.8 g</entry><entry>26 s</entry></row>
+          <row><entry>39</entry><entry>Lantern Roast</entry><entry>Blend</entry><entry>22.9 g</entry><entry>27 s</entry></row>
+          <row><entry>40</entry><entry>Orchard Reserve</entry><entry>Arabica</entry><entry>15.0 g</entry><entry>28 s</entry></row>
+          <row><entry>41</entry><entry>Meadow Select</entry><entry>Robusta</entry><entry>16.1 g</entry><entry>29 s</entry></row>
+          <row><entry>42</entry><entry>Morning Roast</entry><entry>Liberica</entry><entry>17.2 g</entry><entry>30 s</entry></row>
+          <row><entry>43</entry><entry>Harbour Reserve</entry><entry>Blend</entry><entry>18.3 g</entry><entry>31 s</entry></row>
+          <row><entry>44</entry><entry>Hillside Select</entry><entry>Arabica</entry><entry>19.4 g</entry><entry>32 s</entry></row>
+          <row><entry>45</entry><entry>Lantern Roast</entry><entry>Robusta</entry><entry>20.5 g</entry><entry>24 s</entry></row>
+          <row><entry>46</entry><entry>Orchard Reserve</entry><entry>Liberica</entry><entry>21.6 g</entry><entry>25 s</entry></row>
+          <row><entry>47</entry><entry>Meadow Select</entry><entry>Blend</entry><entry>22.7 g</entry><entry>26 s</entry></row>
+          <row><entry>48</entry><entry>Morning Roast</entry><entry>Arabica</entry><entry>15.8 g</entry><entry>27 s</entry></row>
+          <row><entry>49</entry><entry>Harbour Reserve</entry><entry>Robusta</entry><entry>16.9 g</entry><entry>28 s</entry></row>
+          <row><entry>50</entry><entry>Hillside Select</entry><entry>Liberica</entry><entry>17.0 g</entry><entry>29 s</entry></row>
+          <row><entry>51</entry><entry>Lantern Roast</entry><entry>Blend</entry><entry>18.1 g</entry><entry>30 s</entry></row>
+          <row><entry>52</entry><entry>Orchard Reserve</entry><entry>Arabica</entry><entry>19.2 g</entry><entry>31 s</entry></row>
+          <row><entry>53</entry><entry>Meadow Select</entry><entry>Robusta</entry><entry>20.3 g</entry><entry>32 s</entry></row>
+          <row><entry>54</entry><entry>Morning Roast</entry><entry>Liberica</entry><entry>21.4 g</entry><entry>24 s</entry></row>
+          <row><entry>55</entry><entry>Harbour Reserve</entry><entry>Blend</entry><entry>22.5 g</entry><entry>25 s</entry></row>
+          <row><entry>56</entry><entry>Hillside Select</entry><entry>Arabica</entry><entry>15.6 g</entry><entry>26 s</entry></row>
+          <row><entry>57</entry><entry>Lantern Roast</entry><entry>Robusta</entry><entry>16.7 g</entry><entry>27 s</entry></row>
+          <row><entry>58</entry><entry>Orchard Reserve</entry><entry>Liberica</entry><entry>17.8 g</entry><entry>28 s</entry></row>
+          <row><entry>59</entry><entry>Meadow Select</entry><entry>Blend</entry><entry>18.9 g</entry><entry>29 s</entry></row>
+          <row><entry>60</entry><entry>Morning Roast</entry><entry>Arabica</entry><entry>19.0 g</entry><entry>30 s</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+  </body>
+</topic>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="code">
+  <title>Code and syntax</title>
+  <shortdesc>Code blocks, screens, and syntax diagrams use monospaced type.</shortdesc>
+  <conbody>
+    <p>Judge whether the monospaced font matches the body font in size, whether long lines are handled well, and whether syntax colouring stays legible in print.</p>
+  </conbody>
+</concept>

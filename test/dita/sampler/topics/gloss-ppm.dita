@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE glossentry PUBLIC "-//OASIS//DTD DITA Glossary Entry//EN" "glossentry.dtd">
+<glossentry id="gloss-ppm">
+  <glossterm>parts per million</glossterm>
+  <glossdef>A measure of concentration, used for the minerals dissolved in water.</glossdef>
+  <glossBody>
+    <glossPartOfSpeech value="noun"/>
+    <glossStatus value="preferred"/>
+    <glossProperty name="domain">water chemistry</glossProperty>
+    <glossSurfaceForm>parts per million (ppm)</glossSurfaceForm>
+    <glossUsage>Spell the term out the first time you use it.</glossUsage>
+    <glossScopeNote>In this book, the term refers only to water hardness.</glossScopeNote>
+    <glossSymbol href="../images/icon-water.svg"><alt>Water drop</alt><longdescref href="https://www.example.com/sampler/drop" scope="external" format="html"/></glossSymbol>
+    <note type="note">One ppm equals about one milligram per litre of water.</note>
+    <glossAlt id="ppm-acronym">
+      <glossAcronym>ppm</glossAcronym>
+      <glossStatus value="admitted"/>
+      <glossProperty name="case">lower case</glossProperty>
+      <glossUsage>Use in tables and after the first mention.</glossUsage>
+      <note type="tip">Do not add full stops between the letters.</note>
+    </glossAlt>
+    <glossAlt id="ppm-abbr">
+      <glossAbbreviation>p.p.m.</glossAbbreviation>
+      <glossStatus value="deprecated"/>
+      <glossAlternateFor href="#gloss-ppm/ppm-acronym"/>
+    </glossAlt>
+    <glossAlt id="ppm-short">
+      <glossShortForm>parts</glossShortForm>
+      <glossStatus value="prohibited"/>
+    </glossAlt>
+    <glossAlt id="ppm-syn">
+      <glossSynonym>milligrams per litre</glossSynonym>
+    </glossAlt>
+  </glossBody>
+</glossentry>

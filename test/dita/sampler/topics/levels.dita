@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="levels">
+  <title>Heading levels</title>
+  <shortdesc>Nested topics produce headings at increasing depth.</shortdesc>
+  <body>
+    <p>The following topics are nested inside each other in the map. Each step down should look clearly subordinate to the one above.</p>
+  </body>
+</topic>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="special-characters">
+  <title>Special characters</title>
+  <shortdesc>Characters that have a meaning in a typesetting language must print as written.</shortdesc>
+  <body>
+    <p>Single characters: # $ * _ ` @ &lt; &gt; ~ \ [ ] { } ( ) = + - / ^ &amp; % | ' ".</p>
+    <p>Sequences: // and /* a comment? */ and -- and --- and ... and -> and &lt;= and != and ''quoted'' and \\server\share and #set text(red) and $x^2$ and *not bold* and _not italic_ and `not code` and @not-a-reference and &lt;not-a-label&gt;.</p>
+    <p>At the start of a line, markers must not turn into lists or headings:</p>
+    <lines>= not a heading
+- not a list item
++ not a numbered item
+/ not a term: description
+1. not an ordered list</lines>
+    <p>In code: <codeph>#let x = $y * 2 // note</codeph>. Accented and non-Latin text: caf&#233; cr&#232;me, Sm&#246;rg&#229;sbord, &#322;&#243;d&#378;, &#949;&#963;&#960;&#961;&#941;&#963;&#959;, &#1082;&#1086;&#1092;&#1077;. Punctuation: &#8220;curly quotes&#8221;, en dash &#8211;, em dash &#8212;, ellipsis &#8230;, degree 93 &#176;C, multiplication 2 &#215; 30 ml.</p>
+  </body>
+</topic>

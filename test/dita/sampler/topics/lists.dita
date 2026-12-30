@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="lists">
+  <title>Lists</title>
+  <shortdesc>Lists show sequence, grouping, and hierarchy at a glance.</shortdesc>
+  <conbody>
+    <p>Judge the markers, the indentation at each level, and the space between items. A list with one-line items should look compact, and a list with long items should remain easy to scan.</p>
+  </conbody>
+</concept>

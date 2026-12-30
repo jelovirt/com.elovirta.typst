@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="level-5">
+  <title>Medium roast</title>
+  <body>
+    <p>A medium roast is a forgiving starting point for a new machine.</p>
+    <section><title>A section below the fifth level</title><p>A section title inside a deeply nested topic must still look like a heading.</p></section>
+  </body>
+</topic>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="table-features">
+  <title>Titles, spans, and alignment</title>
+  <body>
+    <p>A full table uses <xmlelement>table</xmlelement>, <xmlelement>tgroup</xmlelement>, <xmlelement>colspec</xmlelement>, <xmlelement>thead</xmlelement>, <xmlelement>tbody</xmlelement>, <xmlelement>row</xmlelement>, and <xmlelement>entry</xmlelement>.</p>
+    <table id="tbl-spans" rowheader="firstcol">
+      <title>Settings by drink and roast</title>
+      <desc>Recommended brew temperature and time. The first column is a row header.</desc>
+      <tgroup cols="4">
+        <colspec colname="c1" colwidth="35mm"/>
+        <colspec colname="c2" colwidth="1*"/>
+        <colspec colname="c3" colwidth="1*"/>
+        <colspec colname="c4" colwidth="2*"/>
+        <thead>
+          <row><entry morerows="1" valign="bottom">Drink</entry><entry namest="c2" nameend="c3" align="center">Temperature</entry><entry morerows="1" valign="bottom">Remark</entry></row>
+          <row><entry align="center">Light roast</entry><entry align="center">Dark roast</entry></row>
+        </thead>
+        <tbody>
+          <row><entry>Espresso</entry><entry align="right">94 &#176;C</entry><entry align="right">91 &#176;C</entry><entry>Lower the temperature if the shot tastes bitter.</entry></row>
+          <row><entry>Lungo</entry><entry align="right">93 &#176;C</entry><entry align="right">90 &#176;C</entry><entry morerows="1" valign="middle">These drinks share one profile, so this cell spans two rows.</entry></row>
+          <row><entry>Americano</entry><entry align="right">93 &#176;C</entry><entry align="right">90 &#176;C</entry></row>
+          <row><entry>Hot water</entry><entry namest="c2" nameend="c4" align="center">Not adjustable</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table>
+      <title>Horizontal and vertical alignment</title>
+      <tgroup cols="3" align="left">
+        <colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="2*"/>
+        <thead><row><entry>Alignment</entry><entry>Vertical</entry><entry>Long text</entry></row></thead>
+        <tbody valign="top">
+          <row><entry align="left">Left</entry><entry valign="top">Top</entry><entry morerows="0" align="justify">Justified text fills the width of the cell on every line except the last one, which makes uneven word spacing easy to see in a narrow column.</entry></row>
+          <row><entry align="center">Center</entry><entry valign="middle">Middle</entry><entry>A second long cell gives the row enough height to show vertical alignment, because its text runs over several lines.</entry></row>
+          <row><entry align="right">Right</entry><entry valign="bottom">Bottom</entry><entry>A third long cell does the same for the bottom of the row, so the word in the second column sits low.</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table rowheader="headers">
+      <title>Rotated column headings</title>
+      <tgroup cols="5">
+        <colspec colwidth="3*"/><colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row valign="bottom"><entry>Feature</entry><entry rotate="1">Aroma 300</entry><entry rotate="1">Aroma 500</entry><entry rotate="1">Aroma Mini</entry><entry rotate="1">Aroma Office</entry></row></thead>
+        <tbody>
+          <row><entry>Built-in grinder</entry><entry>Yes</entry><entry>Yes</entry><entry>No</entry><entry>Yes</entry></row>
+          <row><entry>Milk frother</entry><entry>No</entry><entry>Yes</entry><entry>No</entry><entry>Yes</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table scale="80">
+      <title>A table scaled to 80 percent</title>
+      <tgroup cols="2">
+        <thead><row><entry>Code</entry><entry>Meaning</entry></row></thead>
+        <tbody><row><entry>E01</entry><entry>The water tank is empty.</entry></row><row><entry>E02</entry><entry>The drip tray is full.</entry></row></tbody>
+      </tgroup>
+    </table>
+    <table>
+      <desc>This table has a description but no title.</desc>
+      <tgroup cols="2">
+        <tbody>
+          <row><entry><p>A cell with a paragraph.</p><ul><li>and a list</li><li>of two items</li></ul></entry><entry><note type="tip">A cell with a note.</note><codeblock>brewctl status</codeblock></entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+  </body>
+</topic>

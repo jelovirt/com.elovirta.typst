@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="figures">
+  <title>Images and figures</title>
+  <shortdesc>Figures and images need sensible sizes, captions, and placement.</shortdesc>
+  <conbody>
+    <p>The illustrations in this chapter are small vector drawings, with one bitmap image for comparison.</p>
+  </conbody>
+</concept>

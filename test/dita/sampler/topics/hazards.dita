@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="hazards">
+  <title>Hazard statements</title>
+  <shortdesc>Hazard statements name a hazard, its consequences, and how to avoid it.</shortdesc>
+  <body>
+    <p>A <xmlelement>hazardstatement</xmlelement> contains a <xmlelement>messagepanel</xmlelement> and, optionally, a <xmlelement>hazardsymbol</xmlelement>.</p>
+    <hazardstatement type="danger">
+      <messagepanel>
+        <typeofhazard>Mains voltage</typeofhazard>
+        <consequence>Touching live parts causes electric shock that can kill.</consequence>
+        <howtoavoid>Unplug the machine before you remove any cover.</howtoavoid>
+        <howtoavoid>Never operate the machine with a damaged cord.</howtoavoid>
+      </messagepanel>
+      <hazardsymbol href="../images/icon-hot.svg"><alt>Warning triangle</alt></hazardsymbol>
+    </hazardstatement>
+    <hazardstatement type="warning">
+      <messagepanel>
+        <typeofhazard>Hot steam</typeofhazard>
+        <consequence>Steam burns skin within a second.</consequence>
+        <howtoavoid>Point the steam wand into the drip tray before you open the valve.</howtoavoid>
+      </messagepanel>
+      <hazardsymbol href="../images/icon-hot.svg"><alt>Warning triangle</alt></hazardsymbol>
+    </hazardstatement>
+    <hazardstatement type="caution">
+      <messagepanel>
+        <typeofhazard>Sharp grinder burrs</typeofhazard>
+        <consequence>The burrs can cut your fingers.</consequence>
+        <howtoavoid>Use the supplied brush to remove stuck beans.</howtoavoid>
+      </messagepanel>
+    </hazardstatement>
+    <hazardstatement type="notice">
+      <messagepanel>
+        <typeofhazard>Limescale</typeofhazard>
+        <consequence>Scale blocks the pipes and shortens the life of the boiler.</consequence>
+        <howtoavoid>Descale the machine when the display asks for it.</howtoavoid>
+      </messagepanel>
+    </hazardstatement>
+  </body>
+</topic>

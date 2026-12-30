@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
+<map>
+  <title>Glossary keys</title>
+  <glossref keys="ppm" href="topics/gloss-ppm.dita" print="yes" toc="yes" linking="normal"/>
+  <glossref keys="pid" href="topics/gloss-pid.dita" print="yes" toc="yes" linking="normal"/>
+  <keydef keys="tds" href="topics/gloss-tds.dita" processing-role="normal"/>
+</map>

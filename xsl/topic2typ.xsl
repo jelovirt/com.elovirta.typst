@@ -38,6 +38,21 @@
     <xsl:apply-templates select="$model-trimmed/*"/>
   </xsl:template>
 
+  <!-- Get the names of the persons, or if there are none, of the organizations. Contact details are not a part of the name. -->
+  <xsl:function name="typ:author-names" as="xs:string*">
+    <xsl:param name="author" as="element()"/>
+    <xsl:variable name="persons" select="$author//*[contains-token(@class, 'xnal-d/personname')]" as="element()*"/>
+    <xsl:variable name="organizations" select="$author//*[contains-token(@class, 'xnal-d/organizationname')]" as="element()*"/>
+    <xsl:variable name="names" as="xs:string*"
+                  select="if (exists($persons)) then
+                            $persons ! string-join(* except *[contains-token(@class, 'xnal-d/otherinfo')], ' ')
+                          else if (exists($organizations)) then
+                            $organizations ! string()
+                          else
+                            string($author)"/>
+    <xsl:sequence select="$names ! normalize-space()[.]"/>
+  </xsl:function>
+
   <!-- Write the call to the document template -->
   <xsl:mode name="preamble"/>
 
@@ -51,7 +66,7 @@
     <xsl:variable name="subtitle" select="$booktitle/*[contains-token(@class, 'bookmap/booktitlealt')][1]" as="element()?"/>
     <xsl:variable name="authors" as="xs:string*"
                   select="distinct-values($map/*[contains-token(@class, 'map/topicmeta')]
-                                          /*[contains-token(@class, 'topic/author')]/normalize-space()[.])"/>
+                                          /*[contains-token(@class, 'topic/author')]/typ:author-names(.))"/>
     <xsl:variable name="language" select="tokenize((@xml:lang, 'en')[1], '[\-_]')" as="xs:string+"/>
     <xsl:variable name="region" select="$language[position() gt 1][matches(., '^[A-Za-z]{2}$')][1]" as="xs:string?"/>
 

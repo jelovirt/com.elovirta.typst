@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="highlighting">
+  <title>Highlighting</title>
+  <shortdesc>The highlighting domain changes the appearance of text without saying what the text means.</shortdesc>
+  <body>
+    <p>Use <xmlelement>b</xmlelement> for <b>bold text</b>, <xmlelement>i</xmlelement> for <i>italic text</i>, and <xmlelement>u</xmlelement> for <u>underlined text</u>. The <xmlelement>tt</xmlelement> element sets <tt>monospaced text</tt>.</p>
+    <p>Subscripts and superscripts use <xmlelement>sub</xmlelement> and <xmlelement>sup</xmlelement>: the boiler turns H<sub>2</sub>O into steam, and the brew chamber holds 45 cm<sup>3</sup> of grounds. The <xmlelement>line-through</xmlelement> element marks <line-through>withdrawn advice</line-through>, and <xmlelement>overline</xmlelement> marks <overline>a mean value</overline>.</p>
+    <section>
+      <title>Nested highlighting</title>
+      <p>Combinations must stay readable: <b>bold with <i>bold italic</i> inside</b>, <i>italic with <b>bold italic</b> inside</i>, <u><b>underlined bold</b></u>, <tt><b>bold monospace</b> and <i>italic monospace</i></tt>, and <b><i><u>all three at once</u></i></b>. A superscript can sit inside italics: <i>E = mc<sup>2</sup></i>.</p>
+    </section>
+  </body>
+</topic>
