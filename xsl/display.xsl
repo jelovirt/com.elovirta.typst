@@ -46,14 +46,6 @@
                           'bottom'[if ($last-row) then $frame = ('all', 'topbot', 'bottom') else $rowsep]"/>
   </xsl:function>
 
-  <!-- Whether a CALS table sets its rules. Other tables have the rules of the template. -->
-  <xsl:function name="typ:has-rules" as="xs:boolean">
-    <xsl:param name="tgroup" as="element()"/>
-    <xsl:sequence select="$tgroup/../@frame != 'all' or
-                          $tgroup/(.. | descendant-or-self::*[ancestor-or-self::*[contains(@class, ' topic/tgroup ')][1] is $tgroup])
-                            /(@colsep, @rowsep) = '0'"/>
-  </xsl:function>
-
   <xsl:function name="typ:entry-rules" as="xs:string*">
     <xsl:param name="entry" as="element()"/>
     <xsl:param name="colspec" as="element()?"/>

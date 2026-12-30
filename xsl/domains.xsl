@@ -80,22 +80,14 @@
 
   <!-- Syntax diagram -->
 
-  <!-- Test if an element is a specific element of the programming or the syntax diagram domain -->
-  <xsl:function name="typ:is-syntax" as="xs:boolean">
-    <xsl:param name="element" as="element()"/>
-    <xsl:param name="names" as="xs:string*"/>
-    <xsl:sequence select="tokenize($element/@class) = ($names ! ('pr-d/' || ., 'syntaxdiagram-d/' || .))"/>
-  </xsl:function>
-
-  <xsl:variable name="syntax-groups" select="'groupseq', 'groupcomp', 'groupchoice'" as="xs:string*"/>
-
-  <xsl:variable name="syntax-blocks" select="'synblk', 'fragment'" as="xs:string*"/>
-
-  <xsl:template match="*[typ:is-syntax(., ('syntaxdiagram', $syntax-blocks))]" priority="40">
+  <xsl:template match="*[tokenize(@class) = ('pr-d/syntaxdiagram', 'syntaxdiagram-d/syntaxdiagram',
+                                             'pr-d/synblk', 'syntaxdiagram-d/synblk',
+                                             'pr-d/fragment', 'syntaxdiagram-d/fragment')]" priority="40">
     <xsl:call-template name="typ:group-title"/>
     <xsl:for-each-group select="* except *[contains(@class, ' topic/title ') or contains(@class, ' topic/desc ') or
                                            contains(@class, ' topic/fn ') and @id]"
-                        group-adjacent="typ:is-syntax(., $syntax-blocks)">
+                        group-adjacent="tokenize(@class) = ('pr-d/synblk', 'syntaxdiagram-d/synblk',
+                                                            'pr-d/fragment', 'syntaxdiagram-d/fragment')">
       <xsl:choose>
         <xsl:when test="current-grouping-key()">
           <xsl:apply-templates select="current-group()"/>
@@ -103,7 +95,7 @@
         <xsl:otherwise>
           <typ:par>
             <xsl:for-each select="current-group()">
-              <xsl:if test="position() ne 1 and not(typ:is-syntax(., 'synnote'))">
+              <xsl:if test="position() ne 1 and not(tokenize(@class) = ('pr-d/synnote', 'syntaxdiagram-d/synnote'))">
                 <xsl:text> </xsl:text>
               </xsl:if>
               <xsl:apply-templates select="."/>
@@ -115,23 +107,27 @@
   </xsl:template>
 
   <!-- Braces enclose a choice, and brackets enclose optional syntax -->
-  <xsl:template match="*[typ:is-syntax(., $syntax-groups)]" priority="40">
-    <xsl:variable name="group" select="." as="element()"/>
-    <xsl:variable name="repeat" select="*[typ:is-syntax(., 'repsep')]" as="element()?"/>
+  <xsl:template match="*[tokenize(@class) = ('pr-d/groupseq', 'syntaxdiagram-d/groupseq',
+                                             'pr-d/groupcomp', 'syntaxdiagram-d/groupcomp',
+                                             'pr-d/groupchoice', 'syntaxdiagram-d/groupchoice')]" priority="40">
+    <xsl:variable name="is-choice" as="xs:boolean"
+                  select="tokenize(@class) = ('pr-d/groupchoice', 'syntaxdiagram-d/groupchoice')"/>
+    <xsl:variable name="is-sequence" as="xs:boolean"
+                  select="tokenize(@class) = ('pr-d/groupseq', 'syntaxdiagram-d/groupseq')"/>
+    <xsl:variable name="repeat" as="element()?"
+                  select="*[tokenize(@class) = ('pr-d/repsep', 'syntaxdiagram-d/repsep')]"/>
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
-        <xsl:if test="typ:is-syntax(., 'groupchoice')">
+        <xsl:if test="$is-choice">
           <xsl:text>{</xsl:text>
         </xsl:if>
         <xsl:for-each select="* except (*[contains(@class, ' topic/title ')], $repeat)">
-          <xsl:if test="position() ne 1 and not(typ:is-syntax(., 'synnote'))">
-            <xsl:value-of select="if (typ:is-syntax($group, 'groupchoice')) then ' | '
-                                  else if (typ:is-syntax($group, 'groupseq')) then ' '
-                                  else ''"/>
+          <xsl:if test="position() ne 1 and not(tokenize(@class) = ('pr-d/synnote', 'syntaxdiagram-d/synnote'))">
+            <xsl:value-of select="if ($is-choice) then ' | ' else if ($is-sequence) then ' ' else ''"/>
           </xsl:if>
           <xsl:apply-templates select="."/>
         </xsl:for-each>
-        <xsl:if test="typ:is-syntax(., 'groupchoice')">
+        <xsl:if test="$is-choice">
           <xsl:text>}</xsl:text>
         </xsl:if>
         <xsl:if test="exists($repeat)">
@@ -143,7 +139,9 @@
     </xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="*[typ:is-syntax(., ('kwd', 'oper', 'delim', 'sep', 'repsep'))]" priority="40">
+  <xsl:template match="*[tokenize(@class) = ('pr-d/kwd', 'syntaxdiagram-d/kwd', 'pr-d/oper', 'syntaxdiagram-d/oper',
+                                             'pr-d/delim', 'syntaxdiagram-d/delim', 'pr-d/sep', 'syntaxdiagram-d/sep',
+                                             'pr-d/repsep', 'syntaxdiagram-d/repsep')]" priority="40">
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
         <typ:raw>
@@ -153,7 +151,7 @@
     </xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="*[typ:is-syntax(., 'var')]" priority="40">
+  <xsl:template match="*[tokenize(@class) = ('pr-d/var', 'syntaxdiagram-d/var')]" priority="40">
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
         <typ:emph>
@@ -163,7 +161,8 @@
     </xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="*[typ:is-syntax(., 'synph')]/text()[normalize-space()]" priority="40">
+  <xsl:template match="*[tokenize(@class) = ('pr-d/synph', 'syntaxdiagram-d/synph')]/text()[normalize-space()]"
+                priority="40">
     <typ:raw>
       <xsl:value-of select="replace(., '\s+', ' ')"/>
     </typ:raw>
@@ -189,7 +188,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="*[typ:is-syntax(., 'fragref')]" priority="40">
+  <xsl:template match="*[tokenize(@class) = ('pr-d/fragref', 'syntaxdiagram-d/fragref')]" priority="40">
     <xsl:variable name="target" select="key('typ:element', typ:target-id(string(@href)))[1]" as="element()?"/>
     <xsl:text>&lt;</xsl:text>
     <xsl:choose>

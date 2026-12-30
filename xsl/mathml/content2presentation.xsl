@@ -16,21 +16,19 @@
 
   <xsl:mode name="mml:prepare" on-no-match="shallow-copy"/>
 
-  <!-- Elements that only content MathML has, and that every content MathML expression contains at least one of -->
-  <xsl:variable name="mml:content-elements" as="xs:string+"
-                select="'apply', 'bind', 'reln', 'ci', 'cn', 'csymbol', 'cs', 'cbytes', 'cerror', 'share', 'declare',
-                        'lambda', 'interval', 'set', 'list', 'vector', 'matrix', 'piecewise', 'integers', 'reals',
-                        'rationals', 'naturalnumbers', 'complexes', 'primes', 'exponentiale', 'imaginaryi',
-                        'notanumber', 'true', 'false', 'emptyset', 'pi', 'eulergamma', 'infinity', 'ident'"/>
-
   <xsl:variable name="mml:presentation-encodings" as="xs:string+"
                 select="'MathML-Presentation', 'application/mathml-presentation+xml'"/>
 
+  <!-- Only content MathML has the elements in the test, and every content MathML expression has at least one of them -->
   <xsl:function name="mml:to-presentation" as="element(m:math)">
     <xsl:param name="math" as="element(m:math)"/>
     <xsl:choose>
-      <xsl:when test="$math//m:*[local-name() = $mml:content-elements]
-                                [not(ancestor::m:annotation-xml or ancestor::m:annotation)]">
+      <xsl:when test="$math//(m:apply | m:bind | m:reln | m:ci | m:cn | m:csymbol | m:cs | m:cbytes | m:cerror |
+                              m:share | m:declare | m:lambda | m:interval | m:set | m:list | m:vector | m:matrix |
+                              m:piecewise | m:integers | m:reals | m:rationals | m:naturalnumbers | m:complexes |
+                              m:primes | m:exponentiale | m:imaginaryi | m:notanumber | m:true | m:false |
+                              m:emptyset | m:pi | m:eulergamma | m:infinity | m:ident)
+                        [not(ancestor::m:annotation-xml or ancestor::m:annotation)]">
         <xsl:variable name="prepared" as="element(m:math)">
           <xsl:apply-templates select="$math" mode="mml:prepare"/>
         </xsl:variable>

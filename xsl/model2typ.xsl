@@ -46,7 +46,9 @@
         <xsl:value-of select="typ:indent($indent)"/>
       </xsl:if>
       <xsl:choose>
-        <xsl:when test="(self::list | self::enum | self::terms) and name(preceding-sibling::*[1]) = name()">
+        <xsl:when test="self::list[preceding-sibling::*[1]/self::list] or
+                        self::enum[preceding-sibling::*[1]/self::enum] or
+                        self::terms[preceding-sibling::*[1]/self::terms]">
           <xsl:text>#block[&#xA;</xsl:text>
           <xsl:value-of select="typ:indent($indent)"/>
           <xsl:apply-templates select="."/>
@@ -520,7 +522,8 @@
 
   <xsl:template match="strong | emph">
     <xsl:variable name="marker" select="if (self::strong) then '*' else '_'" as="xs:string"/>
-    <xsl:variable name="nested" select="ancestor::*/name() = name()" as="xs:boolean"/>
+    <xsl:variable name="nested" as="xs:boolean"
+                  select="exists(if (self::strong) then ancestor::strong else ancestor::emph)"/>
     <xsl:choose>
       <xsl:when test="empty(node())"/>
       <!-- Next to a slash, an asterisk starts or ends a comment -->

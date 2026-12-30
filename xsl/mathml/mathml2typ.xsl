@@ -18,16 +18,6 @@
 
   <xsl:mode name="mml:typst" on-no-match="deep-skip"/>
 
-  <xsl:variable name="mml:elements" as="xs:string+"
-                select="'math', 'mrow', 'mi', 'mn', 'mo', 'mtext', 'mspace', 'ms', 'mfrac', 'msqrt', 'mroot', 'msub',
-                        'msup', 'msubsup', 'munder', 'mover', 'munderover', 'mmultiscripts', 'mprescripts', 'none',
-                        'mtable', 'mtr', 'mlabeledtr', 'mtd', 'mfenced', 'menclose', 'mphantom', 'mstyle', 'merror',
-                        'mpadded', 'maction', 'semantics', 'annotation', 'annotation-xml', 'maligngroup', 'malignmark'"/>
-
-  <!-- Presentation elements that are not supported and can be empty -->
-  <xsl:variable name="mml:elementary-elements" as="xs:string+"
-                select="'mstack', 'mlongdiv', 'msgroup', 'msrow', 'mscarries', 'mscarry', 'msline', 'mglyph'"/>
-
   <!-- Invisible function application, times, separator, and plus -->
   <xsl:variable name="mml:invisible" select="'&#x2061;&#x2062;&#x2063;&#x2064;'" as="xs:string"/>
 
@@ -93,7 +83,20 @@
   <xsl:function name="mml:unsupported-elements" as="xs:string*">
     <xsl:param name="math" as="element(math)"/>
     <xsl:sequence select="distinct-values($math//*[not(ancestor-or-self::annotation-xml or ancestor-or-self::annotation)]
-                                                  [not(self::m:* and local-name() = $mml:elements)]/local-name())"/>
+                                                  [not(mml:is-supported(.))]/local-name())"/>
+  </xsl:function>
+
+  <!-- Test if an element is a presentation element that the conversion supports -->
+  <xsl:function name="mml:is-supported" as="xs:boolean">
+    <xsl:param name="element" as="element()"/>
+    <xsl:sequence select="exists($element/(self::math | self::mrow | self::mi | self::mn | self::mo | self::mtext |
+                                           self::mspace | self::ms | self::mfrac | self::msqrt | self::mroot |
+                                           self::msub | self::msup | self::msubsup | self::munder | self::mover |
+                                           self::munderover | self::mmultiscripts | self::mprescripts | self::none |
+                                           self::mtable | self::mtr | self::mlabeledtr | self::mtd | self::mfenced |
+                                           self::menclose | self::mphantom | self::mstyle | self::merror |
+                                           self::mpadded | self::maction | self::semantics | self::annotation |
+                                           self::annotation-xml | self::maligngroup | self::malignmark))"/>
   </xsl:function>
 
   <xsl:function name="mml:node" as="xs:string">
@@ -144,8 +147,11 @@
   </xsl:template>
 
   <!-- The name of an unknown empty element, such as an operator in content MathML, is the only sign of what is missing -->
-  <xsl:template match="m:*[empty(node())][not(local-name() = ($mml:elements, $mml:elementary-elements))]" mode="mml:typst"
-                as="xs:string">
+  <xsl:template match="m:*[empty(node())]
+                          [not(mml:is-supported(.))]
+                          [not(self::mstack or self::mlongdiv or self::msgroup or self::msrow or self::mscarries or
+                               self::mscarry or self::msline or self::mglyph)]"
+                mode="mml:typst" as="xs:string">
     <xsl:sequence select="mml:string(local-name())"/>
   </xsl:template>
 
@@ -178,7 +184,7 @@
 
   <xsl:template match="semantics" mode="mml:typst" as="xs:string">
     <xsl:variable name="presentation" as="element()?"
-                  select="(*[1][self::m:*[local-name() = $mml:elements]],
+                  select="(*[1][mml:is-supported(.)],
                            annotation-xml[@encoding = ('MathML-Presentation', 'application/mathml-presentation+xml')]/*,
                            *[1])[1]"/>
     <xsl:sequence select="string-join($presentation ! mml:node(.))"/>
@@ -445,15 +451,11 @@
                           else mml:variant(mml:symbols($text), .)"/>
   </xsl:template>
 
-  <!-- Test if an element is in the main row of an equation, where Typst allows line breaks -->
-  <xsl:function name="mml:in-main-row" as="xs:boolean">
-    <xsl:param name="element" as="element()"/>
-    <xsl:sequence select="every $ancestor in $element/ancestor::m:*
-                          satisfies $ancestor[self::math or self::mrow or self::mpadded or self::semantics or
-                                              self::mstyle]"/>
-  </xsl:function>
-
-  <xsl:template match="mo[@linebreak = 'newline'][mml:in-main-row(.)]" mode="mml:typst" priority="10" as="xs:string">
+  <!-- Typst allows line breaks only in the main row of an equation -->
+  <xsl:template match="mo[@linebreak = 'newline']
+                         [empty(ancestor::m:*[not(self::math or self::mrow or self::mpadded or self::semantics or
+                                                  self::mstyle)])]"
+                mode="mml:typst" priority="10" as="xs:string">
     <xsl:variable name="operator" as="xs:string">
       <xsl:next-match/>
     </xsl:variable>
@@ -722,15 +724,6 @@
     <xsl:sequence select="mml:call('cases', ('reverse: #true'[$reverse], $rows))"/>
   </xsl:function>
 
-  <!-- Test if a table is the whole equation, so that it can use alignment points and line breaks -->
-  <xsl:function name="mml:is-equation" as="xs:boolean">
-    <xsl:param name="table" as="element(mtable)"/>
-    <xsl:sequence select="every $ancestor in $table/ancestor::m:*
-                          satisfies $ancestor[self::math or self::mrow or self::mpadded or self::semantics or
-                                              self::mstyle]
-                                             [count(* except (annotation | annotation-xml)) eq 1]"/>
-  </xsl:function>
-
   <!--
     A table that alternates right and left alignment is an equation on multiple lines. Typst alignment points
     alternate the same way. In "right center left" tables, the relation and the right side are one part.
@@ -739,8 +732,14 @@
     <xsl:variable name="align" select="mml:column-align(.)" as="xs:string*"/>
     <xsl:variable name="centered" select="deep-equal(subsequence($align, 1, 3), ('right', 'center', 'left'))"
                   as="xs:boolean"/>
+    <!-- Only a table that is the whole equation can use alignment points and line breaks -->
+    <xsl:variable name="is-equation" as="xs:boolean"
+                  select="every $ancestor in ancestor::m:*
+                          satisfies $ancestor[self::math or self::mrow or self::mpadded or self::semantics or
+                                              self::mstyle]
+                                             [count(* except (annotation | annotation-xml)) eq 1]"/>
     <xsl:choose>
-      <xsl:when test="(deep-equal(subsequence($align, 1, 2), ('right', 'left')) or $centered) and mml:is-equation(.)">
+      <xsl:when test="(deep-equal(subsequence($align, 1, 2), ('right', 'left')) or $centered) and $is-equation">
         <xsl:variable name="rows" as="xs:string*">
           <xsl:for-each select="*">
             <xsl:variable name="cells" select="mml:cells(.)" as="xs:string*"/>
@@ -754,7 +753,7 @@
         <xsl:sequence select="string-join($rows, ' \ ')"/>
       </xsl:when>
       <!-- Lines of an equation can break across pages. Two alignment points before a column align it to the left. -->
-      <xsl:when test="count(*) gt $mml:tall-table-rows and mml:is-equation(.)">
+      <xsl:when test="count(*) gt $mml:tall-table-rows and $is-equation">
         <xsl:sequence select="string-join(* ! ('&amp; ' || string-join(mml:labeled-cells(.), ' std.h(#1em) &amp;&amp; ')),
                                           ' \ ')"/>
       </xsl:when>

@@ -97,24 +97,19 @@
                         ' topic/example ',
                         ' task/cmd '"/>
 
-  <!-- Test is element is block -->
+  <!-- Test if element is block. A short description inside the text of an abstract is not. -->
   <xsl:function name="x:is-block" as="xs:boolean">
     <xsl:param name="element" as="node()"/>
     <xsl:variable name="class" select="string($element/@class)" as="xs:string"/>
     <xsl:sequence
       select="
         some $c in $x:is-block-classes
-          satisfies (contains($class, $c) and not(x:is-inline-shortdesc($element))) or
+          satisfies (contains($class, $c) and
+                     empty($element[contains(@class, ' topic/shortdesc ')]
+                             /parent::*[contains(@class, ' topic/abstract ')]/text()[normalize-space()])) or
           (contains($class, ' topic/image ') and $element/@placement = 'break') or
           (contains($class, ' topic/desc ') and exists($element/parent::*[contains(@class, ' topic/fig ')]))"
     />
-  </xsl:function>
-
-  <!-- Test if element is a short description inside the text of an abstract -->
-  <xsl:function name="x:is-inline-shortdesc" as="xs:boolean">
-    <xsl:param name="element" as="node()"/>
-    <xsl:sequence select="contains(string($element/@class), ' topic/shortdesc ') and
-                          exists($element/parent::*[contains(@class, ' topic/abstract ')]/text()[normalize-space()])"/>
   </xsl:function>
 
   <xsl:mode name="flatten"/>

@@ -42,13 +42,6 @@
     <xsl:sequence select="($equations[. &lt;&lt; $number][last()], $equations[1])[1]"/>
   </xsl:function>
 
-  <!-- Test if the ID of an element is written to its equation, so that links can show the equation number -->
-  <xsl:function name="typ:labels-equation" as="xs:boolean">
-    <xsl:param name="element" as="element()"/>
-    <xsl:sequence select="contains($element/@class, ' equation-d/equation-block ') and
-                          exists(typ:equations($element))"/>
-  </xsl:function>
-
   <xsl:template match="*[contains(@class, ' topic/foreign ')][m:math or *[contains(@class, ' mathml-d/mathml ')]]"
                 priority="30">
     <xsl:apply-templates select="*"/>
@@ -71,8 +64,8 @@
     <typ:math block="{((@display = 'block' or @mode = 'display') and
                    empty(ancestor::*[contains(@class, ' topic/title ')])) or
                   exists($equation[not(contains(@class, ' equation-d/equation-inline '))])}">
-      <xsl:if test="exists($equation) and typ:labels-equation($equation) and typ:equations($equation)[1] is .
-                    and $equation/@id and exists(key('typ:link', $equation/@id))">
+      <xsl:if test="$equation[contains(@class, ' equation-d/equation-block ')]/typ:equations(.)[1] is . and
+                    exists(key('typ:link', $equation/@id))">
         <xsl:apply-templates select="$equation/@id"/>
       </xsl:if>
       <typ:source>

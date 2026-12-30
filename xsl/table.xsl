@@ -87,7 +87,10 @@
       <xsl:if test="@rotate = '1'">
         <xsl:attribute name="rotate" select="'true'"/>
       </xsl:if>
-      <xsl:if test="typ:has-rules($tgroup)">
+      <!-- A table that doesn't set its rules has the rules of the template -->
+      <xsl:if test="$tgroup/../@frame != 'all' or
+                    $tgroup/(.. | descendant-or-self::*[ancestor-or-self::*[contains(@class, ' topic/tgroup ')][1] is $tgroup])
+                      /(@colsep, @rowsep) = '0'">
         <xsl:attribute name="rules"
                        select="typ:entry-rules(., $colspec, $tgroup, if ($end gt $start) then $end - $start + 1 else 1)"/>
       </xsl:if>
@@ -126,13 +129,7 @@
   <xsl:function name="typ:property-columns" as="xs:string*">
     <xsl:param name="table" as="element()"/>
     <xsl:sequence select="('type', 'value', 'desc')
-                          [some $entry in $table/*/* satisfies typ:is-property-column($entry, .)]"/>
-  </xsl:function>
-
-  <xsl:function name="typ:is-property-column" as="xs:boolean">
-    <xsl:param name="entry" as="element()"/>
-    <xsl:param name="column" as="xs:string"/>
-    <xsl:sequence select="tokenize($entry/@class) = ('reference/prop' || $column, 'reference/prop' || $column || 'hd')"/>
+                          [$table/*/*/tokenize(@class) = ('reference/prop' || ., 'reference/prop' || . || 'hd')]"/>
   </xsl:function>
 
   <xsl:template match="*[contains(@class, ' reference/properties ')]
@@ -141,7 +138,8 @@
     <xsl:variable name="row" select="." as="element()"/>
     <xsl:for-each select="typ:property-columns(..)">
       <xsl:variable name="cells" as="element()*">
-        <xsl:apply-templates select="$row/*[typ:is-property-column(., current())]"/>
+        <xsl:apply-templates select="$row/*[tokenize(@class) = ('reference/prop' || current(),
+                                                                   'reference/prop' || current() || 'hd')]"/>
       </xsl:variable>
       <xsl:choose>
         <xsl:when test="exists($cells)">

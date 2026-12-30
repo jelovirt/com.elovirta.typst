@@ -62,7 +62,7 @@
   <xsl:template match="*[@id][exists(key('typ:link', @id))]
                         [not(ancestor-or-self::*[contains(@class, ' topic/title ')])]
                         [not(some $class in $labelled-classes satisfies contains(@class, $class))]
-                        [not(typ:labels-equation(.))]
+                        [not(contains(@class, ' equation-d/equation-block ') and exists(typ:equations(.)))]
                         [not(contains(@class, ' topic/section ') or contains(@class, ' topic/example ')) or
                          not(*[contains(@class, ' topic/title ')] or @spectitle or exists(typ:task-label(.)))]"
                 priority="100">
@@ -816,7 +816,9 @@
   <!-- Footnote that is shown only where a cross-reference uses it -->
   <xsl:template match="*[contains(@class, ' topic/fn ')][@id]" priority="10"/>
 
-  <xsl:template match="*[contains(@class, ' topic/xref ')][@type = 'fn' or typ:is-syntax(., 'synnoteref')]" priority="50">
+  <xsl:template match="*[contains(@class, ' topic/xref ')]
+                        [@type = 'fn' or tokenize(@class) = ('pr-d/synnoteref', 'syntaxdiagram-d/synnoteref')]"
+                priority="50">
     <xsl:variable name="fn" as="element()?"
                   select="key('typ:element', typ:target-id(@href))[contains(@class, ' topic/fn ')][1]"/>
     <xsl:if test="exists($fn)">
