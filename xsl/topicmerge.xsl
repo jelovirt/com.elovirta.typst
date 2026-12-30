@@ -16,15 +16,15 @@
   <xsl:variable name="separator" select="'_Connect_42_'"/>
 
   <xsl:variable name="originalMap" as="element()"
-                select="/dita-merge/*[contains(@class, ' map/map ')][1]"/>
+                select="/dita-merge/*[contains-token(@class, 'map/map')][1]"/>
 
   <!-- TopicMergeModule sets no parameters and no base URI, but the map in the temporary directory has its location -->
   <xsl:variable name="temp-directory" select="/dita-merge/processing-instruction('workdir-uri')[1]"/>
 
   <xsl:output indent="no"/>
 
-  <xsl:key name="topic" match="dita-merge/*[contains(@class, ' topic/topic ')]|dita-merge/dita/*" use="concat('#', @id)"/>
-  <xsl:key name="topicref" match="//*[contains(@class, ' map/topicref ')]" use="generate-id()"/>
+  <xsl:key name="topic" match="dita-merge/*[contains-token(@class, 'topic/topic')]|dita-merge/dita/*" use="concat('#', @id)"/>
+  <xsl:key name="topicref" match="//*[contains-token(@class, 'map/topicref')]" use="generate-id()"/>
 
   <xsl:template match="/">
     <xsl:choose>
@@ -50,8 +50,8 @@
 
   <xsl:template match="dita-merge">
     <!-- A topic that the map uses twice is copied twice, but each file can be written only once -->
-    <xsl:apply-templates select=".//*[contains(@class, ' topic/foreign ')]/svg:svg" mode="extract-svg"/>
-    <xsl:variable name="map" select="(*[contains(@class, ' map/map ')])[1]" as="element()?"/>
+    <xsl:apply-templates select=".//*[contains-token(@class, 'topic/foreign')]/svg:svg" mode="extract-svg"/>
+    <xsl:variable name="map" select="(*[contains-token(@class, 'map/map')])[1]" as="element()?"/>
     <xsl:for-each select="$map">
       <xsl:copy>
         <xsl:copy-of select="@*"/>
@@ -67,7 +67,7 @@
     <xsl:sequence select="generate-id($svg) || '.svg'"/>
   </xsl:function>
 
-  <xsl:template match="*[contains(@class, ' topic/foreign ')][svg:svg]">
+  <xsl:template match="*[contains-token(@class, 'topic/foreign')][svg:svg]">
     <xsl:param name="newid"/>
     <xsl:variable name="container" select="." as="element()"/>
     <xsl:variable name="block" select="x:block-content(..) and empty(../text()[normalize-space()])" as="xs:boolean"/>
@@ -83,7 +83,7 @@
     </xsl:for-each>
     <xsl:variable name="other" as="node()*"
                   select="node() except (svg:svg | comment() | text()[not(normalize-space())] |
-                                         *[contains(@class, ' topic/data ') or contains(@class, ' topic/data-about ')])"/>
+                                         *[contains-token(@class, 'topic/data') or contains-token(@class, 'topic/data-about')])"/>
     <xsl:if test="exists($other)">
       <xsl:copy>
         <xsl:apply-templates select="@* except @id | $other">
@@ -120,13 +120,13 @@
 
   <xsl:mode name="resolve-root-dita"/>
 
-  <xsl:template match="*[contains(@class, ' map/topicref ')][@first_topic_id]" mode="resolve-root-dita">
+  <xsl:template match="*[contains-token(@class, 'map/topicref')][@first_topic_id]" mode="resolve-root-dita">
     <xsl:param name="ditaDocs" as="element()+"/>
     <xsl:variable name="topicId" select="substring-after(@first_topic_id, '#')"/>
     <xsl:choose>
       <xsl:when test="$ditaDocs/*[@id=$topicId]">
         <xsl:variable name="topicref" select="." as="element()"/>
-        <xsl:for-each select="$ditaDocs/*[@id=$topicId]/*[contains(@class, ' topic/topic ')]">
+        <xsl:for-each select="$ditaDocs/*[@id=$topicId]/*[contains-token(@class, 'topic/topic')]">
           <xsl:variable name="updateTopicTarget" select="concat('#',@id)" as="xs:string"/>
           <xsl:variable name="lastTopic" select="position() eq last()" as="xs:boolean"/>
           <xsl:for-each select="$topicref">
@@ -141,7 +141,7 @@
                   </xsl:apply-templates>
                 </xsl:when>
                 <xsl:otherwise>
-                  <xsl:sequence select="*[contains(@class, ' map/topicmeta ')]"/>
+                  <xsl:sequence select="*[contains-token(@class, 'map/topicmeta')]"/>
                 </xsl:otherwise>
               </xsl:choose>
             </xsl:copy>
@@ -171,7 +171,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="dita/*[contains(@class, ' topic/topic ')]" mode="resolve-root-dita">
+  <xsl:template match="dita/*[contains-token(@class, 'topic/topic')]" mode="resolve-root-dita">
     <xsl:param name="ditaDocs" as="element()+"/>
     <xsl:copy>
       <xsl:apply-templates select="parent::dita/@*,@*|node()" mode="#current">
@@ -191,14 +191,14 @@
 
   <xsl:mode name="build-tree"/>
 
-  <xsl:template match="dita-merge/*[contains(@class, ' map/map ')]" mode="build-tree">
+  <xsl:template match="dita-merge/*[contains-token(@class, 'map/map')]" mode="build-tree">
     <opentopic:map xmlns:opentopic="http://www.idiominc.com/opentopic">
       <xsl:apply-templates/>
     </opentopic:map>
     <xsl:apply-templates mode="#current"/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' map/topicref ')]" mode="build-tree">
+  <xsl:template match="*[contains-token(@class, 'map/topicref')]" mode="build-tree">
     <xsl:choose>
       <xsl:when test="not(normalize-space(@first_topic_id) = '')">
         <xsl:apply-templates select="key('topic',@first_topic_id)">
@@ -215,9 +215,9 @@
           <xsl:with-param name="parentId" select="generate-id()"/>
         </xsl:apply-templates>
       </xsl:when>
-      <xsl:when test="contains(@class, ' bookmap/part ') or
+      <xsl:when test="contains-token(@class, 'bookmap/part') or
                       normalize-space(@navtitle) != '' or
-                      *[contains(@class, ' map/topicmeta ')]/*[contains(@class, ' topic/navtitle ')]">
+                      *[contains-token(@class, 'map/topicmeta')]/*[contains-token(@class, 'topic/navtitle')]">
         <xsl:variable name="isNotTopicRef" as="xs:boolean">
           <xsl:call-template name="isNotTopicRef"/>
         </xsl:variable>
@@ -225,9 +225,9 @@
           <topic id="{generate-id()}" class="+ topic/topic pdf2-d/placeholder ">
             <title class="- topic/title ">
               <xsl:choose>
-                <xsl:when test="*[contains(@class, ' map/topicmeta ')]/*[contains(@class, ' topic/navtitle ')]">
+                <xsl:when test="*[contains-token(@class, 'map/topicmeta')]/*[contains-token(@class, 'topic/navtitle')]">
                   <xsl:copy-of
-                    select="*[contains(@class, ' map/topicmeta ')]/*[contains(@class, ' topic/navtitle ')]/node()"/>
+                    select="*[contains-token(@class, 'map/topicmeta')]/*[contains-token(@class, 'topic/navtitle')]/node()"/>
                 </xsl:when>
                 <xsl:when test="@navtitle">
                   <xsl:value-of select="@navtitle"/>
@@ -247,50 +247,50 @@
 
   <xsl:template match="*[@print = 'no']" priority="5" mode="build-tree"/>
 
-  <xsl:template match="*[contains(@class, ' bookmap/backmatter ')] |
-                       *[contains(@class, ' bookmap/booklists ')] |
-                       *[contains(@class, ' bookmap/frontmatter ')]" priority="2" mode="build-tree">
+  <xsl:template match="*[contains-token(@class, 'bookmap/backmatter')] |
+                       *[contains-token(@class, 'bookmap/booklists')] |
+                       *[contains-token(@class, 'bookmap/frontmatter')]" priority="2" mode="build-tree">
     <xsl:apply-templates mode="#current"/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' bookmap/toc ')][not(@href)]" priority="2" mode="build-tree">
+  <xsl:template match="*[contains-token(@class, 'bookmap/toc')][not(@href)]" priority="2" mode="build-tree">
     <ot-placeholder:toc id="{generate-id()}">
       <xsl:apply-templates mode="#current"/>
     </ot-placeholder:toc>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' bookmap/indexlist ')][not(@href)]" priority="2" mode="build-tree">
+  <xsl:template match="*[contains-token(@class, 'bookmap/indexlist')][not(@href)]" priority="2" mode="build-tree">
     <ot-placeholder:indexlist id="{generate-id()}">
       <xsl:apply-templates mode="#current"/>
     </ot-placeholder:indexlist>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' bookmap/glossarylist ')][not(@href)]" priority="2" mode="build-tree">
+  <xsl:template match="*[contains-token(@class, 'bookmap/glossarylist')][not(@href)]" priority="2" mode="build-tree">
     <ot-placeholder:glossarylist id="{generate-id()}">
       <xsl:apply-templates mode="#current"/>
     </ot-placeholder:glossarylist>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' bookmap/tablelist ')][not(@href)]" priority="2" mode="build-tree">
+  <xsl:template match="*[contains-token(@class, 'bookmap/tablelist')][not(@href)]" priority="2" mode="build-tree">
     <ot-placeholder:tablelist id="{generate-id()}">
       <xsl:apply-templates mode="#current"/>
     </ot-placeholder:tablelist>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' bookmap/figurelist ')][not(@href)]" priority="2" mode="build-tree">
+  <xsl:template match="*[contains-token(@class, 'bookmap/figurelist')][not(@href)]" priority="2" mode="build-tree">
     <ot-placeholder:figurelist id="{generate-id()}">
       <xsl:apply-templates mode="#current"/>
     </ot-placeholder:figurelist>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' map/topicref ') and @print='no']" priority="6"/>
-  <xsl:template match="*[contains(@class, ' topic/topic ')]">
+  <xsl:template match="*[contains-token(@class, 'map/topicref') and @print='no']" priority="6"/>
+  <xsl:template match="*[contains-token(@class, 'topic/topic')]">
     <xsl:param name="parentId"/>
     <xsl:variable name="idcount">
       <!--for-each is used to change context.  There's only one entry with a key of $parentId-->
       <xsl:for-each select="key('topicref',$parentId)">
         <xsl:value-of
-          select="count(preceding::*[@href = current()/@href][empty(ancestor::*[contains(@class, ' map/reltable ')])]) + count(ancestor::*[@href = current()/@href])"/>
+          select="count(preceding::*[@href = current()/@href][empty(ancestor::*[contains-token(@class, 'map/reltable')])]) + count(ancestor::*[@href = current()/@href])"/>
       </xsl:for-each>
     </xsl:variable>
     <xsl:copy>
@@ -314,7 +314,7 @@
   </xsl:template>
 
   <!-- Linkless topicref or topichead -->
-  <xsl:template match="*[contains(@class, ' map/topicref ')][empty(@href)]" priority="5">
+  <xsl:template match="*[contains-token(@class, 'map/topicref')][empty(@href)]" priority="5">
     <xsl:param name="newid"/>
     <xsl:copy>
       <xsl:attribute name="id" select="generate-id()"/>
@@ -327,7 +327,7 @@
     </xsl:copy>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' map/topicref ')]/@id" priority="5"/>
+  <xsl:template match="*[contains-token(@class, 'map/topicref')]/@id" priority="5"/>
 
   <xsl:template match="@href">
     <xsl:param name="newid"/>
@@ -340,7 +340,7 @@
         <xsl:when test="empty($element-id) or not(starts-with(., '#unique'))">
           <xsl:value-of select="."/>
         </xsl:when>
-        <xsl:when test="ancestor::*[contains(@class, ' topic/topic ')][1]/@id = $topic-id">
+        <xsl:when test="ancestor::*[contains-token(@class, 'topic/topic')][1]/@id = $topic-id">
           <xsl:value-of select="concat('#', $newid, '/', $newid, $separator, $element-id)"/>
         </xsl:when>
         <xsl:otherwise>
@@ -350,12 +350,12 @@
     </xsl:attribute>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' map/topicref ')]/@href">
+  <xsl:template match="*[contains-token(@class, 'map/topicref')]/@href">
     <xsl:copy-of select="."/>
     <xsl:attribute name="id">
       <xsl:variable name="fragmentId" select="substring-after(., '#')"/>
       <xsl:variable name="idcount"
-                    select="count(../preceding::*[@href = current()][empty(ancestor::*[contains(@class, ' map/reltable ')])]) + count(../ancestor::*[@href = current()])"/>
+                    select="count(../preceding::*[@href = current()][empty(ancestor::*[contains-token(@class, 'map/reltable')])]) + count(../ancestor::*[@href = current()])"/>
       <xsl:choose>
         <xsl:when test="$idcount &gt; 0">
           <xsl:value-of select="concat($fragmentId, '_ssol',$idcount)"/>
@@ -395,14 +395,14 @@
   </xsl:template>
 
   <xsl:key name="duplicate-id"
-           match="*[not(contains(@class, ' topic/topic '))]/@id"
-           use="concat(ancestor::*[contains(@class, ' topic/topic ')][1]/@id, '|', .)"/>
+           match="*[not(contains-token(@class, 'topic/topic'))]/@id"
+           use="concat(ancestor::*[contains-token(@class, 'topic/topic')][1]/@id, '|', .)"/>
 
-  <xsl:template match="*[namespace-uri() = '']/@id[empty(parent::*[contains(@class, ' topic/topic ')])]">
+  <xsl:template match="*[namespace-uri() = '']/@id[empty(parent::*[contains-token(@class, 'topic/topic')])]">
     <xsl:param name="newid"/>
     <xsl:attribute name="id">
       <xsl:value-of select="concat($newid, $separator, .)"/>
-      <xsl:variable name="current-id" select="concat(ancestor::*[contains(@class, ' topic/topic ')][1]/@id, '|', .)"/>
+      <xsl:variable name="current-id" select="concat(ancestor::*[contains-token(@class, 'topic/topic')][1]/@id, '|', .)"/>
       <xsl:if test="not(generate-id(.) = generate-id(key('duplicate-id', $current-id)[1]))">
         <xsl:value-of select="concat('_', generate-id())"/>
       </xsl:if>
@@ -411,17 +411,17 @@
 
   <xsl:template name="isNotTopicRef" as="xs:boolean">
     <xsl:param name="class" select="@class"/>
-    <xsl:sequence select="contains($class, ' bookmap/abbrevlist ')
-                       or contains($class, ' bookmap/amendments ')
-                       or contains($class, ' bookmap/bookabstract ')
-                       or contains($class, ' bookmap/booklist ')
-                       or contains($class, ' bookmap/colophon ')
-                       or contains($class, ' bookmap/dedication ')
-                       or contains($class, ' bookmap/tablelist ')
-                       or contains($class, ' bookmap/trademarklist ')
-                       or contains($class, ' bookmap/figurelist ')"/>
+    <xsl:sequence select="contains-token($class, 'bookmap/abbrevlist')
+                       or contains-token($class, 'bookmap/amendments')
+                       or contains-token($class, 'bookmap/bookabstract')
+                       or contains-token($class, 'bookmap/booklist')
+                       or contains-token($class, 'bookmap/colophon')
+                       or contains-token($class, 'bookmap/dedication')
+                       or contains-token($class, 'bookmap/tablelist')
+                       or contains-token($class, 'bookmap/trademarklist')
+                       or contains-token($class, 'bookmap/figurelist')"/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' map/reltable ')]" mode="build-tree"/>
+  <xsl:template match="*[contains-token(@class, 'map/reltable')]" mode="build-tree"/>
 
 </xsl:stylesheet>

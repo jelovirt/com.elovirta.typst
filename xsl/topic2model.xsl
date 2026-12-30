@@ -52,19 +52,19 @@
 
   <!-- Elements that have a model element with a label, or a parent that takes only specific elements -->
   <xsl:variable name="labelled-classes" as="xs:string*"
-                select="' topic/topic ', ' topic/shortdesc ', ' topic/p ', ' task/cmd ', ' topic/lines ', ' topic/fig ', ' topic/figgroup ',
-                        ' topic/table ', ' topic/tgroup ', ' topic/row ', ' topic/entry ',
-                        ' topic/simpletable ', ' topic/sthead ', ' topic/strow ', ' topic/stentry ',
-                        ' topic/pre ', ' topic/note ', ' topic/lq ', ' topic/li ', ' topic/sli ',
-                        ' topic/dlentry ', ' topic/dlhead ', ' topic/image ', ' topic/fn '"/>
+                select="'topic/topic', 'topic/shortdesc', 'topic/p', 'task/cmd', 'topic/lines', 'topic/fig', 'topic/figgroup',
+                        'topic/table', 'topic/tgroup', 'topic/row', 'topic/entry',
+                        'topic/simpletable', 'topic/sthead', 'topic/strow', 'topic/stentry',
+                        'topic/pre', 'topic/note', 'topic/lq', 'topic/li', 'topic/sli',
+                        'topic/dlentry', 'topic/dlhead', 'topic/image', 'topic/fn'"/>
 
   <!-- Titles are repeated in the table of contents, and Typst stops at a link to a label that is repeated -->
   <xsl:template match="*[@id][exists(key('typ:link', @id))]
-                        [not(ancestor-or-self::*[contains(@class, ' topic/title ')])]
-                        [not(some $class in $labelled-classes satisfies contains(@class, $class))]
-                        [not(contains(@class, ' equation-d/equation-block ') and exists(typ:equations(.)))]
-                        [not(contains(@class, ' topic/section ') or contains(@class, ' topic/example ')) or
-                         not(*[contains(@class, ' topic/title ')] or @spectitle or exists(typ:task-label(.)))]"
+                        [not(ancestor-or-self::*[contains-token(@class, 'topic/title')])]
+                        [not(some $class in $labelled-classes satisfies contains-token(@class, $class))]
+                        [not(contains-token(@class, 'equation-d/equation-block') and exists(typ:equations(.)))]
+                        [not(contains-token(@class, 'topic/section') or contains-token(@class, 'topic/example')) or
+                         not(*[contains-token(@class, 'topic/title')] or @spectitle or exists(typ:task-label(.)))]"
                 priority="100">
     <typ:anchor label="{@id}"/>
     <xsl:next-match/>
@@ -72,9 +72,9 @@
 
   <!-- Structure -->
 
-  <xsl:template match="*[contains(@class, ' map/map ')]">
-    <xsl:apply-templates select="*[contains(@class, ' topic/topic ')] | ot-placeholder:*"/>
-    <xsl:if test="not(contains(@class, ' bookmap/bookmap '))">
+  <xsl:template match="*[contains-token(@class, 'map/map')]">
+    <xsl:apply-templates select="*[contains-token(@class, 'topic/topic')] | ot-placeholder:*"/>
+    <xsl:if test="not(contains-token(@class, 'bookmap/bookmap'))">
       <xsl:call-template name="typ:index"/>
     </xsl:if>
   </xsl:template>
@@ -97,16 +97,16 @@
     </xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/topic ')]">
-    <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
+  <xsl:template match="*[contains-token(@class, 'topic/topic')]">
+    <xsl:apply-templates select="*[contains-token(@class, 'topic/title')]"/>
     <xsl:call-template name="typ:index-markers">
-      <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')], *[contains(@class, ' topic/prolog ')]"/>
+      <xsl:with-param name="content" select="*[contains-token(@class, 'topic/title')], *[contains-token(@class, 'topic/prolog')]"/>
     </xsl:call-template>
     <xsl:variable name="content" as="node()*">
-      <xsl:apply-templates select="*[contains(@class, ' topic/abstract ')]"/>
-      <xsl:apply-templates select="*[contains(@class, ' topic/shortdesc ')]"/>
-      <xsl:apply-templates select="*[contains(@class, ' topic/body ')]"/>
-      <xsl:apply-templates select="*[contains(@class, ' topic/related-links ')]"/>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/abstract')]"/>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/shortdesc')]"/>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/body')]"/>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/related-links')]"/>
     </xsl:variable>
     <xsl:variable name="topic" select="." as="element()"/>
     <xsl:sequence select="fold-right(typ:flagged-topics(.), $content, function($flagged, $result) {
@@ -118,13 +118,13 @@
   <!-- Get the topics whose flags apply to a topic, because a flag includes nested topics -->
   <xsl:function name="typ:flagged-topics" as="element()*">
     <xsl:param name="topic" as="element()"/>
-    <xsl:sequence select="$topic/ancestor-or-self::*[contains(@class, ' topic/topic ')][@typ:flag]"/>
+    <xsl:sequence select="$topic/ancestor-or-self::*[contains-token(@class, 'topic/topic')][@typ:flag]"/>
   </xsl:function>
 
   <!-- Write child topics. In a glossary list, glossary entries are a definition list. -->
   <xsl:template name="typ:topics">
-    <xsl:for-each-group select="*[contains(@class, ' topic/topic ')] | ot-placeholder:*"
-                        group-adjacent="contains(@class, ' glossentry/glossentry ') and
+    <xsl:for-each-group select="*[contains-token(@class, 'topic/topic')] | ot-placeholder:*"
+                        group-adjacent="contains-token(@class, 'glossentry/glossentry') and
                                         exists(ancestor::ot-placeholder:glossarylist)">
       <xsl:choose>
         <xsl:when test="current-grouping-key()">
@@ -134,16 +134,16 @@
                 <typ:item>
                   <xsl:apply-templates select="@id"/>
                   <typ:term>
-                    <xsl:for-each select="*[contains(@class, ' glossentry/glossterm ')]">
+                    <xsl:for-each select="*[contains-token(@class, 'glossentry/glossterm')]">
                       <xsl:call-template name="typ:flagged-content"/>
                     </xsl:for-each>
                   </typ:term>
                   <typ:description>
                     <xsl:call-template name="typ:index-markers">
                       <xsl:with-param name="content"
-                                      select="*[contains(@class, ' topic/title ') or contains(@class, ' topic/prolog ')]"/>
+                                      select="*[contains-token(@class, 'topic/title') or contains-token(@class, 'topic/prolog')]"/>
                     </xsl:call-template>
-                    <xsl:for-each select="*[contains(@class, ' glossentry/glossdef ')]">
+                    <xsl:for-each select="*[contains-token(@class, 'glossentry/glossdef')]">
                       <xsl:call-template name="typ:flagged-content"/>
                     </xsl:for-each>
                   </typ:description>
@@ -169,11 +169,11 @@
 
   <xsl:function name="typ:topic-level" as="xs:integer">
     <xsl:param name="node" as="node()"/>
-    <xsl:sequence select="count($node/(ancestor-or-self::*[contains(@class, ' topic/topic ')] |
+    <xsl:sequence select="count($node/(ancestor-or-self::*[contains-token(@class, 'topic/topic')] |
                                        ancestor::ot-placeholder:glossarylist))"/>
   </xsl:function>
 
-  <xsl:template match="*[contains(@class, ' topic/topic ')]/*[contains(@class, ' topic/title ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/topic')]/*[contains-token(@class, 'topic/title')]">
     <xsl:variable name="content" as="node()*">
       <xsl:apply-templates/>
     </xsl:variable>
@@ -189,8 +189,8 @@
   </xsl:template>
 
   <xsl:key name="typ:chapter"
-           match="opentopic:map//*[contains(@class, ' bookmap/chapter ') or contains(@class, ' bookmap/appendix ') or
-                                   contains(@class, ' bookmap/part ')]"
+           match="opentopic:map//*[contains-token(@class, 'bookmap/chapter') or contains-token(@class, 'bookmap/appendix') or
+                                   contains-token(@class, 'bookmap/part')]"
            use="@id"/>
 
   <!-- Get the numbered label of a topic that is a chapter, an appendix, or a part of a bookmap, for example "Chapter 1" -->
@@ -199,20 +199,20 @@
     <xsl:for-each select="$topic/@id/key('typ:chapter', ., root($topic))[1]">
       <xsl:variable name="number" as="xs:string">
         <xsl:choose>
-          <xsl:when test="contains(@class, ' bookmap/chapter ')">
-            <xsl:number level="any" count="*[contains(@class, ' bookmap/chapter ')]" format="1"/>
+          <xsl:when test="contains-token(@class, 'bookmap/chapter')">
+            <xsl:number level="any" count="*[contains-token(@class, 'bookmap/chapter')]" format="1"/>
           </xsl:when>
-          <xsl:when test="contains(@class, ' bookmap/appendix ')">
-            <xsl:number level="any" count="*[contains(@class, ' bookmap/appendix ')]" format="A"/>
+          <xsl:when test="contains-token(@class, 'bookmap/appendix')">
+            <xsl:number level="any" count="*[contains-token(@class, 'bookmap/appendix')]" format="A"/>
           </xsl:when>
           <xsl:otherwise>
-            <xsl:number level="any" count="*[contains(@class, ' bookmap/part ')]" format="I"/>
+            <xsl:number level="any" count="*[contains-token(@class, 'bookmap/part')]" format="I"/>
           </xsl:otherwise>
         </xsl:choose>
       </xsl:variable>
       <xsl:variable name="type" as="xs:string"
-                    select="if (contains(@class, ' bookmap/chapter ')) then 'Chapter'
-                            else if (contains(@class, ' bookmap/appendix ')) then 'Appendix'
+                    select="if (contains-token(@class, 'bookmap/chapter')) then 'Chapter'
+                            else if (contains-token(@class, 'bookmap/appendix')) then 'Appendix'
                             else 'Part'"/>
       <xsl:sequence select="(typ:pdf-variable($topic, $type || ' with number', $number), $type || ' ' || $number)[1]"/>
     </xsl:for-each>
@@ -223,20 +223,20 @@
     <xsl:param name="element" as="element()"/>
     <xsl:variable name="class" select="$element/@class" as="xs:string"/>
     <xsl:if test="lower-case($args.gen.task.lbl) = 'yes'">
-      <xsl:sequence select="if (contains($class, ' task/prereq ')) then 'task_prereq'
-                            else if (contains($class, ' task/context ')) then 'task_context'
-                            else if (contains($class, ' task/steps ')) then 'task_procedure'
-                            else if (contains($class, ' task/steps-unordered ')) then 'task_procedure_unordered'
-                            else if (contains($class, ' task/result ')) then 'task_results'
-                            else if (contains($class, ' task/postreq ')) then 'task_postreq'
-                            else if (contains($class, ' topic/example ') and
-                                     $element/parent::*[contains(@class, ' task/taskbody ')]) then 'task_example'
+      <xsl:sequence select="if (contains-token($class, 'task/prereq')) then 'task_prereq'
+                            else if (contains-token($class, 'task/context')) then 'task_context'
+                            else if (contains-token($class, 'task/steps')) then 'task_procedure'
+                            else if (contains-token($class, 'task/steps-unordered')) then 'task_procedure_unordered'
+                            else if (contains-token($class, 'task/result')) then 'task_results'
+                            else if (contains-token($class, 'task/postreq')) then 'task_postreq'
+                            else if (contains-token($class, 'topic/example') and
+                                     $element/parent::*[contains-token(@class, 'task/taskbody')]) then 'task_example'
                             else ()"/>
     </xsl:if>
   </xsl:function>
 
-  <xsl:template match="*[contains(@class, ' task/steps ') or contains(@class, ' task/steps-unordered ')]
-                        [exists(typ:task-label(.))][not(parent::*[contains(@class, ' task/step ')])]"
+  <xsl:template match="*[contains-token(@class, 'task/steps') or contains-token(@class, 'task/steps-unordered')]
+                        [exists(typ:task-label(.))][not(parent::*[contains-token(@class, 'task/step')])]"
                 priority="90">
     <typ:heading level="{typ:topic-level(.) + 1}" outlined="false">
       <xsl:value-of select="typ:variable(., typ:task-label(.))"/>
@@ -244,16 +244,16 @@
     <xsl:next-match/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/section ') or contains(@class, ' topic/example ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/section') or contains-token(@class, 'topic/example')]">
     <xsl:variable name="generated-title" as="xs:string?"
                   select="(@spectitle, typ:task-label(.) ! typ:variable(current(), .))[1]"/>
     <xsl:choose>
-      <xsl:when test="*[contains(@class, ' topic/title ')] or $generated-title">
+      <xsl:when test="*[contains-token(@class, 'topic/title')] or $generated-title">
         <typ:heading level="{typ:topic-level(.) + 1}" outlined="false">
           <xsl:apply-templates select="@id"/>
           <xsl:choose>
-            <xsl:when test="*[contains(@class, ' topic/title ')]">
-              <xsl:for-each select="*[contains(@class, ' topic/title ')]">
+            <xsl:when test="*[contains-token(@class, 'topic/title')]">
+              <xsl:for-each select="*[contains-token(@class, 'topic/title')]">
                 <xsl:call-template name="typ:flagged-content"/>
               </xsl:for-each>
             </xsl:when>
@@ -263,9 +263,9 @@
           </xsl:choose>
         </typ:heading>
         <xsl:call-template name="typ:index-markers">
-          <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
+          <xsl:with-param name="content" select="*[contains-token(@class, 'topic/title')]"/>
         </xsl:call-template>
-        <xsl:apply-templates select="node() except *[contains(@class, ' topic/title ')]"/>
+        <xsl:apply-templates select="node() except *[contains-token(@class, 'topic/title')]"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:apply-templates/>
@@ -282,15 +282,15 @@
                           else $link/@scope = 'external'"/>
   </xsl:function>
 
-  <xsl:template match="*[contains(@class, ' topic/related-links ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/related-links')]">
     <xsl:variable name="links" as="element()*"
-                  select="descendant::*[contains(@class, ' topic/link ')]
+                  select="descendant::*[contains-token(@class, 'topic/link')]
                                        [(@role, '#default')[1] = tokenize($include.rellinks)]
-                                       [typ:has-link-target(.) or *[contains(@class, ' topic/linktext ')][normalize-space()]]"/>
+                                       [typ:has-link-target(.) or *[contains-token(@class, 'topic/linktext')][normalize-space()]]"/>
     <xsl:variable name="lists" as="element()*"
-                  select="descendant::*[contains(@class, ' topic/linklist ')]
-                                       [*[contains(@class, ' topic/title ') or contains(@class, ' topic/desc ') or
-                                          contains(@class, ' topic/linkinfo ')]]"/>
+                  select="descendant::*[contains-token(@class, 'topic/linklist')]
+                                       [*[contains-token(@class, 'topic/title') or contains-token(@class, 'topic/desc') or
+                                          contains-token(@class, 'topic/linkinfo')]]"/>
     <xsl:variable name="other-links" select="$links[empty(ancestor::* intersect $lists)]" as="element()*"/>
     <xsl:if test="exists($other-links)">
       <typ:par>
@@ -309,7 +309,7 @@
       <xsl:call-template name="typ:links">
         <xsl:with-param name="links" select="$links[(ancestor::* intersect $lists)[last()] is $list]"/>
       </xsl:call-template>
-      <xsl:for-each select="*[contains(@class, ' topic/linkinfo ')]">
+      <xsl:for-each select="*[contains-token(@class, 'topic/linkinfo')]">
         <typ:par>
           <xsl:apply-templates/>
         </typ:par>
@@ -339,11 +339,11 @@
   <!-- Write the title of a group of links, syntax, or figure content, which is not a heading -->
   <xsl:template name="typ:group-title">
     <xsl:choose>
-      <xsl:when test="*[contains(@class, ' topic/title ')]">
+      <xsl:when test="*[contains-token(@class, 'topic/title')]">
         <typ:par>
           <xsl:apply-templates select="@id"/>
           <typ:strong>
-            <xsl:for-each select="*[contains(@class, ' topic/title ')]">
+            <xsl:for-each select="*[contains-token(@class, 'topic/title')]">
               <xsl:call-template name="typ:flagged-content"/>
             </xsl:for-each>
           </typ:strong>
@@ -356,7 +356,7 @@
   </xsl:template>
 
   <xsl:template name="typ:description">
-    <xsl:for-each select="*[contains(@class, ' topic/desc ')][normalize-space()]">
+    <xsl:for-each select="*[contains-token(@class, 'topic/desc')][normalize-space()]">
       <typ:par>
         <xsl:apply-templates/>
       </typ:par>
@@ -365,26 +365,26 @@
 
   <!-- Not in output -->
 
-  <xsl:template match="*[contains(@class, ' topic/alt ')] |
-                       *[contains(@class, ' topic/desc ')] |
-                       *[contains(@class, ' topic/draft-comment ')][not($args.draft = 'yes')] |
-                       *[contains(@class, ' topic/required-cleanup ')][not($args.draft = 'yes')] |
-                       *[contains(@class, ' topic/longdescref ')] |
-                       *[contains(@class, ' topic/indexterm ')] |
-                       *[contains(@class, ' topic/data ')] |
-                       *[contains(@class, ' topic/data-about ')] |
-                       *[contains(@class, ' topic/param ')] |
-                       *[contains(@class, ' ut-d/area ')] |
+  <xsl:template match="*[contains-token(@class, 'topic/alt')] |
+                       *[contains-token(@class, 'topic/desc')] |
+                       *[contains-token(@class, 'topic/draft-comment')][not($args.draft = 'yes')] |
+                       *[contains-token(@class, 'topic/required-cleanup')][not($args.draft = 'yes')] |
+                       *[contains-token(@class, 'topic/longdescref')] |
+                       *[contains-token(@class, 'topic/indexterm')] |
+                       *[contains-token(@class, 'topic/data')] |
+                       *[contains-token(@class, 'topic/data-about')] |
+                       *[contains-token(@class, 'topic/param')] |
+                       *[contains-token(@class, 'ut-d/area')] |
                        *[tokenize(@class) = ('learning-d/lcArea', 'learning2-d/lcArea2')]"
                 priority="20"/>
 
-  <xsl:template match="*[contains(@class, ' topic/foreign ') or contains(@class, ' topic/unknown ')]" priority="20">
+  <xsl:template match="*[contains-token(@class, 'topic/foreign') or contains-token(@class, 'topic/unknown')]" priority="20">
     <xsl:call-template name="typ:warn">
       <xsl:with-param name="message" select="'Typst output does not support the element ''' || name() || '''.'"/>
     </xsl:call-template>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/draft-comment ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/draft-comment')]">
     <typ:note type="draft-comment"
           label-text="{string-join((typ:variable(., 'Draft comment'), @author, @disposition, @status), ', ')}">
       <xsl:apply-templates select="@id"/>
@@ -392,7 +392,7 @@
     </typ:note>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/required-cleanup ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/required-cleanup')]">
     <typ:strong>
       <xsl:value-of select="typ:variable(., 'Required cleanup') || @remap/(' (' || . || ')') || ':'"/>
     </typ:strong>
@@ -400,29 +400,29 @@
     <xsl:apply-templates/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' svg-d/svg-container ')][*[contains(@class, ' svg-d/svgref ')]]" priority="25">
-    <xsl:for-each select="*[contains(@class, ' svg-d/svgref ')]">
+  <xsl:template match="*[contains-token(@class, 'svg-d/svg-container')][*[contains-token(@class, 'svg-d/svgref')]]" priority="25">
+    <xsl:for-each select="*[contains-token(@class, 'svg-d/svgref')]">
       <typ:image src="{@href}"/>
     </xsl:for-each>
   </xsl:template>
 
   <!-- Block -->
 
-  <xsl:template match="*[contains(@class, ' topic/p ')]/*[contains(@class, ' topic/shortdesc ')]" priority="10">
+  <xsl:template match="*[contains-token(@class, 'topic/p')]/*[contains-token(@class, 'topic/shortdesc')]" priority="10">
     <xsl:if test="@id and exists(key('typ:link', @id))">
       <typ:anchor label="{@id}"/>
     </xsl:if>
     <xsl:apply-templates/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/figgroup ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/figgroup')]">
     <xsl:call-template name="typ:group-title"/>
-    <xsl:apply-templates select="node() except *[contains(@class, ' topic/title ')]"/>
+    <xsl:apply-templates select="node() except *[contains-token(@class, 'topic/title')]"/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/shortdesc ') or
-                         contains(@class, ' topic/p ') or
-                         contains(@class, ' task/cmd ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/shortdesc') or
+                         contains-token(@class, 'topic/p') or
+                         contains-token(@class, 'task/cmd')]">
     <xsl:variable name="content" as="node()*">
       <xsl:apply-templates/>
     </xsl:variable>
@@ -439,15 +439,15 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/lines ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/lines')]">
     <typ:par>
       <xsl:apply-templates select="@id"/>
       <xsl:apply-templates/>
     </typ:par>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/lines ')]//text()">
-    <xsl:variable name="siblings" select="ancestor::*[contains(@class, ' topic/lines ')][1]//text()" as="text()+"/>
+  <xsl:template match="*[contains-token(@class, 'topic/lines')]//text()">
+    <xsl:variable name="siblings" select="ancestor::*[contains-token(@class, 'topic/lines')][1]//text()" as="text()+"/>
     <xsl:variable name="start" as="xs:string"
                   select="if (. is $siblings[1]) then replace(., '^\s*\n', '') else string(.)"/>
     <xsl:variable name="text" as="xs:string"
@@ -460,33 +460,33 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/fig ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/fig')]">
     <xsl:call-template name="typ:index-markers">
-      <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
+      <xsl:with-param name="content" select="*[contains-token(@class, 'topic/title')]"/>
     </xsl:call-template>
     <typ:figure kind="image">
       <xsl:apply-templates select="@id"/>
-      <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/title')]"/>
       <typ:content>
-        <xsl:apply-templates select="node() except *[contains(@class, ' topic/title ') or contains(@class, ' topic/desc ')]"/>
-        <xsl:apply-templates select="*[contains(@class, ' topic/desc ')]"/>
+        <xsl:apply-templates select="node() except *[contains-token(@class, 'topic/title') or contains-token(@class, 'topic/desc')]"/>
+        <xsl:apply-templates select="*[contains-token(@class, 'topic/desc')]"/>
       </typ:content>
     </typ:figure>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/fig ') or contains(@class, ' topic/table ')]/*[contains(@class, ' topic/title ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/fig') or contains-token(@class, 'topic/table')]/*[contains-token(@class, 'topic/title')]">
     <typ:caption>
       <xsl:apply-templates/>
     </typ:caption>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/fig ')]/*[contains(@class, ' topic/desc ')]" priority="30">
+  <xsl:template match="*[contains-token(@class, 'topic/fig')]/*[contains-token(@class, 'topic/desc')]" priority="30">
     <typ:par>
       <xsl:apply-templates/>
     </typ:par>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/pre ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/pre')]">
     <xsl:call-template name="typ:index-markers">
       <xsl:with-param name="content" select="."/>
     </xsl:call-template>
@@ -508,7 +508,7 @@
     </typ:raw>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/note ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/note')]">
     <xsl:variable name="type" select="(@type, 'note')[1]" as="xs:string"/>
     <typ:note type="{$type}">
       <xsl:attribute name="label-text">
@@ -529,7 +529,7 @@
     </typ:note>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/lq ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/lq')]">
     <typ:quote block="true">
       <xsl:apply-templates select="@id"/>
       <xsl:if test="@reftitle or @href">
@@ -554,28 +554,28 @@
   <!-- List -->
 
   <!-- Lists without content, such as the safety conditions of a task that has none -->
-  <xsl:template match="*[contains(@class, ' topic/ul ') or contains(@class, ' topic/ol ')]
+  <xsl:template match="*[contains-token(@class, 'topic/ul') or contains-token(@class, 'topic/ol')]
                         [not(normalize-space()) and empty(descendant::*[@href or @value or @state])]"
                 priority="95"/>
 
-  <xsl:template match="*[contains(@class, ' topic/ul ') or contains(@class, ' topic/sl ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/ul') or contains-token(@class, 'topic/sl')]">
     <typ:list>
-      <xsl:if test="contains(@class, ' topic/sl ')">
+      <xsl:if test="contains-token(@class, 'topic/sl')">
         <xsl:attribute name="marker" select="'none'"/>
       </xsl:if>
       <xsl:apply-templates select="*"/>
     </typ:list>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/ol ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/ol')]">
     <typ:enum>
       <xsl:apply-templates select="*"/>
     </typ:enum>
   </xsl:template>
 
   <!-- A single step has no number -->
-  <xsl:template match="*[contains(@class, ' task/steps ')][count(*) eq 1]
-                        [not(parent::*[contains(@class, ' task/step ')])]"
+  <xsl:template match="*[contains-token(@class, 'task/steps')][count(*) eq 1]
+                        [not(parent::*[contains-token(@class, 'task/step')])]"
                 priority="15">
     <xsl:for-each select="*">
       <xsl:if test="@id and exists(key('typ:link', @id))">
@@ -586,15 +586,15 @@
   </xsl:template>
 
   <!-- Section titles between steps have no number, so they divide the list -->
-  <xsl:template match="*[contains(@class, ' topic/ol ')][*[contains(@class, ' task/stepsection ')]]" priority="10">
-    <xsl:for-each-group select="*" group-adjacent="contains(@class, ' task/stepsection ')">
+  <xsl:template match="*[contains-token(@class, 'topic/ol')][*[contains-token(@class, 'task/stepsection')]]" priority="10">
+    <xsl:for-each-group select="*" group-adjacent="contains-token(@class, 'task/stepsection')">
       <xsl:choose>
         <xsl:when test="current-grouping-key()">
           <xsl:apply-templates select="current-group()/node()"/>
         </xsl:when>
         <xsl:otherwise>
           <xsl:variable name="start" as="xs:integer"
-                        select="count(preceding-sibling::*[not(contains(@class, ' task/stepsection '))]) + 1"/>
+                        select="count(preceding-sibling::*[not(contains-token(@class, 'task/stepsection'))]) + 1"/>
           <typ:enum>
             <xsl:if test="$start gt 1">
               <xsl:attribute name="start" select="$start"/>
@@ -606,14 +606,14 @@
     </xsl:for-each-group>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/li ') or contains(@class, ' topic/sli ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/li') or contains-token(@class, 'topic/sli')]">
     <typ:item>
       <xsl:apply-templates select="@id"/>
       <xsl:apply-templates/>
     </typ:item>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' task/step ')][@importance = ('optional', 'required')]/*[contains(@class, ' task/cmd ')]"
+  <xsl:template match="*[contains-token(@class, 'task/step')][@importance = ('optional', 'required')]/*[contains-token(@class, 'task/cmd')]"
                 priority="10">
     <typ:par>
       <xsl:apply-templates select="@id"/>
@@ -626,17 +626,17 @@
     </typ:par>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/dl ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/dl')]">
     <typ:terms>
       <xsl:apply-templates select="*"/>
     </typ:terms>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/dlentry ') or contains(@class, ' topic/dlhead ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/dlentry') or contains-token(@class, 'topic/dlhead')]">
     <typ:item>
       <xsl:apply-templates select="@id"/>
       <typ:term>
-        <xsl:for-each select="*[contains(@class, ' topic/dt ') or contains(@class, ' topic/dthd ')]">
+        <xsl:for-each select="*[contains-token(@class, 'topic/dt') or contains-token(@class, 'topic/dthd')]">
           <xsl:if test="position() ne 1">
             <xsl:text>, </xsl:text>
           </xsl:if>
@@ -647,13 +647,13 @@
         </xsl:for-each>
       </typ:term>
       <typ:description>
-        <xsl:for-each select="*[contains(@class, ' topic/dd ')]">
+        <xsl:for-each select="*[contains-token(@class, 'topic/dd')]">
           <xsl:if test="@id and exists(key('typ:link', @id))">
             <typ:anchor label="{@id}"/>
           </xsl:if>
           <xsl:call-template name="typ:flagged-content"/>
         </xsl:for-each>
-        <xsl:for-each select="*[contains(@class, ' topic/ddhd ')]">
+        <xsl:for-each select="*[contains-token(@class, 'topic/ddhd')]">
           <typ:par>
             <typ:strong>
               <xsl:apply-templates/>
@@ -668,14 +668,14 @@
 
   <xsl:variable name="image-formats" select="'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'pdf'" as="xs:string*"/>
 
-  <xsl:template match="*[contains(@class, ' topic/image ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/image')]">
     <xsl:variable name="alt" as="xs:string"
-                  select="normalize-space((*[contains(@class, ' topic/alt ')], @alt)[1])"/>
+                  select="normalize-space((*[contains-token(@class, 'topic/alt')], @alt)[1])"/>
     <xsl:variable name="supported" as="xs:boolean"
                   select="not(@scope = 'external') and lower-case(tokenize(@href, '\.')[last()]) = $image-formats"/>
     <xsl:variable name="block" as="xs:boolean"
                   select="@placement = 'break' or
-                          (exists(parent::*[contains(@class, ' topic/p ')]/parent::*[contains(@class, ' topic/fig ')]) and
+                          (exists(parent::*[contains-token(@class, 'topic/p')]/parent::*[contains-token(@class, 'topic/fig')]) and
                            empty(../node() except (., ../text()[not(normalize-space())])))"/>
     <xsl:choose>
       <xsl:when test="$supported">
@@ -721,8 +721,8 @@
   </xsl:template>
 
   <!-- Paragraph that has only a block image -->
-  <xsl:template match="*[contains(@class, ' topic/fig ')]/*[contains(@class, ' topic/p ')]
-                        [count(*) eq 1 and *[contains(@class, ' topic/image ')] and not(text()[normalize-space()])]"
+  <xsl:template match="*[contains-token(@class, 'topic/fig')]/*[contains-token(@class, 'topic/p')]
+                        [count(*) eq 1 and *[contains-token(@class, 'topic/image')] and not(text()[normalize-space()])]"
                 priority="10">
     <xsl:apply-templates select="*"/>
   </xsl:template>
@@ -756,11 +756,11 @@
 
   <!-- Link that a key adds to an element other than a cross-reference -->
   <xsl:template match="*[@href]
-                        [contains(@class, ' topic/term ') or contains(@class, ' topic/keyword ') or
-                         contains(@class, ' topic/ph ') or contains(@class, ' topic/cite ')]
+                        [contains-token(@class, 'topic/term') or contains-token(@class, 'topic/keyword') or
+                         contains-token(@class, 'topic/ph') or contains-token(@class, 'topic/cite')]
                         [typ:has-link-target(.)]
-                        [empty(ancestor::*[contains(@class, ' topic/title ') or contains(@class, ' topic/xref ') or
-                                           contains(@class, ' topic/link ')])]"
+                        [empty(ancestor::*[contains-token(@class, 'topic/title') or contains-token(@class, 'topic/xref') or
+                                           contains-token(@class, 'topic/link')])]"
                 priority="60">
     <typ:link>
       <xsl:call-template name="typ:link-target"/>
@@ -768,13 +768,13 @@
     </typ:link>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/xref ') or contains(@class, ' topic/link ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/xref') or contains-token(@class, 'topic/link')]">
     <xsl:variable name="content" as="node()*">
       <xsl:choose>
-        <xsl:when test="*[contains(@class, ' topic/linktext ')]">
-          <xsl:apply-templates select="*[contains(@class, ' topic/linktext ')]/node()"/>
+        <xsl:when test="*[contains-token(@class, 'topic/linktext')]">
+          <xsl:apply-templates select="*[contains-token(@class, 'topic/linktext')]/node()"/>
         </xsl:when>
-        <xsl:when test="contains(@class, ' topic/link ')"/>
+        <xsl:when test="contains-token(@class, 'topic/link')"/>
         <xsl:otherwise>
           <xsl:apply-templates/>
         </xsl:otherwise>
@@ -786,8 +786,8 @@
       <xsl:when test="starts-with(@href, '#')">
         <xsl:element name="{if ($generated and @type = ('fig', 'table', 'equation-figure')) then 'typ:ref' else 'typ:link'}">
           <xsl:attribute name="label" select="typ:target-id(@href)"/>
-          <xsl:if test="($generated or contains(@class, ' topic/link ')) and
-                        empty(ancestor::*[contains(@class, ' topic/title ')])">
+          <xsl:if test="($generated or contains-token(@class, 'topic/link')) and
+                        empty(ancestor::*[contains-token(@class, 'topic/title')])">
             <xsl:attribute name="page" select="'true'"/>
           </xsl:if>
           <xsl:sequence select="$content"/>
@@ -806,7 +806,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/fn ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/fn')]">
     <typ:footnote>
       <xsl:copy-of select="@callout"/>
       <xsl:apply-templates/>
@@ -814,13 +814,13 @@
   </xsl:template>
 
   <!-- Footnote that is shown only where a cross-reference uses it -->
-  <xsl:template match="*[contains(@class, ' topic/fn ')][@id]" priority="10"/>
+  <xsl:template match="*[contains-token(@class, 'topic/fn')][@id]" priority="10"/>
 
-  <xsl:template match="*[contains(@class, ' topic/xref ')]
+  <xsl:template match="*[contains-token(@class, 'topic/xref')]
                         [@type = 'fn' or tokenize(@class) = ('pr-d/synnoteref', 'syntaxdiagram-d/synnoteref')]"
                 priority="50">
     <xsl:variable name="fn" as="element()?"
-                  select="key('typ:element', typ:target-id(@href))[contains(@class, ' topic/fn ')][1]"/>
+                  select="key('typ:element', typ:target-id(@href))[contains-token(@class, 'topic/fn')][1]"/>
     <xsl:if test="exists($fn)">
       <typ:footnote>
         <xsl:copy-of select="$fn/@callout"/>
@@ -829,7 +829,7 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/tm ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/tm')]">
     <xsl:apply-templates/>
     <xsl:choose>
       <xsl:when test="@tmtype = 'tm'">™</xsl:when>
@@ -838,32 +838,32 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/q ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/q')]">
     <typ:quote>
       <xsl:apply-templates/>
     </typ:quote>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/state ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/state')]">
     <xsl:value-of select="name() || ': ' || @name || '=' || @value"/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/boolean ')]">
+  <xsl:template match="*[contains-token(@class, 'topic/boolean')]">
     <xsl:value-of select="name() || ': ' || @state"/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' pr-d/codeph ') or
-                         contains(@class, ' pr-d/option ') or
-                         contains(@class, ' pr-d/parmname ') or
-                         contains(@class, ' pr-d/apiname ') or
-                         contains(@class, ' sw-d/filepath ') or
-                         contains(@class, ' sw-d/cmdname ') or
-                         contains(@class, ' sw-d/msgnum ') or
-                         contains(@class, ' sw-d/msgph ') or
-                         contains(@class, ' sw-d/systemoutput ') or
-                         contains(@class, ' sw-d/userinput ') or
-                         contains(@class, ' markup-d/markupname ') or
-                         contains(@class, ' hi-d/tt ')]"
+  <xsl:template match="*[contains-token(@class, 'pr-d/codeph') or
+                         contains-token(@class, 'pr-d/option') or
+                         contains-token(@class, 'pr-d/parmname') or
+                         contains-token(@class, 'pr-d/apiname') or
+                         contains-token(@class, 'sw-d/filepath') or
+                         contains-token(@class, 'sw-d/cmdname') or
+                         contains-token(@class, 'sw-d/msgnum') or
+                         contains-token(@class, 'sw-d/msgph') or
+                         contains-token(@class, 'sw-d/systemoutput') or
+                         contains-token(@class, 'sw-d/userinput') or
+                         contains-token(@class, 'markup-d/markupname') or
+                         contains-token(@class, 'hi-d/tt')]"
                 priority="5">
     <xsl:call-template name="typ:index-markers">
       <xsl:with-param name="content" select="."/>
@@ -875,22 +875,22 @@
         </xsl:value-of>
       </xsl:variable>
       <xsl:choose>
-        <xsl:when test="contains(@class, ' xml-d/xmlelement ')">
+        <xsl:when test="contains-token(@class, 'xml-d/xmlelement')">
           <xsl:value-of select="'&lt;' || normalize-space($text) || '>'"/>
         </xsl:when>
-        <xsl:when test="contains(@class, ' xml-d/xmlatt ')">
+        <xsl:when test="contains-token(@class, 'xml-d/xmlatt')">
           <xsl:value-of select="'@' || normalize-space($text)"/>
         </xsl:when>
-        <xsl:when test="contains(@class, ' xml-d/textentity ')">
+        <xsl:when test="contains-token(@class, 'xml-d/textentity')">
           <xsl:value-of select="'&amp;' || normalize-space($text) || ';'"/>
         </xsl:when>
-        <xsl:when test="contains(@class, ' xml-d/parameterentity ')">
+        <xsl:when test="contains-token(@class, 'xml-d/parameterentity')">
           <xsl:value-of select="'%' || normalize-space($text) || ';'"/>
         </xsl:when>
-        <xsl:when test="contains(@class, ' xml-d/numcharref ')">
+        <xsl:when test="contains-token(@class, 'xml-d/numcharref')">
           <xsl:value-of select="'&amp;#' || normalize-space($text) || ';'"/>
         </xsl:when>
-        <xsl:when test="contains(@class, ' xml-d/xmlpi ')">
+        <xsl:when test="contains-token(@class, 'xml-d/xmlpi')">
           <xsl:value-of select="'&lt;?' || normalize-space($text) || '?>'"/>
         </xsl:when>
         <xsl:otherwise>
@@ -900,20 +900,20 @@
     </typ:raw>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/b ')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/b')]">
     <typ:strong>
       <xsl:apply-templates/>
     </typ:strong>
   </xsl:template>
 
   <!-- Names in a user interface look the same as in the user interface -->
-  <xsl:template match="*[contains(@class, ' ui-d/uicontrol ') or contains(@class, ' ui-d/wintitle ')]">
+  <xsl:template match="*[contains-token(@class, 'ui-d/uicontrol') or contains-token(@class, 'ui-d/wintitle')]">
     <typ:strong hyphenate="false">
       <xsl:apply-templates/>
     </typ:strong>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' ui-d/menucascade ')]">
+  <xsl:template match="*[contains-token(@class, 'ui-d/menucascade')]">
     <xsl:for-each select="*">
       <xsl:if test="position() ne 1">
         <xsl:text> > </xsl:text>
@@ -922,40 +922,40 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/i ') or
-                         contains(@class, ' topic/term ') or
-                         contains(@class, ' topic/cite ') or
-                         contains(@class, ' sw-d/varname ')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/i') or
+                         contains-token(@class, 'topic/term') or
+                         contains-token(@class, 'topic/cite') or
+                         contains-token(@class, 'sw-d/varname')]">
     <typ:emph>
       <xsl:apply-templates/>
     </typ:emph>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/u ') or contains(@class, ' ui-d/shortcut ')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/u') or contains-token(@class, 'ui-d/shortcut')]">
     <typ:underline>
       <xsl:apply-templates/>
     </typ:underline>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/line-through ')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/line-through')]">
     <typ:strike>
       <xsl:apply-templates/>
     </typ:strike>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/overline ')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/overline')]">
     <typ:overline>
       <xsl:apply-templates/>
     </typ:overline>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/sub ')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/sub')]">
     <typ:sub>
       <xsl:apply-templates/>
     </typ:sub>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/sup ')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/sup')]">
     <typ:super>
       <xsl:apply-templates/>
     </typ:super>
@@ -975,11 +975,11 @@
 
   <xsl:mode name="text-only" on-no-match="text-only-copy"/>
 
-  <xsl:template match="*[contains(@class, ' topic/indexterm ') or
-                         contains(@class, ' topic/draft-comment ') or
-                         contains(@class, ' topic/fn ') or
-                         contains(@class, ' ditaot-d/ditaval-startprop ') or
-                         contains(@class, ' ditaot-d/ditaval-endprop ')]"
+  <xsl:template match="*[contains-token(@class, 'topic/indexterm') or
+                         contains-token(@class, 'topic/draft-comment') or
+                         contains-token(@class, 'topic/fn') or
+                         contains-token(@class, 'ditaot-d/ditaval-startprop') or
+                         contains-token(@class, 'ditaot-d/ditaval-endprop')]"
                 mode="text-only"/>
 
 </xsl:stylesheet>

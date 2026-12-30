@@ -11,22 +11,22 @@
   <!-- Abbreviated form -->
 
   <xsl:key name="typ:abbreviated-form"
-           match="*[contains(@class, ' abbrev-d/abbreviated-form ')][not(ancestor::*[contains(@class, ' topic/title ')])]"
+           match="*[contains-token(@class, 'abbrev-d/abbreviated-form')][not(ancestor::*[contains-token(@class, 'topic/title')])]"
            use="@href"/>
 
   <!-- The first use in the text has the full form, and titles and other uses have the acronym -->
-  <xsl:template match="*[contains(@class, ' abbrev-d/abbreviated-form ')]" priority="40">
+  <xsl:template match="*[contains-token(@class, 'abbrev-d/abbreviated-form')]" priority="40">
     <xsl:variable name="entry" as="element()?"
-                  select="key('typ:element', typ:target-id(string(@href)))[contains(@class, ' glossentry/glossentry ')][1]"/>
-    <xsl:variable name="body" select="$entry/*[contains(@class, ' glossentry/glossBody ')]" as="element()?"/>
-    <xsl:variable name="term" select="$entry/*[contains(@class, ' glossentry/glossterm ')]" as="element()?"/>
+                  select="key('typ:element', typ:target-id(string(@href)))[contains-token(@class, 'glossentry/glossentry')][1]"/>
+    <xsl:variable name="body" select="$entry/*[contains-token(@class, 'glossentry/glossBody')]" as="element()?"/>
+    <xsl:variable name="term" select="$entry/*[contains-token(@class, 'glossentry/glossterm')]" as="element()?"/>
     <xsl:variable name="first" select="key('typ:abbreviated-form', @href)[1] is ." as="xs:boolean?"/>
     <xsl:variable name="form" as="element()?"
                   select="if ($first)
-                          then ($body/*[contains(@class, ' glossentry/glossSurfaceForm ')], $term)[1]
-                          else ($body/*[contains(@class, ' glossentry/glossAlt ')]
-                                     /*[contains(@class, ' glossentry/glossAcronym ') or
-                                        contains(@class, ' glossentry/glossAbbreviation ')], $term)[1]"/>
+                          then ($body/*[contains-token(@class, 'glossentry/glossSurfaceForm')], $term)[1]
+                          else ($body/*[contains-token(@class, 'glossentry/glossAlt')]
+                                     /*[contains-token(@class, 'glossentry/glossAcronym') or
+                                        contains-token(@class, 'glossentry/glossAbbreviation')], $term)[1]"/>
     <typ:emph>
       <xsl:choose>
         <xsl:when test="exists($form)">
@@ -41,7 +41,7 @@
 
   <!-- Hazard statement -->
 
-  <xsl:template match="*[contains(@class, ' hazard-d/messagepanel ')]" priority="40">
+  <xsl:template match="*[contains-token(@class, 'hazard-d/messagepanel')]" priority="40">
     <xsl:for-each select="*">
       <xsl:call-template name="typ:flagged-content"/>
     </xsl:for-each>
@@ -49,9 +49,9 @@
 
   <!-- Image map -->
 
-  <xsl:template match="*[contains(@class, ' ut-d/imagemap ')]" priority="40">
+  <xsl:template match="*[contains-token(@class, 'ut-d/imagemap')]" priority="40">
     <xsl:variable name="image" as="element()?">
-      <xsl:apply-templates select="*[contains(@class, ' topic/image ')]"/>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/image')]"/>
     </xsl:variable>
     <xsl:variable name="label" as="attribute()?">
       <xsl:apply-templates select="@id"/>
@@ -64,7 +64,7 @@
       </xsl:copy>
     </xsl:for-each>
     <xsl:variable name="links" as="element()*"
-                  select="*[contains(@class, ' ut-d/area ')]/*[contains(@class, ' topic/xref ')]"/>
+                  select="*[contains-token(@class, 'ut-d/area')]/*[contains-token(@class, 'topic/xref')]"/>
     <xsl:if test="exists($links)">
       <typ:enum>
         <xsl:for-each select="$links">
@@ -84,8 +84,8 @@
                                              'pr-d/synblk', 'syntaxdiagram-d/synblk',
                                              'pr-d/fragment', 'syntaxdiagram-d/fragment')]" priority="40">
     <xsl:call-template name="typ:group-title"/>
-    <xsl:for-each-group select="* except *[contains(@class, ' topic/title ') or contains(@class, ' topic/desc ') or
-                                           contains(@class, ' topic/fn ') and @id]"
+    <xsl:for-each-group select="* except *[contains-token(@class, 'topic/title') or contains-token(@class, 'topic/desc') or
+                                           contains-token(@class, 'topic/fn') and @id]"
                         group-adjacent="tokenize(@class) = ('pr-d/synblk', 'syntaxdiagram-d/synblk',
                                                             'pr-d/fragment', 'syntaxdiagram-d/fragment')">
       <xsl:choose>
@@ -121,7 +121,7 @@
         <xsl:if test="$is-choice">
           <xsl:text>{</xsl:text>
         </xsl:if>
-        <xsl:for-each select="* except (*[contains(@class, ' topic/title ')], $repeat)">
+        <xsl:for-each select="* except (*[contains-token(@class, 'topic/title')], $repeat)">
           <xsl:if test="position() ne 1 and not(tokenize(@class) = ('pr-d/synnote', 'syntaxdiagram-d/synnote'))">
             <xsl:value-of select="if ($is-choice) then ' | ' else if ($is-sequence) then ' ' else ''"/>
           </xsl:if>
@@ -202,7 +202,7 @@
               <xsl:apply-templates/>
             </xsl:when>
             <xsl:otherwise>
-              <xsl:value-of select="normalize-space($target/*[contains(@class, ' topic/title ')])"/>
+              <xsl:value-of select="normalize-space($target/*[contains-token(@class, 'topic/title')])"/>
             </xsl:otherwise>
           </xsl:choose>
         </typ:link>

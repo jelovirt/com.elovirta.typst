@@ -9,9 +9,9 @@
 
   <!-- Display attributes, and the rules of tables -->
 
-  <xsl:template match="*[contains(@class, ' topic/fig ') or contains(@class, ' topic/pre ') or
-                         contains(@class, ' topic/lines ') or contains(@class, ' topic/table ') or
-                         contains(@class, ' topic/simpletable ')]
+  <xsl:template match="*[contains-token(@class, 'topic/fig') or contains-token(@class, 'topic/pre') or
+                         contains-token(@class, 'topic/lines') or contains-token(@class, 'topic/table') or
+                         contains-token(@class, 'topic/simpletable')]
                         [exists(typ:display-attributes(.))]"
                 priority="150">
     <typ:display block="true">
@@ -24,7 +24,7 @@
   <xsl:function name="typ:display-attributes" as="attribute()*">
     <xsl:param name="element" as="element()"/>
     <xsl:variable name="is-table" as="xs:boolean"
-                  select="contains($element/@class, ' topic/table ') or contains($element/@class, ' topic/simpletable ')"/>
+                  select="contains-token($element/@class, 'topic/table') or contains-token($element/@class, 'topic/simpletable')"/>
     <xsl:sequence select="$element/@scale[. castable as xs:double][xs:double(.) gt 0],
                           $element/@frame[not($is-table)][. = ('all', 'sides', 'top', 'bottom', 'topbot')],
                           $element/@orient[. = 'land']"/>
@@ -52,7 +52,7 @@
     <xsl:param name="tgroup" as="element()"/>
     <xsl:param name="colspan" as="xs:integer"/>
     <xsl:variable name="rows" as="element()+"
-                  select="$tgroup/(*[contains(@class, ' topic/thead ')], *[contains(@class, ' topic/tbody ')])/*"/>
+                  select="$tgroup/(*[contains-token(@class, 'topic/thead')], *[contains-token(@class, 'topic/tbody')])/*"/>
     <xsl:variable name="row" select="index-of($rows ! generate-id(.), generate-id($entry/..))" as="xs:integer"/>
     <xsl:variable name="column" as="xs:integer"
                   select="xs:integer(($entry/@dita-ot:x, count($entry/preceding-sibling::*) + 1)[1])"/>
