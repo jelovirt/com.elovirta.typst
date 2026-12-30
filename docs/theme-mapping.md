@@ -1,6 +1,6 @@
 # Mapping from PDF theme files to the Typst template
 
-[PDF theme files](https://github.com/jelovirt/pdf-generator/wiki) configure the `com.elovirta.pdf` plug-in with keys that are mostly XSL-FO properties. This page shows which keys have an equivalent in `resources/template.typ`. The plug-in doesn't read theme files yet. The mapping is the basis for a converter, and a guide for converting a theme by hand.
+[PDF theme files](https://github.com/jelovirt/pdf-generator/wiki) configure the `com.elovirta.pdf` plug-in with keys that are mostly XSL-FO properties. This page shows which keys have an equivalent setting in the Typst template. This plug-in doesn't read theme files. The mapping is the basis for a converter, and a guide for converting a theme by hand.
 
 The mapping covers the keys in the wiki, the theme schema, and the `default` theme of version `12f4ab6` (February 2025).
 
@@ -9,6 +9,10 @@ Status:
 - **Yes**: the template has a setting with the same effect.
 - **Partly**: the template has a setting, with the difference that is described.
 - **No**: there is no setting yet. See [Not supported yet](#not-supported-yet).
+
+## What a converter generates
+
+A converter writes a template that has only the settings of the theme, and sets `typst.template` to it. The functions that apply the settings, such as those for headers and title numbers, are in `resources/base.typ`, which the plug-in copies next to the template. The generated file has the same structure as `resources/template.typ`, with the settings in the call of `configure`. An unknown setting is an error, but an unknown style is not.
 
 ## How styles work
 
@@ -25,8 +29,7 @@ style:
 ```
 
 ```typst
-#let styles = (
-  // …
+styles: (
   h1: (
     text: (size: 22pt, fill: navy),
     block: (stroke: (bottom: 1pt + navy), inset: (bottom: 4pt), below: 12pt),
@@ -34,7 +37,7 @@ style:
 )
 ```
 
-The names of the styles are the same as in a theme, unless this page says otherwise.
+The names of the styles are the same as in a theme, unless this page says otherwise. A style adds to the default style in `base.typ`. To remove a default value, set it to the Typst default, such as `block: (fill: none)`.
 
 Values can be any Typst expression, so these theme features need no support in the template:
 
@@ -112,7 +115,7 @@ For most fonts, the cap height is 0.65–0.75 em, so `line-height: 1.2` is a `le
 
 ### Images
 
-The plug-in copies only the template file, so a template can't refer to an image file. An SVG image can be in the template as text: `image(bytes("<svg …>"), format: "svg")`.
+The plug-in copies only the template and `base.typ`, so a template can't refer to an image file. An SVG image can be in the template as text: `image(bytes("<svg …>"), format: "svg")`.
 
 ## Page
 
@@ -182,7 +185,7 @@ In a map that has no chapters, the `chapter` fields are for the topics at the fi
 | `pre`, `screen`, `msgblock` | `styles.codeblock` | Partly. The same style as `codeblock`. |
 | `fig`, `fig-caption` | The same | Yes |
 | `table`, `table-caption` | The same | Yes. The lines are `table-stroke`. |
-| `table-header` | The same | Partly. Text only. The background is an argument of `set table` in `document-template`. |
+| `table-header` | The same | Partly. Text only. For the background, add a [Typst rule](../README.md#add-typst-rules). |
 | `caption-position` | `figure-caption-position`, `table-caption-position` | Yes |
 | `caption-number` | None | No. Numbers continue through the document. |
 | `fig-caption` and `table-caption` `content` | `content` | Partly. The function gets the number and the title as one value. |
@@ -231,7 +234,7 @@ These need changes to the stylesheets, because the Typst markup doesn't have the
 2. Cover images, and other metadata on the cover.
 3. DITA-OT variables in headers, footers, and other content.
 
-These need changes to the template only:
+These need changes to `base.typ` only:
 
 1. Figure and table numbers by chapter. The number in a cross-reference must come from the chapter of the target.
 2. Separate styles for the list of topics in a chapter.
