@@ -33,6 +33,9 @@
 // Setting. Maximum height of icons in text. The unit em is the text size.
 #let icon-height = 1em
 
+// Setting. Space before and after icons in text, in addition to spaces in the source.
+#let icon-padding = 0.15em
+
 // Setting. Font for code.
 #let code-font = "DejaVu Sans Mono"
 
@@ -477,7 +480,7 @@
   let overhang = (measure(icon).height - measure[H].height) / 2
   // The part of the icon that fits between the lines does not add to the line height.
   let hidden = calc.min(overhang, 0.25 * text-size)
-  box(baseline: overhang - hidden, inset: (y: -hidden), icon)
+  box(baseline: overhang - hidden, inset: (x: icon-padding, y: -hidden), icon)
 }
 
 // Required. Content with a DITAVAL flag.
