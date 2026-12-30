@@ -461,6 +461,10 @@
 // format of data. Reading the data allows files that have a wrong extension.
 #let dita-image(path, ..args) = image(read(path, encoding: none), ..args)
 
+// Required. Name of a button, menu item, or other user interface control. It is not hyphenated, so that it looks the
+// same as in the user interface.
+#let ui-control(body) = strong(text(hyphenate: false, body))
+
 // Required. An image in a line of text.
 //
 // An icon is centered on the capital letters, and is not higher than icon-height. An image that is higher than 2.5

@@ -49,6 +49,7 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `page-reference(target, before, after)` | Page numbers in cross-references |
 | `table-rules(..sides)` | Borders of table cells, if the table sets its borders |
 | `header-cell(body)` | Content of table header cells |
+| `ui-control(body)` | Names of user interface controls (`uicontrol`), which are bold and not hyphenated |
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
 | `inline-image(sized: false, body)` | Images in a line of text, such as icons. By default, icons are not higher than the text, unless the source sets the size. To change this, set `icon-height` and `icon-padding` in the template. |
 

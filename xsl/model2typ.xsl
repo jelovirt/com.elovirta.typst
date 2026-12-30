@@ -536,7 +536,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="sub | super | underline | strike | overline | quote">
+  <xsl:template match="sub | super | underline | strike | overline | quote | ui-control">
     <xsl:call-template name="call">
       <xsl:with-param name="function" select="name()"/>
     </xsl:call-template>

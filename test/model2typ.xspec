@@ -177,6 +177,10 @@
     <x:context><par>a <image src="a.svg"/> b</par></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'a #inline-image(dita-image(&quot;a.svg&quot;)) b'"/>
   </x:scenario>
+  <x:scenario label="user interface control">
+    <x:context><par>a <ui-control>Save <emph>b</emph></ui-control></par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a #ui-control[Save _b_]'"/>
+  </x:scenario>
   <x:scenario label="inline image with a size">
     <x:context><image src="a.svg" height="1in"/></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#inline-image(sized: true, dita-image(&quot;a.svg&quot;, height: 1in))'"/>

@@ -898,11 +898,16 @@
     </raw>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/b ') or contains(@class, ' ui-d/uicontrol ') or
-                         contains(@class, ' ui-d/wintitle ')]">
+  <xsl:template match="*[contains(@class, ' hi-d/b ') or contains(@class, ' ui-d/wintitle ')]">
     <strong>
       <xsl:apply-templates/>
     </strong>
+  </xsl:template>
+
+  <xsl:template match="*[contains(@class, ' ui-d/uicontrol ')]">
+    <ui-control>
+      <xsl:apply-templates/>
+    </ui-control>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' ui-d/menucascade ')]">
