@@ -178,9 +178,7 @@
       <xsl:apply-templates/>
     </xsl:variable>
     <typ:heading level="{typ:topic-level(.)}">
-      <xsl:if test="exists(typ:chapter-label(..))">
-        <xsl:attribute name="supplement" select="typ:chapter-label(..)"/>
-      </xsl:if>
+      <xsl:sequence select="typ:chapter-label(..)"/>
       <xsl:apply-templates select="../@id"/>
       <xsl:sequence select="fold-right(typ:flagged-topics(..), $content, function($flagged, $result) {
                               typ:wrap-flag($result, $flagged, false(), false())
@@ -193,8 +191,11 @@
                                    contains-token(@class, 'bookmap/part')]"
            use="@id"/>
 
-  <!-- Get the numbered label of a topic that is a chapter, an appendix, or a part of a bookmap, for example "Chapter 1" -->
-  <xsl:function name="typ:chapter-label" as="xs:string?">
+  <!--
+    Get the kind, the number, and the label of a topic that is a chapter, an appendix, or a part of a bookmap, for
+    example "chapter", "1", and "Chapter 1"
+  -->
+  <xsl:function name="typ:chapter-label" as="attribute()*">
     <xsl:param name="topic" as="element()"/>
     <xsl:for-each select="$topic/@id/key('typ:chapter', ., root($topic))[1]">
       <xsl:variable name="number" as="xs:string">
@@ -214,7 +215,10 @@
                     select="if (contains-token(@class, 'bookmap/chapter')) then 'Chapter'
                             else if (contains-token(@class, 'bookmap/appendix')) then 'Appendix'
                             else 'Part'"/>
-      <xsl:sequence select="(typ:pdf-variable($topic, $type || ' with number', $number), $type || ' ' || $number)[1]"/>
+      <xsl:attribute name="kind" select="lower-case($type)"/>
+      <xsl:attribute name="number" select="$number"/>
+      <xsl:attribute name="supplement"
+                     select="(typ:pdf-variable($topic, $type || ' with number', $number), $type || ' ' || $number)[1]"/>
     </xsl:for-each>
   </xsl:function>
 
@@ -429,6 +433,9 @@
     <xsl:choose>
       <xsl:when test="exists($content[self::*[not(self::typ:index-marker)] or normalize-space()])">
         <typ:par>
+          <xsl:if test="contains-token(@class, 'topic/shortdesc')">
+            <xsl:attribute name="role" select="'shortdesc'"/>
+          </xsl:if>
           <xsl:apply-templates select="@id"/>
           <xsl:sequence select="$content"/>
         </typ:par>
@@ -742,6 +749,14 @@
 
   <!-- Inline -->
 
+  <!-- Get the name of the most specialized element of DITA that an element is based on, for the style in the template -->
+  <xsl:function name="typ:role" as="xs:string">
+    <xsl:param name="element" as="element()"/>
+    <xsl:sequence select="tokenize($element/@class)[substring-before(., '/') = ('topic', 'hi-d', 'pr-d', 'sw-d', 'ui-d', 'markup-d',
+                                                                                'xml-d', 'syntaxdiagram-d')][last()]
+                          ! substring-after(., '/')"/>
+  </xsl:function>
+
   <!-- Add the target of a link, for an element that has a target in the output -->
   <xsl:template name="typ:link-target">
     <xsl:choose>
@@ -868,7 +883,7 @@
     <xsl:call-template name="typ:index-markers">
       <xsl:with-param name="content" select="."/>
     </xsl:call-template>
-    <typ:raw>
+    <typ:raw role="{typ:role(.)}">
       <xsl:variable name="text" as="xs:string">
         <xsl:value-of>
           <xsl:apply-templates mode="text-only"/>
@@ -906,9 +921,8 @@
     </typ:strong>
   </xsl:template>
 
-  <!-- Names in a user interface look the same as in the user interface -->
   <xsl:template match="*[contains-token(@class, 'ui-d/uicontrol') or contains-token(@class, 'ui-d/wintitle')]">
-    <typ:strong hyphenate="false">
+    <typ:strong role="{typ:role(.)}">
       <xsl:apply-templates/>
     </typ:strong>
   </xsl:template>
@@ -916,35 +930,40 @@
   <xsl:template match="*[contains-token(@class, 'ui-d/menucascade')]">
     <xsl:for-each select="*">
       <xsl:if test="position() ne 1">
-        <xsl:text> > </xsl:text>
+        <typ:menu-separator/>
       </xsl:if>
       <xsl:apply-templates select="."/>
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="*[contains-token(@class, 'hi-d/i') or
-                         contains-token(@class, 'topic/term') or
-                         contains-token(@class, 'topic/cite') or
-                         contains-token(@class, 'sw-d/varname')]">
+  <xsl:template match="*[contains-token(@class, 'hi-d/i')]">
     <typ:emph>
       <xsl:apply-templates/>
     </typ:emph>
   </xsl:template>
 
+  <xsl:template match="*[contains-token(@class, 'topic/term') or
+                         contains-token(@class, 'topic/cite') or
+                         contains-token(@class, 'sw-d/varname')]">
+    <typ:emph role="{typ:role(.)}">
+      <xsl:apply-templates/>
+    </typ:emph>
+  </xsl:template>
+
   <xsl:template match="*[contains-token(@class, 'hi-d/u') or contains-token(@class, 'ui-d/shortcut')]">
-    <typ:underline>
+    <typ:underline role="{typ:role(.)}">
       <xsl:apply-templates/>
     </typ:underline>
   </xsl:template>
 
   <xsl:template match="*[contains-token(@class, 'hi-d/line-through')]">
-    <typ:strike>
+    <typ:strike role="{typ:role(.)}">
       <xsl:apply-templates/>
     </typ:strike>
   </xsl:template>
 
   <xsl:template match="*[contains-token(@class, 'hi-d/overline')]">
-    <typ:overline>
+    <typ:overline role="{typ:role(.)}">
       <xsl:apply-templates/>
     </typ:overline>
   </xsl:template>

@@ -130,8 +130,20 @@
     <x:expect label="typst" test="string-join($x:result)" select="'#quote[a]'"/>
   </x:scenario>
   <x:scenario label="chapter heading">
-    <x:context><typ:heading level="1" supplement="Chapter 1">a</typ:heading></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#heading(level: 1, supplement: [Chapter 1])[a]'"/>
+    <x:context><typ:heading level="1" kind="chapter" number="1" supplement="Chapter 1">a</typ:heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#heading(level: 1, supplement: chapter-label(&quot;chapter&quot;, &quot;1&quot;, [Chapter 1]))[a]'"/>
+  </x:scenario>
+  <x:scenario label="paragraph of an element">
+    <x:context><typ:par role="shortdesc">a <typ:strong>b</typ:strong></typ:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#block-element(&quot;shortdesc&quot;)[a *b*]'"/>
+  </x:scenario>
+  <x:scenario label="code of an element, next to text">
+    <x:context><typ:par>a<typ:raw role="codeph">b_c</typ:raw>(d)</typ:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#inline-element(&quot;codeph&quot;)[`b_c`];(d)'"/>
+  </x:scenario>
+  <x:scenario label="menu separator">
+    <x:context><typ:par>a<typ:menu-separator/>b</typ:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#menu-separator();b'"/>
   </x:scenario>
   <x:scenario label="display attributes">
     <x:context><typ:display block="true" scale="80" frame="all"><typ:par>a</typ:par></typ:display></x:context>
@@ -178,8 +190,8 @@
     <x:expect label="typst" test="string-join($x:result)" select="'a #inline-image(dita-image(&quot;a.svg&quot;)) b'"/>
   </x:scenario>
   <x:scenario label="bold without hyphenation">
-    <x:context><typ:par>a <typ:strong hyphenate="false">Save <typ:emph>b</typ:emph></typ:strong></typ:par></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'a #text(hyphenate: false, strong[Save _b_])'"/>
+    <x:context><typ:par>a <typ:strong role="uicontrol">Save <typ:emph>b</typ:emph></typ:strong></typ:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a #inline-element(&quot;uicontrol&quot;)[Save _b_]'"/>
   </x:scenario>
   <x:scenario label="inline image with a size">
     <x:context><typ:image src="a.svg" height="1in"/></x:context>

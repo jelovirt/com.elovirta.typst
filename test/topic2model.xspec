@@ -15,7 +15,7 @@
     </x:context>
     <x:expect label="simple model">
         <typ:heading level="1">Title</typ:heading>
-        <typ:par>Shortdesc.</typ:par>
+        <typ:par role="shortdesc">Shortdesc.</typ:par>
         <typ:par>Paragraph.</typ:par>
     </x:expect>
   </x:scenario>
@@ -34,7 +34,7 @@
         <shortdesc class="- topic/shortdesc ">Shortdesc.</shortdesc>
       </x:context>
       <x:expect label="pre">
-        <typ:par>Shortdesc.</typ:par>
+        <typ:par role="shortdesc">Shortdesc.</typ:par>
       </x:expect>
     </x:scenario>
     <x:scenario label="fig">
@@ -240,23 +240,23 @@
     </x:scenario>
     <x:scenario label="syntax diagram">
       <x:context mode="model"><syntaxdiagram class="+ topic/fig pr-d/syntaxdiagram "><title class="- topic/title ">D</title><groupseq class="+ topic/figgroup pr-d/groupseq "><kwd class="+ topic/keyword pr-d/kwd ">a</kwd><groupchoice class="+ topic/figgroup pr-d/groupchoice " importance="optional"><kwd class="+ topic/keyword pr-d/kwd ">b</kwd><kwd class="+ topic/keyword pr-d/kwd " importance="default">c</kwd></groupchoice><var class="+ topic/ph pr-d/var ">v</var></groupseq></syntaxdiagram></x:context>
-      <x:expect label="model"><typ:par><typ:strong>D</typ:strong></typ:par><typ:par><typ:raw>a</typ:raw> [{<typ:raw>b</typ:raw> | <typ:underline><typ:raw>c</typ:raw></typ:underline>}] <typ:emph>v</typ:emph></typ:par></x:expect>
+      <x:expect label="model"><typ:par><typ:strong>D</typ:strong></typ:par><typ:par><typ:raw role="kwd">a</typ:raw> [{<typ:raw role="kwd">b</typ:raw> | <typ:underline><typ:raw role="kwd">c</typ:raw></typ:underline>}] <typ:emph role="var">v</typ:emph></typ:par></x:expect>
     </x:scenario>
     <x:scenario label="abbreviated form">
       <x:context mode="model" select="/map/p"><map class="- map/map "><p class="- topic/p "><abbreviated-form class="+ topic/term abbrev-d/abbreviated-form " keyref="g" href="#g"/> and <abbreviated-form class="+ topic/term abbrev-d/abbreviated-form " keyref="g" href="#g"/></p><gloss class="- topic/topic concept/concept glossentry/glossentry " id="g"><glossterm class="- topic/title concept/title glossentry/glossterm ">Term</glossterm><glossBody class="- topic/body concept/conbody glossentry/glossBody "><glossSurfaceForm class="- topic/p glossentry/glossSurfaceForm ">Term (T)</glossSurfaceForm><glossAlt class="- topic/section glossentry/glossAlt "><glossAcronym class="- topic/title glossentry/glossAcronym ">T</glossAcronym></glossAlt></glossBody></gloss></map></x:context>
-      <x:expect label="model"><typ:par><typ:link label="g"><typ:emph>Term (T)</typ:emph></typ:link> and <typ:link label="g"><typ:emph>T</typ:emph></typ:link></typ:par></x:expect>
+      <x:expect label="model"><typ:par><typ:link label="g"><typ:emph role="term">Term (T)</typ:emph></typ:link> and <typ:link label="g"><typ:emph role="term">T</typ:emph></typ:link></typ:par></x:expect>
     </x:scenario>
     <x:scenario label="key on a term">
       <x:context mode="model"><term class="- topic/term " keyref="k" href="http://example.com/" scope="external">A</term></x:context>
-      <x:expect label="model"><typ:link dest="http://example.com/"><typ:emph>A</typ:emph></typ:link></x:expect>
+      <x:expect label="model"><typ:link dest="http://example.com/"><typ:emph role="term">A</typ:emph></typ:link></x:expect>
     </x:scenario>
     <x:scenario label="link from a key that DITA-OT has resolved">
       <x:context mode="model"><term class="- topic/term " dita-ot:orig-keyref="k" xmlns:dita-ot="http://dita-ot.sourceforge.net/ns/201007/dita-ot" href="http://example.com/" scope="external">A</term></x:context>
-      <x:expect label="model"><typ:link dest="http://example.com/"><typ:emph>A</typ:emph></typ:link></x:expect>
+      <x:expect label="model"><typ:link dest="http://example.com/"><typ:emph role="term">A</typ:emph></typ:link></x:expect>
     </x:scenario>
     <x:scenario label="markup names">
       <x:context mode="model"><p class="- topic/p "><textentity class="+ topic/keyword markup-d/markupname xml-d/textentity ">a</textentity><numcharref class="+ topic/keyword markup-d/markupname xml-d/numcharref ">10</numcharref></p></x:context>
-      <x:expect label="model"><typ:par><typ:raw>&amp;a;</typ:raw><typ:raw>&amp;#10;</typ:raw></typ:par></x:expect>
+      <x:expect label="model"><typ:par><typ:raw role="textentity">&amp;a;</typ:raw><typ:raw role="numcharref">&amp;#10;</typ:raw></typ:par></x:expect>
     </x:scenario>
     <x:scenario label="titled list of links">
       <x:context mode="model"><related-links class="- topic/related-links "><linklist class="- topic/linklist "><title class="- topic/title ">A</title><desc class="- topic/desc ">B</desc><link class="- topic/link " href="http://example.com/" scope="external"><linktext class="- topic/linktext ">C</linktext><desc class="- topic/desc ">D</desc></link><linkinfo class="- topic/linkinfo ">E</linkinfo></linklist></related-links></x:context>
@@ -352,35 +352,35 @@
     </x:scenario>
     <x:scenario label="codeph">
       <x:context mode="model"><codeph class="+ topic/ph pr-d/codeph ">a_b</codeph></x:context>
-      <x:expect label="model"><typ:raw>a_b</typ:raw></x:expect>
+      <x:expect label="model"><typ:raw role="codeph">a_b</typ:raw></x:expect>
     </x:scenario>
     <x:scenario label="filepath">
       <x:context mode="model"><filepath class="+ topic/ph sw-d/filepath ">/a</filepath></x:context>
-      <x:expect label="model"><typ:raw>/a</typ:raw></x:expect>
+      <x:expect label="model"><typ:raw role="filepath">/a</typ:raw></x:expect>
     </x:scenario>
     <x:scenario label="xmlelement">
       <x:context mode="model"><xmlelement class="+ topic/keyword markup-d/markupname xml-d/xmlelement ">p</xmlelement></x:context>
-      <x:expect label="model"><typ:raw>&lt;p></typ:raw></x:expect>
+      <x:expect label="model"><typ:raw role="xmlelement">&lt;p></typ:raw></x:expect>
     </x:scenario>
     <x:scenario label="menucascade">
       <x:context mode="model"><menucascade class="+ topic/ph ui-d/menucascade "><uicontrol class="+ topic/ph ui-d/uicontrol ">A</uicontrol><uicontrol class="+ topic/ph ui-d/uicontrol ">B</uicontrol></menucascade></x:context>
-      <x:expect label="model"><typ:strong hyphenate="false">A</typ:strong> > <typ:strong hyphenate="false">B</typ:strong></x:expect>
+      <x:expect label="model"><typ:strong role="uicontrol">A</typ:strong><typ:menu-separator/><typ:strong role="uicontrol">B</typ:strong></x:expect>
     </x:scenario>
     <x:scenario label="wintitle">
       <x:context mode="model"><wintitle class="+ topic/keyword ui-d/wintitle ">A</wintitle></x:context>
-      <x:expect label="model"><typ:strong hyphenate="false">A</typ:strong></x:expect>
+      <x:expect label="model"><typ:strong role="wintitle">A</typ:strong></x:expect>
     </x:scenario>
     <x:scenario label="u">
       <x:context mode="model"><u class="+ topic/ph hi-d/u ">A</u></x:context>
-      <x:expect label="model"><typ:underline>A</typ:underline></x:expect>
+      <x:expect label="model"><typ:underline role="u">A</typ:underline></x:expect>
     </x:scenario>
     <x:scenario label="line-through">
       <x:context mode="model"><line-through class="+ topic/ph hi-d/line-through ">A</line-through></x:context>
-      <x:expect label="model"><typ:strike>A</typ:strike></x:expect>
+      <x:expect label="model"><typ:strike role="line-through">A</typ:strike></x:expect>
     </x:scenario>
     <x:scenario label="term">
       <x:context mode="model"><term class="- topic/term ">A</term></x:context>
-      <x:expect label="model"><typ:emph>A</typ:emph></x:expect>
+      <x:expect label="model"><typ:emph role="term">A</typ:emph></x:expect>
     </x:scenario>
     <x:scenario label="indexterm">
       <x:context mode="model"><p class="- topic/p ">A<indexterm class="- topic/indexterm ">B</indexterm></p></x:context>

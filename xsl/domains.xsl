@@ -27,7 +27,7 @@
                           else ($body/*[contains-token(@class, 'glossentry/glossAlt')]
                                      /*[contains-token(@class, 'glossentry/glossAcronym') or
                                         contains-token(@class, 'glossentry/glossAbbreviation')], $term)[1]"/>
-    <typ:emph>
+    <typ:emph role="term">
       <xsl:choose>
         <xsl:when test="exists($form)">
           <xsl:apply-templates select="$form/node()"/>
@@ -142,9 +142,10 @@
   <xsl:template match="*[tokenize(@class) = ('pr-d/kwd', 'syntaxdiagram-d/kwd', 'pr-d/oper', 'syntaxdiagram-d/oper',
                                              'pr-d/delim', 'syntaxdiagram-d/delim', 'pr-d/sep', 'syntaxdiagram-d/sep',
                                              'pr-d/repsep', 'syntaxdiagram-d/repsep')]" priority="40">
+    <xsl:variable name="role" select="typ:role(.)" as="xs:string"/>
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
-        <typ:raw>
+        <typ:raw role="{$role}">
           <xsl:value-of select="normalize-space()"/>
         </typ:raw>
       </xsl:with-param>
@@ -154,7 +155,7 @@
   <xsl:template match="*[tokenize(@class) = ('pr-d/var', 'syntaxdiagram-d/var')]" priority="40">
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
-        <typ:emph>
+        <typ:emph role="var">
           <xsl:apply-templates/>
         </typ:emph>
       </xsl:with-param>
@@ -163,7 +164,7 @@
 
   <xsl:template match="*[tokenize(@class) = ('pr-d/synph', 'syntaxdiagram-d/synph')]/text()[normalize-space()]"
                 priority="40">
-    <typ:raw>
+    <typ:raw role="synph">
       <xsl:value-of select="replace(., '\s+', ' ')"/>
     </typ:raw>
   </xsl:template>

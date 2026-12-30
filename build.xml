@@ -84,6 +84,7 @@
   </target>
 
   <target name="typst.merge2typ" description="Convert merged DITA to Typst">
+    <copy file="${dita.plugin.com.elovirta.typst.dir}/resources/base.typ" todir="${typst.root.dir}" overwrite="true"/>
     <copy file="${typst.template}" tofile="${typst.root.dir}/template.typ" overwrite="true"/>
     <copy todir="${typst.root.dir}/fonts" overwrite="true">
       <fileset dir="${dita.plugin.com.elovirta.typst.dir}/resources/fonts"/>

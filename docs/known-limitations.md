@@ -66,10 +66,10 @@
 
 ## Layout and language
 
-- Headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1".
+- By default, headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1". To add section numbers, set `title-numbering-depth` in the template.
 - A cross-reference has a page number only if DITA-OT generated its text. All related links have page numbers.
 - The title page shows only the title, subtitle, and authors. Other book metadata, such as the publisher, is left out.
-- PDF themes and customizations for the `pdf` transformation type have no effect. Use a [Typst template](../README.md#change-the-layout) instead.
+- PDF themes and customizations for the `pdf` transformation type have no effect. Use a [Typst template](../README.md#change-the-layout) instead. For theme files, see [Mapping from PDF theme files](theme-mapping.md).
 - Lists of figures and tables have the titles "Figure" and "Table" in the document language.
 - The titles of the brief table of contents and of the topic list of a chapter are not translated. Set `brief-contents-title` and `chapter-contents-title` in the template.
 - The default fonts don't include all writing systems. For others, such as Arabic or Japanese, Typst uses the fonts on the computer, so the result can vary. To choose the fonts, change the template.
