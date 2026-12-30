@@ -79,6 +79,29 @@ class CompileTest {
     assertCompiles(fixture, withSetting("code-line-breaks", "true", "false"));
   }
 
+  /** Changes nearly all settings, because a setting that has its default value can hide an error. */
+  @ParameterizedTest
+  @MethodSource("fixtures")
+  void compilesWithTheme(Path fixture) throws Exception {
+    assertCompiles(fixture, withTheme(""));
+  }
+
+  @ParameterizedTest
+  @MethodSource("fixtures")
+  void compilesWithThemeVariants(Path fixture) throws Exception {
+    assertCompiles(
+      fixture,
+      withTheme(
+        """
+        #let mirror-margins = false
+        #let page-landscape = true
+        #let page-columns = 2
+        #let definition-list-layout = "table"
+        """
+      )
+    );
+  }
+
   @ParameterizedTest
   @ValueSource(strings = { "block: false", "block: true" })
   void marksBrokenCodeLines(String block) throws Exception {
@@ -145,6 +168,15 @@ class CompileTest {
     var changed = template.replace("#let %s = %s\n".formatted(name, from), "#let %s = %s\n".formatted(name, to));
     assertNotEquals(template, changed, "setting not found in template");
     return changed;
+  }
+
+  /** Adds settings after the defaults and before the functions that use them. */
+  private static String withTheme(String variant) throws IOException {
+    var template = Files.readString(TEMPLATE);
+    var functions = "// Combine two styles.";
+    assertTrue(template.contains(functions));
+    var theme = Files.readString(Path.of("src/test/resources/theme-settings.typ")) + variant;
+    return template.replace(functions, theme + "\n" + functions);
   }
 
   private void assertCompiles(Path fixture, String template) throws Exception {

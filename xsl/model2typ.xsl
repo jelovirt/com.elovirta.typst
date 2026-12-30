@@ -102,9 +102,9 @@
       <xsl:when test="@supplement">
         <xsl:text>#heading(level: </xsl:text>
         <xsl:value-of select="@level"/>
-        <xsl:text>, supplement: [</xsl:text>
+        <xsl:value-of select="', supplement: chapter-label(' || typ:string(@kind) || ', ' || typ:string(@number) || ', ['"/>
         <xsl:value-of select="typ:escape(@supplement)"/>
-        <xsl:text>])[</xsl:text>
+        <xsl:text>]))[</xsl:text>
         <xsl:apply-templates/>
         <xsl:text>]</xsl:text>
       </xsl:when>
@@ -120,6 +120,14 @@
   <xsl:template match="par">
     <xsl:call-template name="anchor"/>
     <xsl:apply-templates/>
+  </xsl:template>
+
+  <xsl:template match="par[@role]" priority="5">
+    <xsl:text>#block-element(</xsl:text>
+    <xsl:value-of select="typ:string(@role)"/>
+    <xsl:text>)[</xsl:text>
+    <xsl:next-match/>
+    <xsl:text>]</xsl:text>
   </xsl:template>
 
   <xsl:template match="figure">
@@ -506,7 +514,7 @@
   <xsl:template match="raw">
     <xsl:choose>
       <xsl:when test="not(string(.))"/>
-      <xsl:when test="typ:has-padding(.) and not(matches(., '[`\n]'))">
+      <xsl:when test="(@role or typ:has-padding(.)) and not(matches(., '[`\n]'))">
         <xsl:text>`</xsl:text>
         <xsl:value-of select="."/>
         <xsl:text>`</xsl:text>
@@ -540,13 +548,27 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="strong[@hyphenate = 'false']" priority="10">
+  <!-- The template of the document sets the style of the element -->
+  <xsl:template match="(raw | strong | emph | underline | strike | overline)[@role]" priority="5">
     <xsl:if test="node()">
-      <xsl:text>#text(hyphenate: false, strong[</xsl:text>
-      <xsl:apply-templates/>
-      <xsl:text>])</xsl:text>
+      <xsl:text>#inline-element(</xsl:text>
+      <xsl:value-of select="typ:string(@role)"/>
+      <xsl:text>)[</xsl:text>
+      <xsl:choose>
+        <xsl:when test="self::raw">
+          <xsl:next-match/>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:apply-templates/>
+        </xsl:otherwise>
+      </xsl:choose>
+      <xsl:text>]</xsl:text>
       <xsl:call-template name="end-call"/>
     </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="menu-separator">
+    <xsl:text>#menu-separator();</xsl:text>
   </xsl:template>
 
   <xsl:template match="sub | super | underline | strike | overline | quote">

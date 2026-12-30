@@ -42,6 +42,9 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `document-template(title, subtitle, authors, lang, region, toc, body)` | Whole document, in a show rule |
 | `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Table of contents, and lists in a bookmap |
 | `index-list(title, see, see-also, groups)` | Index. The template comments describe `groups`. |
+| `chapter-label(kind, number, label)` | Labels of chapters, appendices, and parts, such as "Chapter 1" |
+| `inline-element(name, body)`, `block-element(name, body)` | Text and paragraphs of a DITA element that can have a style, such as `uicontrol` or `shortdesc` |
+| `menu-separator()` | Text between the items of a `menucascade` |
 | `note(type, label, body)` | Notes |
 | `flag(color, background, style, bar, block, body)` | Content with DITAVAL flags. `document-template` draws the change bars. |
 | `display(scale, frame, landscape, body)` | Content with display attributes, such as `scale` |
@@ -52,6 +55,18 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
 | `inline-image(sized: false, body)` | Images in a line of text, such as icons. By default, icons are not higher than the text, unless the source sets the size. To change this, set `icon-height` and `icon-padding` in the template. |
 
+To change fonts, colors, spacing, and borders, edit `styles` in the template. A style has the arguments of Typst functions, grouped by function:
+
+```typst
+#let styles = (
+  // …
+  h1: (text: (size: 22pt, fill: navy), block: (below: 12pt)),
+  cmdname: (text: (weight: "bold")),
+)
+```
+
+If you have a theme file for the `com.elovirta.pdf` plug-in, see [Mapping from PDF theme files](docs/theme-mapping.md).
+
 To limit the table of contents, set `contents-depth` in the template to the number of heading levels to show. The default is `12`.
 
 To add a brief table of contents before the full one, set `brief-contents-depth` in the template to the number of heading levels to show, such as `1` or `2`. To change or translate its title, set `brief-contents-title`.
@@ -60,8 +75,19 @@ Other settings in the template:
 
 | Setting | Description | Default |
 |---|---|---|
+| `page-size`, `page-landscape`, `page-margin`, `mirror-margins` | Page size, orientation, and margins | A4, `false`, `2.5cm`, `false` |
+| `page-columns`, `index-columns`, `column-gap` | Columns | `1`, `2`, `4%` |
+| `header`, `footer` | Content and style of the header and the footer, also separately for odd and even pages | Title, page number |
+| `body-indent` | Distance of the text from the headings | `0pt` |
+| `chapter-start` | Page on which a chapter starts: `"odd"`, `"even"`, or `none` for the next page | `none` |
+| `title-numbering-depth` | Number of heading levels that have numbers | `0` |
+| `figure-caption-position`, `table-caption-position` | Position of captions | `bottom`, `top` |
+| `list-markers`, `enum-formats` | Bullets and number formats by list level | `•`, `‣`, `–`, and `1.`, `a.`, `i.` |
+| `definition-list-layout` | `"inline"`, `"stacked"`, or `"table"` | `"inline"` |
+| `link-urls` | Addresses after the text of external links | `false` |
+| `code-line-numbers` | Line numbers in all code blocks | `false` |
 | `chapter-labels` | Labels such as "Chapter 1" for chapters, appendices, and parts of a bookmap | `true` |
-| `chapter-contents`, `chapter-contents-title` | List of topics at the start of a chapter, and its title | `false`, `[Topics:]` |
+| `chapter-contents`, `chapter-contents-depth`, `chapter-contents-title` | List of topics at the start of a chapter, its number of levels, and its title | `false`, `1`, `[Topics:]` |
 | `page-references` | Page numbers in cross-references that have generated text, and in related links | `true` |
 | `table-stroke` | Lines between table cells | `0.5pt + luma(150)` |
 
@@ -150,6 +176,7 @@ The Typst markup has an invisible marker for each index term. The template funct
 
 1. Add a scenario to `test/topic2model.xspec`, and a template to `xsl/topic2model.xsl` that converts the DITA element to a model element.
 2. If the model element is new, add a scenario to `test/model2typ.xspec`, and a template to `xsl/model2typ.xsl` that writes the Typst markup. Add new block elements to the `typ:is-block` function.
-3. Add the element to a topic in `test/dita/elements`, publish `elements.ditamap`, and check the PDF. To compare, publish it with `--format=pdf`.
+3. To let the template style the element, set `role` on the model element to the element name, and add the name to `styles` in `resources/template.typ`.
+4. Add the element to a topic in `test/dita/elements`, publish `elements.ditamap`, and check the PDF. To compare, publish it with `--format=pdf`.
 
 See the [Typst reference](https://typst.app/docs/reference/) for the markup.
