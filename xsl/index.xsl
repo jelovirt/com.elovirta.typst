@@ -29,7 +29,7 @@
     <xsl:param name="ctx" as="node()"/>
     <xsl:variable name="map" select="root($ctx)/descendant-or-self::*[1]" as="element()"/>
     <xsl:sequence select="exists($map/opentopic-index:index.groups/opentopic-index:index.group) and
-                          (not(contains($map/@class, ' bookmap/bookmap ')) or
+                          (not(contains-token($map/@class, 'bookmap/bookmap')) or
                            exists(key('typ:index-list', 'indexlist', root($ctx))))"/>
   </xsl:function>
 
@@ -59,9 +59,9 @@
   </xsl:template>
 
   <!-- Titles and link texts are repeated in the output, so their terms would get wrong page numbers -->
-  <xsl:template match="*[contains(@class, ' topic/title ') or
-                         contains(@class, ' topic/link ') or
-                         (contains(@class, ' topic/xref ') and processing-instruction('ditaot') = 'gentext')]
+  <xsl:template match="*[contains-token(@class, 'topic/title') or
+                         contains-token(@class, 'topic/link') or
+                         (contains-token(@class, 'topic/xref') and processing-instruction('ditaot') = 'gentext')]
                         //opentopic-index:index.entry"
                 priority="10"/>
 

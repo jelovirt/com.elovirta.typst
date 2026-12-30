@@ -11,9 +11,9 @@
   -->
   <xsl:mode name="flags" on-no-match="shallow-copy"/>
 
-  <xsl:template match="*[*[contains(@class, ' ditaot-d/ditaval-startprop ')]]" mode="flags">
-    <xsl:variable name="start" select="*[contains(@class, ' ditaot-d/ditaval-startprop ')]" as="element()+"/>
-    <xsl:variable name="end" select="*[contains(@class, ' ditaot-d/ditaval-endprop ')]" as="element()*"/>
+  <xsl:template match="*[*[contains-token(@class, 'ditaot-d/ditaval-startprop')]]" mode="flags">
+    <xsl:variable name="start" select="*[contains-token(@class, 'ditaot-d/ditaval-startprop')]" as="element()+"/>
+    <xsl:variable name="end" select="*[contains-token(@class, 'ditaot-d/ditaval-endprop')]" as="element()*"/>
     <xsl:variable name="css" select="string-join($start/@style, ';')" as="xs:string"/>
     <xsl:variable name="color" as="xs:string?"
                   select="typ:color((typ:css-value($css, 'color'), $start/(prop | revprop)/@color)[1])"/>
@@ -90,15 +90,15 @@
 
   <!-- Model -->
 
-  <xsl:template match="*[@typ:flag][not(contains(@class, ' topic/topic '))]" mode="model" priority="200">
+  <xsl:template match="*[@typ:flag][not(contains-token(@class, 'topic/topic'))]" mode="model" priority="200">
     <xsl:variable name="content" as="node()*">
       <xsl:next-match/>
     </xsl:variable>
     <xsl:sequence select="typ:add-flag($content, .)"/>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' topic/tbody ') or contains(@class, ' topic/thead ')][@typ:flag]
-                       /*[contains(@class, ' topic/row ')]"
+  <xsl:template match="*[contains-token(@class, 'topic/tbody') or contains-token(@class, 'topic/thead')][@typ:flag]
+                       /*[contains-token(@class, 'topic/row')]"
                 mode="model" priority="210">
     <xsl:variable name="content" as="node()*">
       <xsl:next-match/>

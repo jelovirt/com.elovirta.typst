@@ -37,7 +37,7 @@
                            replace($language, '_.*$', ''))
                           ! ('plugin:org.dita.pdf2:cfg/common/vars/' || . || '.xml')"/>
     <xsl:variable name="variable" as="element()?"
-                  select="($files[doc-available(.)] ! doc(.)//*[local-name() = 'variable'][@id = $id])[1]"/>
+                  select="($files[doc-available(.)] ! doc(.)//*:variable[@id = $id])[1]"/>
     <xsl:sequence select="$variable ! string-join(node() ! (if (self::*:param) then $value else string(.)))"/>
   </xsl:function>
 

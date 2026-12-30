@@ -43,15 +43,15 @@
 
   <xsl:template match="*" mode="preamble">
     <xsl:variable name="map" select="(opentopic:map, .)[1]" as="element()"/>
-    <xsl:variable name="booktitle" select="$map/*[contains(@class, ' bookmap/booktitle ')]" as="element()?"/>
+    <xsl:variable name="booktitle" select="$map/*[contains-token(@class, 'bookmap/booktitle')]" as="element()?"/>
     <xsl:variable name="title" as="element()?"
-                  select="($booktitle/*[contains(@class, ' bookmap/mainbooktitle ')],
-                           $map/*[contains(@class, ' topic/title ')],
-                           descendant::*[contains(@class, ' topic/topic ')][1]/*[contains(@class, ' topic/title ')])[1]"/>
-    <xsl:variable name="subtitle" select="$booktitle/*[contains(@class, ' bookmap/booktitlealt ')][1]" as="element()?"/>
+                  select="($booktitle/*[contains-token(@class, 'bookmap/mainbooktitle')],
+                           $map/*[contains-token(@class, 'topic/title')],
+                           descendant::*[contains-token(@class, 'topic/topic')][1]/*[contains-token(@class, 'topic/title')])[1]"/>
+    <xsl:variable name="subtitle" select="$booktitle/*[contains-token(@class, 'bookmap/booktitlealt')][1]" as="element()?"/>
     <xsl:variable name="authors" as="xs:string*"
-                  select="distinct-values($map/*[contains(@class, ' map/topicmeta ')]
-                                          /*[contains(@class, ' topic/author ')]/normalize-space()[.])"/>
+                  select="distinct-values($map/*[contains-token(@class, 'map/topicmeta')]
+                                          /*[contains-token(@class, 'topic/author')]/normalize-space()[.])"/>
     <xsl:variable name="language" select="tokenize((@xml:lang, 'en')[1], '[\-_]')" as="xs:string+"/>
     <xsl:variable name="region" select="$language[position() gt 1][matches(., '^[A-Za-z]{2}$')][1]" as="xs:string?"/>
 
@@ -78,7 +78,7 @@
     <xsl:if test="exists($region)">
       <xsl:value-of select="'  region: ' || typ:string(upper-case($region)) || ',&#xA;'"/>
     </xsl:if>
-    <xsl:value-of select="'  toc: ' || (contains(@class, ' map/map ') and not(contains(@class, ' bookmap/bookmap '))) || ',&#xA;'"/>
+    <xsl:value-of select="'  toc: ' || (contains-token(@class, 'map/map') and not(contains-token(@class, 'bookmap/bookmap'))) || ',&#xA;'"/>
     <xsl:text>)&#xA;&#xA;</xsl:text>
   </xsl:template>
 
