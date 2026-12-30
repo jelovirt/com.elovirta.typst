@@ -78,8 +78,13 @@
     <xsl:if test="exists($region)">
       <xsl:value-of select="'  region: ' || typ:string(upper-case($region)) || ',&#xA;'"/>
     </xsl:if>
-    <xsl:value-of select="'  toc: ' || (contains-token(@class, 'map/map') and not(contains-token(@class, 'bookmap/bookmap'))) || ',&#xA;'"/>
+    <xsl:variable name="is-bookmap" select="contains-token(@class, 'bookmap/bookmap')" as="xs:boolean"/>
+    <xsl:value-of select="'  bookmap: ' || $is-bookmap || ',&#xA;'"/>
     <xsl:text>)&#xA;&#xA;</xsl:text>
+    <!-- A bookmap sets the position of the table of contents itself -->
+    <xsl:if test="contains-token(@class, 'map/map') and not($is-bookmap)">
+      <xsl:text>#table-of-contents()&#xA;&#xA;</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <!-- Text content without content that isn't output, such as index terms -->

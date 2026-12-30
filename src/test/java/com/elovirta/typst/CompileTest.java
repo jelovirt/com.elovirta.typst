@@ -2,7 +2,6 @@ package com.elovirta.typst;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -53,18 +52,6 @@ class CompileTest {
 
   @ParameterizedTest
   @MethodSource("fixtures")
-  void compilesWithBriefContents(Path fixture) throws Exception {
-    assertCompiles(fixture, withSettings("(brief-contents-depth: 1)"));
-  }
-
-  @ParameterizedTest
-  @MethodSource("fixtures")
-  void compilesWithLimitedContents(Path fixture) throws Exception {
-    assertCompiles(fixture, withSettings("(contents-depth: 1)"));
-  }
-
-  @ParameterizedTest
-  @MethodSource("fixtures")
   void compilesWithDraftsAndTaskTitles(Path fixture) throws Exception {
     assertCompiles(fixture, Files.readString(TEMPLATE), Map.of("args.draft", "yes", "args.gen.task.lbl", "YES"));
     if (fixture.endsWith("elements.xml")) {
@@ -75,43 +62,26 @@ class CompileTest {
     }
   }
 
-  @ParameterizedTest
-  @MethodSource("fixtures")
-  void compilesWithoutCodeLineBreaks(Path fixture) throws Exception {
-    assertCompiles(fixture, withSettings("(code-line-breaks: false)"));
-  }
-
-  /** Changes nearly all settings, because a setting that has its default value can hide an error. */
+  /** Changes nearly everything that a template can change, because a default can hide an error. */
   @ParameterizedTest
   @MethodSource("fixtures")
   void compilesWithTheme(Path fixture) throws Exception {
-    assertCompiles(fixture, withTheme("(:)"));
+    assertCompiles(fixture, Files.readString(Path.of("src/test/resources/theme.typ")));
   }
 
   @ParameterizedTest
   @MethodSource("fixtures")
-  void compilesWithThemeVariants(Path fixture) throws Exception {
-    assertCompiles(
-      fixture,
-      withTheme(
-        """
-        (mirror-margins: false, page-landscape: true, page-columns: 2, definition-list-layout: "table")"""
-      )
-    );
-  }
-
-  @ParameterizedTest
-  @MethodSource("fixtures")
-  void compilesWithExtraRules(Path fixture) throws Exception {
-    var rules =
+  void compilesWithOtherOptions(Path fixture) throws Exception {
+    var options =
       """
-      #let base-document-template = document-template
-      #let document-template(..args, body) = base-document-template(..args, {
-        set table(fill: (_, y) => if y == 0 { luma(230) })
+      #let theme(body) = {
+        set page(columns: 2, flipped: true, margin: auto)
         body
-      })
+      }
+      #let document-template = document-template.with(theme: theme, code-line-breaks: false)
+      #let index-list = index-list.with(columns: 1)
       """;
-    assertCompiles(fixture, Files.readString(TEMPLATE) + rules);
+    assertCompiles(fixture, Files.readString(TEMPLATE) + options);
   }
 
   static Stream<Arguments> examples() throws IOException {
@@ -130,20 +100,12 @@ class CompileTest {
 
   @ParameterizedTest
   @ValueSource(booleans = { true, false })
-  void numbersTitles(boolean isBookmap) throws Exception {
+  void numbersHeadingsAndFigures(boolean isBookmap) throws Exception {
     assumeTrue(isTypstInstalled(), "typst is not on PATH");
-    var typ = temp.resolve("title-content.typ");
-    Files.copy(Path.of("src/test/resources/title-content.typ"), typ);
+    var typ = temp.resolve("numbers.typ");
+    Files.copy(Path.of("src/test/resources/numbers.typ"), typ);
     writeTemplate(temp, Files.readString(TEMPLATE));
     assertTypstCompiles(typ, "--input", "bookmap=" + isBookmap);
-  }
-
-  @Test
-  void reportsUnknownSetting() throws Exception {
-    assumeTrue(isTypstInstalled(), "typst is not on PATH");
-    writeTemplate(temp, withSettings("(page-sise: (paper: \"a5\"))"));
-    assertNotEquals(0, compile(temp.resolve("template.typ")));
-    assertTrue(read(temp.resolve("typst.log").toFile()).contains("unknown setting: page-sise"));
   }
 
   @ParameterizedTest
@@ -161,7 +123,7 @@ class CompileTest {
       typ,
       """
       #import "template.typ": *
-      #show: document-template.with(toc: false)
+      #show: document-template
       #raw("%s", %s)
       """.formatted(code, block)
     );
@@ -207,23 +169,9 @@ class CompileTest {
     assertTypstCompiles(typ);
   }
 
-  /** Gets the default template with a dictionary of settings, as a Typst expression. */
-  private static String withSettings(String settings) throws IOException {
-    var template = Files.readString(TEMPLATE);
-    var changed = template.replace("configure((:))", "configure(%s)".formatted(settings));
-    assertNotEquals(template, changed, "call of configure not found in template");
-    return changed;
-  }
-
-  private static String withTheme(String variant) throws IOException {
-    return "#import \"theme-settings.typ\": settings\n" + withSettings("settings + " + variant);
-  }
-
   private static void writeTemplate(Path directory, String template) throws IOException {
     Files.writeString(directory.resolve("template.typ"), template);
-    for (var file : List.of(Path.of("resources/base.typ"), Path.of("src/test/resources/theme-settings.typ"))) {
-      Files.copy(file, directory.resolve(file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
-    }
+    Files.copy(Path.of("resources/base.typ"), directory.resolve("base.typ"), StandardCopyOption.REPLACE_EXISTING);
   }
 
   private void assertCompiles(Path fixture, String template) throws Exception {
@@ -240,20 +188,17 @@ class CompileTest {
   }
 
   private void assertTypstCompiles(Path typ, String... options) throws Exception {
-    var exit = compile(typ, options);
-    assertEquals(0, exit, () -> read(temp.resolve("typst.log").toFile()) + "\n" + read(typ.toFile()));
-  }
-
-  /** Returns the exit code of Typst, and writes its messages to {@code typst.log}. */
-  private int compile(Path typ, String... options) throws Exception {
+    var log = temp.resolve("typst.log").toFile();
     var command = new ArrayList<>(List.of("typst", "compile", "--font-path", "resources/fonts"));
     command.addAll(List.of(options));
     command.addAll(List.of(typ.toString(), temp.resolve("document.pdf").toString()));
-    return new ProcessBuilder(command)
+    var exit = new ProcessBuilder(command)
       .redirectErrorStream(true)
-      .redirectOutput(temp.resolve("typst.log").toFile())
+      .redirectOutput(log)
       .start()
       .waitFor();
+
+    assertEquals(0, exit, () -> read(log) + "\n" + read(typ.toFile()));
   }
 
   private static void convert(Path merged, Path typ, Map<String, String> parameters) throws SaxonApiException {

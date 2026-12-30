@@ -35,111 +35,130 @@ dita --input=book.ditamap --format=typst
 
 ## Change the layout
 
-Two files control the layout:
+The layout is a Typst template. You change it with ordinary Typst `set` and `show` rules.
 
-- `resources/template.typ` is the template. It has the settings that differ from the defaults.
-- `resources/base.typ` has the default settings and the functions that apply them. The plug-in copies it next to the template, so any template can import it.
-
-Copy `resources/template.typ`, add settings to the call of `configure` in the copy, and set `typst.template` to it:
+1. Copy `resources/template.typ`.
+2. Add rules to the `theme` function in the copy.
+3. Set `typst.template` to the copy.
 
 ```typst
-#let (
-  // … names of functions
-) = configure((
-  page-size: (paper: "us-letter"),
-  styles: (
-    h1: (text: (size: 22pt, fill: navy), block: (below: 12pt)),
-    cmdname: (text: (weight: "bold")),
-  ),
-))
+#import "base.typ": *
+
+#let theme(body) = {
+  set page(paper: "us-letter", margin: (inside: 3cm, outside: 2cm, y: 2.5cm))
+  set text(font: "New Computer Modern", size: 10pt)
+  set heading(numbering: topic-number)
+  show heading.where(level: 1): set text(size: 22pt, fill: navy)
+  show raw.where(block: true): set block(fill: luma(240))
+  show <dita:uicontrol>: set text(fill: navy)
+  body
+}
+
+#let document-template = document-template.with(theme: theme, chapter-start: "odd")
 ```
 
-For all settings, see `default-settings` in `base.typ`. A style has the arguments of Typst functions, grouped by function, and adds to the default style.
+The default look and all functions are in `resources/base.typ`. The plug-in copies it next to the template. Rules in `theme` have precedence over the defaults.
 
-For complete templates, see [Example templates](docs/examples/README.md).
+For complete templates, see [Example templates](docs/examples/README.md). If you have a theme file for the `com.elovirta.pdf` plug-in, see [Mapping from PDF theme files](docs/theme-mapping.md).
 
-If you have a theme file for the `com.elovirta.pdf` plug-in, see [Mapping from PDF theme files](docs/theme-mapping.md).
-
-To limit the table of contents, set `contents-depth` to the number of heading levels to show. The default is `12`.
-
-To add a brief table of contents before the full one, set `brief-contents-depth` to the number of heading levels to show, such as `1` or `2`. To change or translate its title, set `brief-contents-title`.
-
-Other settings:
-
-| Setting | Description | Default |
-|---|---|---|
-| `page-size`, `page-landscape`, `page-margin`, `mirror-margins` | Page size, orientation, and margins | A4, `false`, `2.5cm`, `false` |
-| `page-columns`, `index-columns`, `column-gap` | Columns | `1`, `2`, `4%` |
-| `header`, `footer` | Content and style of the header and the footer, also separately for odd and even pages | Title, page number |
-| `body-indent` | Distance of the text from the headings | `0pt` |
-| `chapter-start` | Page on which a chapter starts: `"odd"`, `"even"`, or `none` for the next page | `none` |
-| `title-numbering-depth` | Number of heading levels that have numbers | `0` |
-| `figure-caption-position`, `table-caption-position` | Position of captions | `bottom`, `top` |
-| `list-markers`, `enum-formats` | Bullets and number formats by list level | `•`, `‣`, `–`, and `1.`, `a.`, `i.` |
-| `definition-list-layout` | `"inline"`, `"stacked"`, or `"table"` | `"inline"` |
-| `link-urls` | Addresses after the text of external links | `false` |
-| `code-line-numbers` | Line numbers in all code blocks | `false` |
-| `chapter-labels` | Labels such as "Chapter 1" for chapters, appendices, and parts of a bookmap | `true` |
-| `chapter-contents`, `chapter-contents-depth`, `chapter-contents-title` | List of topics at the start of a chapter, its number of levels, and its title | `false`, `1`, `[Topics:]` |
-| `page-references` | Page numbers in cross-references that have generated text, and in related links | `true` |
-| `table-stroke` | Lines between table cells | `0.5pt + luma(150)` |
-
-Long lines of code break with an arrow at the end of the line. To turn this off, set `code-line-breaks` to `false`. The arrow comes from the font in `resources/fonts`. To compile the kept source yourself, use `typst compile --font-path fonts document.typ`.
+To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watch --font-path fonts document.typ` in the `typst` directory.
 
 The plug-in copies only the template and `base.typ`, so the template cannot import other local files.
 
-To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watch document.typ` in the `typst` directory.
+### Style DITA elements
 
-### Number titles
+Most elements are ordinary Typst elements, such as `heading`, `list`, `enum`, `terms`, `table`, `figure`, `raw`, `strong`, and `link`. Others have a label, which is `dita:` and the element name:
 
-To number topics, set `title-numbering-depth`. Chapters then keep labels such as "Chapter 1". To change the format of titles, set `content` in their styles. It is a function that gets the fields `title`, `number`, and `label`:
+| Label | Element |
+|---|---|
+| `<dita:uicontrol>`, `<dita:codeph>`, `<dita:term>`, … | Text of the element with the same name, in the DITA programming, software, UI, XML mention, and markup domains, and `term`, `cite`, `u`, `line-through`, `overline`, and `tt` |
+| `<dita:shortdesc>` | Short description |
+| `<dita:note>`, `<dita:note-label>` | Notes, and their labels |
+| `<dita:table-header>` | Content of table header cells |
+
+Section titles are headings that are not in the table of contents: `heading.where(outlined: false)`. To style the title of the table of contents separately, add the rule inside a rule for `outline`:
 
 ```typst
-#let numbered = (content: it => if it.number == none { it.title } else [#it.number #it.title])
-
-// … in the call of configure
-styles: (
-  h1: numbered, h2: numbered, h3: numbered,
-  toc-1: numbered, toc-2: numbered, toc-3: numbered,
-  part: (content: it => [#it.label: #it.title]),
-)
+show outline: it => {
+  show heading: set text(fill: red)
+  it
+}
 ```
 
-For example, the title of a chapter is then "1 Install" instead of "Chapter 1" and "Install" on separate lines, and its topics are "1.1 Windows" and "1.2 Linux". The styles `chapter`, `part`, and `appendix` replace `content` of the heading level. The styles `toc-chapter`, `toc-part`, and `toc-appendix` do the same in the table of contents.
+### Parameters of the document template
 
-### Add Typst rules
+| Parameter | Description | Default |
+|---|---|---|
+| `theme` | Function that has the `set` and `show` rules | No rules |
+| `title-page` | Function that draws the title page | `title-page` |
+| `chapter-title`, `chapter-prefix` | Functions for the title of a chapter, appendix, or part, and for the text before it in the table of contents | "Chapter 1" above the title, "Chapter 1: " |
+| `chapter-start` | Page on which chapters start: `"odd"`, `"even"`, or `none` for the next page. Pages that this adds are blank. | `none` |
+| `restart-figures` | Whether the numbers of figures and tables start from 1 in each chapter | `false` |
+| `code-font` | Font for code. Don't set the font with a rule for `raw`, because the arrows at line breaks need a font of their own. | `"DejaVu Sans Mono"` |
+| `code-line-breaks` | Whether long lines of code break, with an arrow at the end of the line | `true` |
+| `change-bar-position` | Distance of change bars from the left edge of the page | `1.8cm` |
 
-If there is no setting for a change, wrap `document-template` at the end of the template:
+### Number titles, figures, and pages
 
 ```typst
-#let base-document-template = document-template
-#let document-template(..args, body) = base-document-template(..args, {
-  set table(fill: (_, y) => if y == 0 { luma(230) })
+#let theme(body) = {
+  // Topics: 1.2.3
+  set heading(numbering: topic-number)
+  // Figures and tables: 2-1
+  set figure(numbering: chapter-figure-number)
+  // Front matter: i, ii, iii
+  set page(numbering: "i")
   body
+}
+
+#let document-template = document-template.with(
+  theme: theme,
+  restart-figures: true,
+  // "1. Install" instead of "Chapter 1" and "Install" on separate lines
+  chapter-title: it => [#it.number. #it.title],
+  chapter-prefix: it => [#it.number. ],
+)
+// Page 1 is the first page of the first chapter or part
+#let main-matter = main-matter.with(numbering: "1")
+```
+
+The argument of `chapter-title` and `chapter-prefix` has the fields `title`, `number`, `label`, such as "Chapter 1", and `kind`, which is `"chapter"`, `"appendix"`, or `"part"`.
+
+### Headers and footers
+
+Set `header` and `footer` of `page`. The function `running-fields` returns the titles and numbers for the current page. The comments in `base.typ` list all fields.
+
+```typst
+set page(header: context {
+  let fields = running-fields()
+  if calc.odd(here().page()) { align(end, fields.chapter) } else { fields.title }
 })
 ```
 
 ### Functions of a template
 
-Generated documents call these functions, so a template must define all of them. `configure` returns the default versions. To replace one, define it again after the call.
+Generated documents call these functions. All of them are in `base.typ`, so a template that imports it needs to define only those that it changes. To change a parameter, use `with`, for example `#let index-list = index-list.with(columns: 3)`. To replace a function, define it.
 
-| Function | Used for |
-|---|---|
-| `document-template(title, subtitle, authors, lang, region, toc, body)` | Whole document, in a show rule |
-| `table-of-contents()`, `list-of-figures(title)`, `list-of-tables(title)` | Table of contents, and lists in a bookmap |
-| `index-list(title, see, see-also, groups)` | Index. The comments in `base.typ` describe `groups`. |
-| `chapter-label(kind, number, label)` | Labels of chapters, appendices, and parts, such as "Chapter 1" |
-| `inline-element(name, body)`, `block-element(name, body)` | Text and paragraphs of a DITA element that can have a style, such as `uicontrol` or `shortdesc` |
-| `menu-separator()` | Text between the items of a `menucascade` |
-| `note(type, label, body)` | Notes |
-| `flag(color, background, style, bar, block, body)` | Content with DITAVAL flags. `document-template` draws the change bars. |
-| `display(scale, frame, landscape, body)` | Content with display attributes, such as `scale` |
-| `numbered-code(code, lang)` | Code blocks with line numbers |
-| `page-reference(target, before, after)` | Page numbers in cross-references |
-| `table-rules(..sides)` | Borders of table cells, if the table sets its borders |
-| `header-cell(body)` | Content of table header cells |
-| `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
-| `inline-image(sized: false, body)` | Images in a line of text, such as icons. By default, icons are not higher than the text, unless the source sets the size. To change this, set `icon-height` and `icon-padding`. |
+| Function | Used for | Parameters for templates |
+|---|---|---|
+| `document-template` | Whole document, in a show rule | See above |
+| `main-matter` | Content from the first chapter or part of a bookmap, in a show rule | `numbering` |
+| `table-of-contents` | Table of contents | `brief-depth`, `brief-title` for a brief table of contents before the full one |
+| `list-of-figures`, `list-of-tables` | Lists in a bookmap | |
+| `chapter-contents` | List of topics at the start of a chapter. The default is empty. To add it, use `#let chapter-contents = topics-in-chapter`. | `topics-in-chapter` has `title`, `depth` |
+| `chapter-label` | Label of a chapter, an appendix, or a part | |
+| `index-list` | Index | `columns` |
+| `inline-element`, `block-element` | DITA elements that have a label | |
+| `menu-separator` | Text between the items of a `menucascade` | |
+| `note` | Notes | `color`, a function that gets the type |
+| `flag` | Content with DITAVAL flags. `document-template` draws the change bars. | |
+| `display` | Content with display attributes, such as `scale` | |
+| `numbered-code` | Code blocks with line numbers | |
+| `page-reference` | Page numbers in cross-references. To remove them, use `#let page-reference(..args) = none`. | |
+| `table-rules` | Borders of table cells, if the table sets its borders | `stroke` |
+| `header-cell` | Content of table header cells | |
+| `dita-image` | Images | |
+| `inline-image` | Images in a line of text, such as icons. Icons are not higher than the text, unless the source sets the size. | `max-height`, `padding` |
 
 ## Limitations
 
@@ -220,7 +239,7 @@ The Typst markup has an invisible marker for each index term. The template funct
 
 1. Add a scenario to `test/topic2model.xspec`, and a template to `xsl/topic2model.xsl` that converts the DITA element to a model element.
 2. If the model element is new, add a scenario to `test/model2typ.xspec`, and a template to `xsl/model2typ.xsl` that writes the Typst markup. Add new block elements to the `typ:is-block` function.
-3. To let the template style the element, set `role` on the model element to the element name, and if it needs a default style, add the name to `styles` in `resources/base.typ`.
+3. To let templates style the element, set `role` on the model element to the element name. The Typst markup then has the label `<dita:name>`. If the element needs a default look, add a rule to `default-theme` in `resources/base.typ`.
 4. Add the element to a topic in `test/dita/elements`, publish `elements.ditamap`, and check the PDF. To compare, publish it with `--format=pdf`.
 
 See the [Typst reference](https://typst.app/docs/reference/) for the markup.

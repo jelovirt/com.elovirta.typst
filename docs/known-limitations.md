@@ -61,17 +61,17 @@
 - A table with `orient="land"` inside other content, such as a list item, does not continue on the next page. Other landscape tables are on their own pages.
 - Alignment on a character (`char` and `charoff`) is not supported.
 - Long inline code breaks only after punctuation and before uppercase letters. A longer word can run into the margin.
-- Code that is copied from the PDF can contain invisible soft hyphens, if the code line is too long for the page or the inline code has more than 20 characters. To prevent this, set `code-line-breaks` to `false` in the template.
+- Code that is copied from the PDF can contain invisible soft hyphens, if the code line is too long for the page or the inline code has more than 20 characters. To prevent this, set the `code-line-breaks` parameter of `document-template` to `false`.
 - A code block in a figure does not continue on the next page, which can leave a gap at the end of a page.
 
 ## Layout and language
 
-- By default, headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1". To add section numbers, set `title-numbering-depth` in the template.
+- By default, headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1". To add section numbers, see [Number titles, figures, and pages](../README.md#number-titles-figures-and-pages).
 - A cross-reference has a page number only if DITA-OT generated its text. All related links have page numbers.
 - The title page shows only the title, subtitle, and authors. Other book metadata, such as the publisher, is left out.
 - PDF themes and customizations for the `pdf` transformation type have no effect. Use a [Typst template](../README.md#change-the-layout) instead. For theme files, see [Mapping from PDF theme files](theme-mapping.md).
 - Lists of figures and tables have the titles "Figure" and "Table" in the document language.
-- The titles of the brief table of contents and of the topic list of a chapter are not translated. Set `brief-contents-title` and `chapter-contents-title` in the template.
+- The titles of the brief table of contents and of the topic list of a chapter are not translated. Set `brief-title` of `table-of-contents` and `title` of `topics-in-chapter` in the template.
 - The default fonts don't include all writing systems. For others, such as Arabic or Japanese, Typst uses the fonts on the computer, so the result can vary. To choose the fonts, change the template.
 
 ## Tested versions
