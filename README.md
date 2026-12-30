@@ -134,7 +134,7 @@ To test the whole process, publish the source files in `test/dita`:
 | 6 | `xsl/model2typ.xsl` | Typst markup |
 | 7 | `typst compile` | PDF |
 
-Elements of the model are in the `com.elovirta.typst` namespace, with the prefix `typ`, such as `typ:strong`. DITA elements have no namespace.
+Elements of the model are in the `com.elovirta.typst` namespace, with the prefix `typ`, such as `typ:strong`. DITA elements have no namespace. `xsl/model2typ.xsl` reads only the model, so its paths have no prefix (`xpath-default-namespace`). Other stylesheets read both, so they use the prefix.
 
 MathML support has three parts:
 

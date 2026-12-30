@@ -3,18 +3,19 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
                 exclude-result-prefixes="xs typ"
+                xpath-default-namespace="com.elovirta.typst"
                 version="3.0">
 
   <xsl:output method="text"/>
 
-  <xsl:key name="typ:target" match="*[@label][not(self::typ:link | self::typ:ref)]" use="@label"/>
-  <xsl:key name="typ:reference" match="typ:link[@label] | typ:ref[@label]" use="@label"/>
+  <xsl:key name="typ:target" match="*[@label][not(self::link | self::ref)]" use="@label"/>
+  <xsl:key name="typ:reference" match="link[@label] | ref[@label]" use="@label"/>
 
   <xsl:template match="/">
     <xsl:apply-templates select="*"/>
   </xsl:template>
 
-  <xsl:template match="typ:document">
+  <xsl:template match="document">
     <xsl:call-template name="blocks"/>
     <xsl:text>&#xA;</xsl:text>
   </xsl:template>
@@ -23,11 +24,10 @@
 
   <xsl:function name="typ:is-block" as="xs:boolean">
     <xsl:param name="node" as="node()"/>
-    <xsl:sequence select="exists($node[self::typ:par | self::typ:heading | self::typ:figure | self::typ:list | self::typ:enum |
-                                       self::typ:terms | self::typ:note | self::typ:table | self::typ:outline | self::typ:index |
-                                       self::typ:raw[@block = 'true'] | self::typ:quote[@block = 'true'] |
-                                       self::typ:image[@block = 'true'] | self::typ:flag[@block = 'true'] |
-                                       self::typ:math[@block = 'true'] | self::typ:display])"/>
+    <xsl:sequence select="exists($node[self::par | self::heading | self::figure | self::list | self::enum | self::terms |
+                                       self::note | self::table | self::outline | self::index |
+                                       self::raw[@block = 'true'] | self::quote[@block = 'true'] |
+                                       self::image[@block = 'true'] | self::flag[@block = 'true'] | self::math[@block = 'true'] | self::display])"/>
   </xsl:function>
 
   <!--
@@ -37,16 +37,16 @@
   <xsl:template name="blocks">
     <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:variable name="container" select="." as="element()"/>
-    <xsl:for-each-group select="node() except typ:attribution"
+    <xsl:for-each-group select="node() except attribution"
                         group-adjacent="if (typ:is-block(.)) then generate-id(.) else ''">
       <xsl:if test="position() ne 1">
-        <xsl:value-of select="if ($container/self::typ:item and self::*[self::typ:list | self::typ:enum])
+        <xsl:value-of select="if ($container/self::item and self::*[self::list | self::enum])
                               then '&#xA;'
                               else '&#xA;&#xA;'"/>
         <xsl:value-of select="typ:indent($indent)"/>
       </xsl:if>
       <xsl:choose>
-        <xsl:when test="(self::typ:list | self::typ:enum | self::typ:terms) and name(preceding-sibling::*[1]) = name()">
+        <xsl:when test="(self::list | self::enum | self::terms) and name(preceding-sibling::*[1]) = name()">
           <xsl:text>#block[&#xA;</xsl:text>
           <xsl:value-of select="typ:indent($indent)"/>
           <xsl:apply-templates select="."/>
@@ -63,7 +63,7 @@
 
   <!-- Write a container as a content block -->
   <xsl:template name="content-block">
-    <xsl:variable name="inline" select="count(*) le 1 and not(* except typ:par) or
+    <xsl:variable name="inline" select="count(*) le 1 and not(* except par) or
                                         not(node()[typ:is-block(.)])" as="xs:boolean"/>
     <xsl:text>[</xsl:text>
     <xsl:if test="not($inline)">
@@ -88,7 +88,7 @@
     <xsl:text>&#xA;]</xsl:text>
   </xsl:template>
 
-  <xsl:template match="typ:heading">
+  <xsl:template match="heading">
     <xsl:choose>
       <xsl:when test="@outlined = 'false'">
         <xsl:text>#heading(level: </xsl:text>
@@ -115,27 +115,27 @@
     <xsl:call-template name="label"/>
   </xsl:template>
 
-  <xsl:template match="typ:par">
+  <xsl:template match="par">
     <xsl:call-template name="anchor"/>
     <xsl:apply-templates/>
   </xsl:template>
 
-  <xsl:template match="typ:figure">
+  <xsl:template match="figure">
     <xsl:text>#figure(kind: </xsl:text>
     <xsl:value-of select="@kind"/>
-    <xsl:if test="typ:caption">
+    <xsl:if test="caption">
       <xsl:text>, caption: [</xsl:text>
-      <xsl:apply-templates select="typ:caption/node()"/>
+      <xsl:apply-templates select="caption/node()"/>
       <xsl:text>]</xsl:text>
     </xsl:if>
     <xsl:text>)</xsl:text>
-    <xsl:for-each select="typ:content">
+    <xsl:for-each select="content">
       <xsl:call-template name="body-block"/>
     </xsl:for-each>
     <xsl:call-template name="label"/>
   </xsl:template>
 
-  <xsl:template match="typ:note">
+  <xsl:template match="note">
     <xsl:text>#note(type: </xsl:text>
     <xsl:value-of select="typ:string(@type)"/>
     <xsl:text>, label: [</xsl:text>
@@ -145,9 +145,9 @@
     <xsl:call-template name="label-if-referenced"/>
   </xsl:template>
 
-  <xsl:template match="typ:quote[@block = 'true']">
+  <xsl:template match="quote[@block = 'true']">
     <xsl:text>#quote(block: true</xsl:text>
-    <xsl:for-each select="typ:attribution">
+    <xsl:for-each select="attribution">
       <xsl:text>, attribution: [</xsl:text>
       <xsl:apply-templates/>
       <xsl:text>]</xsl:text>
@@ -157,7 +157,7 @@
     <xsl:call-template name="label-if-referenced"/>
   </xsl:template>
 
-  <xsl:template match="typ:outline">
+  <xsl:template match="outline">
     <xsl:choose>
       <xsl:when test="@target = 'image'">#list-of-figures</xsl:when>
       <xsl:when test="@target = 'table'">#list-of-tables</xsl:when>
@@ -172,7 +172,7 @@
     <xsl:text>)</xsl:text>
   </xsl:template>
 
-  <xsl:template match="typ:index">
+  <xsl:template match="index">
     <xsl:text>#index-list(title: [</xsl:text>
     <xsl:value-of select="typ:escape(@title)"/>
     <xsl:text>], see: </xsl:text>
@@ -180,11 +180,11 @@
     <xsl:text>, see-also: </xsl:text>
     <xsl:value-of select="typ:string(@see-also)"/>
     <xsl:text>, (&#xA;</xsl:text>
-    <xsl:for-each select="typ:group">
+    <xsl:for-each select="group">
       <xsl:text>  (label: [</xsl:text>
       <xsl:value-of select="typ:escape(@title)"/>
       <xsl:text>], entries: (&#xA;</xsl:text>
-      <xsl:apply-templates select="typ:entry">
+      <xsl:apply-templates select="entry">
         <xsl:with-param name="indent" select="2" as="xs:integer" tunnel="yes"/>
       </xsl:apply-templates>
       <xsl:text>  )),&#xA;</xsl:text>
@@ -192,23 +192,23 @@
     <xsl:text>))</xsl:text>
   </xsl:template>
 
-  <xsl:key name="typ:index-reference" match="typ:target[@ref]" use="@ref"/>
+  <xsl:key name="typ:index-reference" match="target[@ref]" use="@ref"/>
 
-  <xsl:template match="typ:entry">
+  <xsl:template match="entry">
     <xsl:param name="indent" as="xs:integer" tunnel="yes"/>
     <xsl:value-of select="typ:indent($indent)"/>
     <xsl:text>(body: </xsl:text>
     <xsl:call-template name="index-text"/>
     <xsl:text>, keys: (</xsl:text>
-    <xsl:value-of select="typ:key/@value ! (typ:string(.) || ',')" separator=" "/>
+    <xsl:value-of select="key/@value ! (typ:string(.) || ',')" separator=" "/>
     <xsl:text>)</xsl:text>
     <xsl:if test="exists(key('typ:index-reference', @ref))">
       <xsl:text>, id: </xsl:text>
       <xsl:value-of select="typ:string(@ref)"/>
     </xsl:if>
-    <xsl:for-each select="typ:see | typ:see-also">
+    <xsl:for-each select="see | see-also">
       <xsl:value-of select="', ' || local-name() || ': ('"/>
-      <xsl:for-each select="typ:target">
+      <xsl:for-each select="target">
         <xsl:if test="position() ne 1">
           <xsl:text> </xsl:text>
         </xsl:if>
@@ -218,9 +218,9 @@
       </xsl:for-each>
       <xsl:text>)</xsl:text>
     </xsl:for-each>
-    <xsl:if test="typ:entry">
+    <xsl:if test="entry">
       <xsl:text>, entries: (&#xA;</xsl:text>
-      <xsl:apply-templates select="typ:entry">
+      <xsl:apply-templates select="entry">
         <xsl:with-param name="indent" select="$indent + 1" as="xs:integer" tunnel="yes"/>
       </xsl:apply-templates>
       <xsl:value-of select="typ:indent($indent)"/>
@@ -231,7 +231,7 @@
 
   <xsl:template name="index-text">
     <xsl:text>[</xsl:text>
-    <xsl:for-each select="typ:text">
+    <xsl:for-each select="text">
       <xsl:if test="position() ne 1">
         <xsl:text>, </xsl:text>
       </xsl:if>
@@ -240,7 +240,7 @@
     <xsl:text>]</xsl:text>
   </xsl:template>
 
-  <xsl:template match="typ:raw[@block = 'true']" priority="10">
+  <xsl:template match="raw[@block = 'true']" priority="10">
     <xsl:value-of select="if (@line-numbers) then '#numbered-code(' else '#raw('"/>
     <xsl:value-of select="typ:string(.)"/>
     <xsl:if test="not(@line-numbers)">
@@ -254,13 +254,12 @@
     <xsl:call-template name="label-if-referenced"/>
   </xsl:template>
 
-  <xsl:template match="typ:list | typ:enum | typ:terms">
+  <xsl:template match="list | enum | terms">
     <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:variable name="tight" as="xs:boolean"
-                  select="every $item in typ:item/(self::*[not(typ:description)] | typ:description)
-                          satisfies count($item/typ:par) le 1 and
-                                    empty($item/* except $item/(typ:par | typ:list | typ:enum | typ:anchor | typ:index-marker))"/>
-    <xsl:for-each select="typ:item">
+                  select="every $item in item/(self::*[not(description)] | description)
+                          satisfies count($item/par) le 1 and empty($item/* except $item/(par | list | enum | anchor | index-marker))"/>
+    <xsl:for-each select="item">
       <xsl:if test="position() ne 1">
         <xsl:value-of select="if ($tight) then '&#xA;' else '&#xA;&#xA;'"/>
         <xsl:value-of select="typ:indent($indent)"/>
@@ -271,63 +270,63 @@
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="typ:list[@marker = 'none']" priority="10">
+  <xsl:template match="list[@marker = 'none']" priority="10">
     <xsl:text>#list(marker: none, body-indent: 0pt</xsl:text>
-    <xsl:for-each select="typ:item">
+    <xsl:for-each select="item">
       <xsl:text>, </xsl:text>
       <xsl:call-template name="content-block"/>
     </xsl:for-each>
     <xsl:text>)</xsl:text>
   </xsl:template>
 
-  <xsl:template match="typ:list/typ:item">
+  <xsl:template match="list/item">
     <xsl:text>- </xsl:text>
     <xsl:call-template name="anchor"/>
     <xsl:call-template name="blocks"/>
   </xsl:template>
 
-  <xsl:template match="typ:enum/typ:item">
-    <xsl:value-of select="if (../@start and empty(preceding-sibling::typ:item)) then ../@start || '. ' else '+ '"/>
+  <xsl:template match="enum/item">
+    <xsl:value-of select="if (../@start and empty(preceding-sibling::item)) then ../@start || '. ' else '+ '"/>
     <xsl:call-template name="anchor"/>
     <xsl:call-template name="blocks"/>
   </xsl:template>
 
-  <xsl:template match="typ:terms/typ:item">
+  <xsl:template match="terms/item">
     <xsl:text>/ </xsl:text>
-    <xsl:apply-templates select="typ:term/node()"/>
+    <xsl:apply-templates select="term/node()"/>
     <xsl:text>: </xsl:text>
     <xsl:call-template name="anchor"/>
-    <xsl:for-each select="typ:description">
+    <xsl:for-each select="description">
       <xsl:call-template name="blocks"/>
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template match="typ:table">
+  <xsl:template match="table">
     <xsl:text>#table(&#xA;  columns: (</xsl:text>
     <xsl:variable name="columns" select="tokenize(@columns)" as="xs:string*"/>
     <xsl:value-of select="$columns" separator=", "/>
     <xsl:if test="count($columns) eq 1">,</xsl:if>
     <xsl:text>),&#xA;</xsl:text>
-    <xsl:if test="*/typ:row/typ:cell/@rules">
+    <xsl:if test="*/row/cell/@rules">
       <xsl:text>  stroke: none,&#xA;</xsl:text>
     </xsl:if>
-    <xsl:if test="typ:header/typ:row">
+    <xsl:if test="header/row">
       <xsl:text>  table.header(&#xA;</xsl:text>
-      <xsl:apply-templates select="typ:header/typ:row">
+      <xsl:apply-templates select="header/row">
         <xsl:with-param name="row-indent" select="2" as="xs:integer"/>
       </xsl:apply-templates>
       <xsl:text>  ),&#xA;</xsl:text>
     </xsl:if>
-    <xsl:apply-templates select="typ:body/typ:row"/>
+    <xsl:apply-templates select="body/row"/>
     <xsl:text>)</xsl:text>
     <xsl:call-template name="label-if-referenced"/>
   </xsl:template>
 
-  <xsl:template match="typ:row">
+  <xsl:template match="row">
     <xsl:param name="row-indent" select="1" as="xs:integer"/>
-    <xsl:if test="typ:cell">
+    <xsl:if test="cell">
       <xsl:value-of select="typ:indent($row-indent)"/>
-      <xsl:for-each select="typ:cell">
+      <xsl:for-each select="cell">
         <xsl:if test="position() ne 1">
           <xsl:text> </xsl:text>
         </xsl:if>
@@ -338,14 +337,14 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="typ:cell">
+  <xsl:template match="cell">
     <xsl:variable name="arguments" as="xs:string*"
                   select="(@colspan, @rowspan, @align) ! (name() || ': ' || .), @fill ! ('fill: rgb(' || typ:string(.) || ')'),
                           @rules[normalize-space()] ! ('stroke: table-rules(' || string-join(tokenize(.) ! typ:string(.), ', ') || ')')"/>
     <xsl:variable name="content">
       <!-- Typst ignores show rules for table.header in PDF output, so the template styles each header cell -->
       <xsl:if test="@rotate">rotate(-90deg, reflow: true, </xsl:if>
-      <xsl:if test="ancestor::typ:header or @header">header-cell</xsl:if>
+      <xsl:if test="ancestor::header or @header">header-cell</xsl:if>
       <xsl:call-template name="content-block"/>
       <xsl:if test="@rotate">)</xsl:if>
     </xsl:variable>
@@ -361,10 +360,10 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="typ:display">
+  <xsl:template match="display">
     <xsl:variable name="nested" as="xs:boolean"
-                  select="exists(ancestor::*[self::typ:item or self::typ:cell or self::typ:content or self::typ:note or
-                                             self::typ:quote or self::typ:flag or self::typ:display])"/>
+                  select="exists(ancestor::*[self::item or self::cell or self::content or self::note or self::quote or
+                                             self::flag or self::display])"/>
     <xsl:text>#display(</xsl:text>
     <xsl:value-of select="@scale ! ('scale: ' || . || '%'),
                           @frame ! ('frame: ' || typ:string(.)),
@@ -404,7 +403,7 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="typ:link[@label][exists(key('typ:target', @label))]" priority="10">
+  <xsl:template match="link[@label][exists(key('typ:target', @label))]" priority="10">
     <xsl:variable name="target" select="key('typ:target', @label)[1]" as="element()"/>
     <xsl:text>#link(</xsl:text>
     <xsl:value-of select="typ:label(@label)"/>
@@ -414,17 +413,17 @@
         <xsl:apply-templates/>
       </xsl:when>
       <!-- The source of an equation must not be escaped -->
-      <xsl:when test="$target[self::typ:heading or typ:caption]/descendant::typ:math">
-        <xsl:apply-templates select="$target/(self::typ:heading/node() | typ:caption/node())[not(self::typ:footnote)]"/>
+      <xsl:when test="$target[self::heading or caption]/descendant::math">
+        <xsl:apply-templates select="$target/(self::heading/node() | caption/node())[not(self::footnote)]"/>
       </xsl:when>
-      <xsl:when test="$target/self::typ:heading">
+      <xsl:when test="$target/self::heading">
         <xsl:value-of select="typ:escape($target)"/>
       </xsl:when>
-      <xsl:when test="$target/typ:term">
-        <xsl:value-of select="typ:escape($target/typ:term)"/>
+      <xsl:when test="$target/term">
+        <xsl:value-of select="typ:escape($target/term)"/>
       </xsl:when>
-      <xsl:when test="$target/typ:caption">
-        <xsl:value-of select="typ:escape($target/typ:caption)"/>
+      <xsl:when test="$target/caption">
+        <xsl:value-of select="typ:escape($target/caption)"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:value-of select="typ:escape(@label)"/>
@@ -443,11 +442,11 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="typ:link[@dest]">
+  <xsl:template match="link[@dest]">
     <xsl:text>#link(</xsl:text>
     <xsl:value-of select="typ:string(@dest)"/>
     <xsl:text>)</xsl:text>
-    <xsl:if test="normalize-space() or typ:image">
+    <xsl:if test="normalize-space() or image">
       <xsl:text>[</xsl:text>
       <xsl:apply-templates/>
       <xsl:text>]</xsl:text>
@@ -456,7 +455,7 @@
   </xsl:template>
 
   <!-- Typst writes the number of an equation in a reference -->
-  <xsl:template match="typ:link[@label][not(normalize-space())][key('typ:target', @label)[1]/self::typ:math[typ:number]]"
+  <xsl:template match="link[@label][not(normalize-space())][key('typ:target', @label)[1]/self::math[number]]"
                 priority="20">
     <xsl:text>#ref(</xsl:text>
     <xsl:value-of select="typ:label(@label)"/>
@@ -466,7 +465,7 @@
   </xsl:template>
 
   <!-- Typst stops at a link to a label that doesn't exist -->
-  <xsl:template match="typ:link">
+  <xsl:template match="link">
     <xsl:message>
       <xsl:processing-instruction name="level">WARN</xsl:processing-instruction>
       <xsl:text>Link target '</xsl:text>
@@ -477,7 +476,7 @@
   </xsl:template>
 
   <!-- Reference with a generated number, which Typst supports for figures but not for headings without numbers -->
-  <xsl:template match="typ:ref[key('typ:target', @label)[1]/self::typ:figure]">
+  <xsl:template match="ref[key('typ:target', @label)[1]/self::figure]">
     <xsl:text>#ref(</xsl:text>
     <xsl:value-of select="typ:label(@label)"/>
     <xsl:text>)</xsl:text>
@@ -485,7 +484,7 @@
     <xsl:call-template name="end-call"/>
   </xsl:template>
 
-  <xsl:template match="typ:ref">
+  <xsl:template match="ref">
     <xsl:choose>
       <xsl:when test="exists(key('typ:target', @label))">
         <xsl:text>#link(</xsl:text>
@@ -502,7 +501,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="typ:raw">
+  <xsl:template match="raw">
     <xsl:choose>
       <xsl:when test="not(string(.))"/>
       <xsl:when test="typ:has-padding(.) and not(matches(., '[`\n]'))">
@@ -519,8 +518,8 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="typ:strong | typ:emph">
-    <xsl:variable name="marker" select="if (self::typ:strong) then '*' else '_'" as="xs:string"/>
+  <xsl:template match="strong | emph">
+    <xsl:variable name="marker" select="if (self::strong) then '*' else '_'" as="xs:string"/>
     <xsl:variable name="nested" select="ancestor::*/name() = name()" as="xs:boolean"/>
     <xsl:choose>
       <xsl:when test="empty(node())"/>
@@ -538,7 +537,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="typ:strong[@hyphenate = 'false']" priority="10">
+  <xsl:template match="strong[@hyphenate = 'false']" priority="10">
     <xsl:if test="node()">
       <xsl:text>#text(hyphenate: false, strong[</xsl:text>
       <xsl:apply-templates/>
@@ -547,14 +546,14 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template match="typ:sub | typ:super | typ:underline | typ:strike | typ:overline | typ:quote">
+  <xsl:template match="sub | super | underline | strike | overline | quote">
     <xsl:call-template name="call">
       <xsl:with-param name="function" select="local-name()"/>
     </xsl:call-template>
   </xsl:template>
 
   <!-- DITAVAL flag -->
-  <xsl:template match="typ:flag">
+  <xsl:template match="flag">
     <xsl:text>#flag(</xsl:text>
     <xsl:value-of select="(@color, @background, @bar) ! (name() || ': ' || typ:string(.)),
                           @style ! ('style: (' || string-join(tokenize(.) ! (typ:string(.) || ',')) || ')'),
@@ -574,7 +573,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="typ:footnote">
+  <xsl:template match="footnote">
     <xsl:text>#footnote</xsl:text>
     <xsl:if test="@callout">
       <xsl:value-of select="'(numbering: _ => [' || typ:escape(@callout) || '])'"/>
@@ -588,16 +587,16 @@
   </xsl:template>
 
   <!-- Spaces inside the dollar signs make a block equation -->
-  <xsl:template match="typ:math">
+  <xsl:template match="math">
     <xsl:variable name="source" as="xs:string"
-                  select="if (@block = 'true') then '$ ' || typ:source || ' $' else '$' || typ:source || '$'"/>
+                  select="if (@block = 'true') then '$ ' || source || ' $' else '$' || source || '$'"/>
     <xsl:choose>
-      <xsl:when test="typ:number">
+      <xsl:when test="number">
         <xsl:text>#math.equation(block: true, numbering: </xsl:text>
         <xsl:choose>
-          <xsl:when test="typ:number/node()">
+          <xsl:when test="number/node()">
             <xsl:text>_ => [(</xsl:text>
-            <xsl:apply-templates select="typ:number/node()"/>
+            <xsl:apply-templates select="number/node()"/>
             <xsl:text>)]</xsl:text>
           </xsl:when>
           <xsl:otherwise>"(1)"</xsl:otherwise>
@@ -605,7 +604,7 @@
         <xsl:value-of select="', ' || $source || ')'"/>
         <xsl:call-template name="label-if-referenced"/>
         <!-- An equation with its own number does not use a generated one -->
-        <xsl:if test="typ:number/node()">
+        <xsl:if test="number/node()">
           <xsl:text>#counter(math.equation).update(n => n - 1)</xsl:text>
         </xsl:if>
         <xsl:call-template name="end-call"/>
@@ -617,12 +616,12 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template match="typ:anchor">
+  <xsl:template match="anchor">
     <xsl:call-template name="anchor"/>
   </xsl:template>
 
   <!-- Invisible marker that the index uses to find the page of a term -->
-  <xsl:template match="typ:index-marker">
+  <xsl:template match="index-marker">
     <xsl:text>#metadata((key: </xsl:text>
     <xsl:value-of select="typ:string(@key)"/>
     <xsl:if test="@range">
@@ -631,11 +630,11 @@
     <xsl:text>))&lt;dita-index></xsl:text>
   </xsl:template>
 
-  <xsl:template match="typ:linebreak">
+  <xsl:template match="linebreak">
     <xsl:text>\ </xsl:text>
   </xsl:template>
 
-  <xsl:template match="typ:image">
+  <xsl:template match="image">
     <xsl:variable name="image" as="xs:string">
       <xsl:value-of>
         <xsl:text>dita-image(</xsl:text>
@@ -670,7 +669,7 @@
   </xsl:template>
 
   <!-- A colon ends the term in a term list -->
-  <xsl:template match="typ:term//text()">
+  <xsl:template match="term//text()">
     <xsl:value-of select="replace(typ:escape(.), ':', '\\:')"/>
   </xsl:template>
 
