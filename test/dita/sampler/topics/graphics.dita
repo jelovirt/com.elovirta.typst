@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="graphics">
+  <title>Image maps, SVG, and objects</title>
+  <body>
+    <section>
+      <title>Image map</title>
+      <p>An <xmlelement>imagemap</xmlelement> defines clickable areas. Its links are often listed with the image in print.</p>
+      <imagemap>
+        <image href="../images/panel.svg"><alt>Control panel</alt></image>
+        <area><shape>circle</shape><coords>40,50,24</coords><xref href="#graphics/sec-object" format="dita">Power button</xref></area>
+        <area><shape>rect</shape><coords>80,22,170,78</coords><xref href="https://www.example.com/display" scope="external" format="html">Display</xref></area>
+        <area><shape>circle</shape><coords>205,32,12</coords><xref href="https://www.example.com/steam" scope="external" format="html">Steam button</xref></area>
+      </imagemap>
+    </section>
+    <section>
+      <title>SVG containers</title>
+      <p>An <xmlelement>svg-container</xmlelement> can point to a drawing with <xmlelement>svgref</xmlelement>:</p>
+      <p><svg-container><svgref href="../images/machine.svg"/></svg-container></p>
+      <p>It can also hold the drawing itself:</p>
+      <p><svg-container><svg:svg xmlns:svg="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60"><svg:rect x="2" y="2" width="116" height="56" rx="8" fill="#dde6ea" stroke="#2f4858"/><svg:circle cx="30" cy="30" r="16" fill="#e07a5f"/><svg:rect x="60" y="20" width="44" height="20" fill="#2f4858"/></svg:svg></svg-container></p>
+    </section>
+    <section id="sec-object">
+      <title>Objects</title>
+      <p>An <xmlelement>object</xmlelement> element embeds media. Print output can only describe it or link to it.</p>
+      <object data="https://www.example.com/media/descaling.mp4" type="video/mp4" width="320" height="180">
+        <desc>Video: descaling the Aroma 300 in four steps.</desc>
+        <longdescref href="https://www.example.com/media/descaling-transcript" scope="external" format="html"/>
+        <param name="autoplay" value="false"/>
+        <param name="controls" value="true"/>
+      </object>
+    </section>
+  </body>
+</topic>

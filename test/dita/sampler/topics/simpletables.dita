@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="simpletables">
+  <title>Simple tables</title>
+  <body>
+    <p>A <xmlelement>simpletable</xmlelement> has a header row, <xmlelement>sthead</xmlelement>, and body rows, <xmlelement>strow</xmlelement>, with <xmlelement>stentry</xmlelement> cells.</p>
+    <simpletable relcolwidth="1* 3* 2*" keycol="1">
+      <sthead><stentry>Code</stentry><stentry>Cause</stentry><stentry>Action</stentry></sthead>
+      <strow><stentry>E01</stentry><stentry>The water tank is empty or not seated correctly.</stentry><stentry>Fill and reseat the tank.</stentry></strow>
+      <strow><stentry>E02</stentry><stentry>The drip tray is full.</stentry><stentry>Empty the tray.</stentry></strow>
+      <strow><stentry>E03</stentry><stentry>The bean hopper is empty.</stentry><stentry>Add beans.</stentry></strow>
+    </simpletable>
+    <p>A simple table without a header row:</p>
+    <simpletable>
+      <strow><stentry>Capacity</stentry><stentry>1.8 litres</stentry></strow>
+      <strow><stentry>Power</stentry><stentry>1450 W</stentry></strow>
+    </simpletable>
+  </body>
+</topic>

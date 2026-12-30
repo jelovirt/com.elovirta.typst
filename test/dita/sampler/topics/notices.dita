@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="notices">
+  <title>Notices</title>
+  <body>
+    <p>This book is a typographic test publication. The Larkspur Aroma 300 and Aroma 500 coffee machines, Larkspur Appliances, and every person named in this book are fictional.</p>
+    <p>You may copy the text of this book to test a publishing tool. No warranty is given for the accuracy of any brewing advice.</p>
+    <p>For corrections, visit <xref href="https://www.example.com/sampler/errata" scope="external" format="html">www.example.com/sampler/errata</xref>.</p>
+  </body>
+</topic>

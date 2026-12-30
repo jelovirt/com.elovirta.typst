@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="simple-lists">
+  <title>Unordered, ordered, and simple lists</title>
+  <body>
+    <p>An unordered list uses <xmlelement>ul</xmlelement>. The accessories in the box are:</p>
+    <ul>
+      <li>Two filter baskets, one for a single shot and one for a double shot</li>
+      <li>A tamper</li>
+      <li id="li-brush">A cleaning brush</li>
+    </ul>
+    <p>An ordered list uses <xmlelement>ol</xmlelement>. To prepare the machine:</p>
+    <ol>
+      <li>Place the machine on a level surface.</li>
+      <li id="li-fill">Fill the tank with cold water.</li>
+      <li>Plug in the power cord.</li>
+      <li>Switch on the machine.</li>
+    </ol>
+    <p>A simple list uses <xmlelement>sl</xmlelement> and <xmlelement>sli</xmlelement>, and has no markers:</p>
+    <sl>
+      <sli>Width: 28 cm</sli>
+      <sli>Depth: 34 cm</sli>
+      <sli>Height: 37 cm</sli>
+    </sl>
+    <p>A list with more than nine items tests the alignment of numbers:</p>
+    <ol>
+      <li>Weigh.</li><li>Grind.</li><li>Distribute.</li><li>Tamp.</li><li>Wipe.</li><li>Flush.</li><li>Lock.</li><li>Brew.</li><li>Stop.</li><li>Taste.</li><li>Adjust.</li>
+    </ol>
+  </body>
+</topic>

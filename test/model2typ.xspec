@@ -23,7 +23,7 @@
   </x:scenario>
   <x:scenario label="figure without caption">
     <x:context><typ:figure kind="image"><typ:content><typ:par>Text</typ:par></typ:content></typ:figure></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image)[&#xA;Text&#xA;]'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, numbering: none, outlined: false)[&#xA;Text&#xA;]'"/>
   </x:scenario>
   <x:scenario label="list">
     <x:context><typ:list><typ:item><typ:par>One</typ:par></typ:item><typ:item><typ:par>Two</typ:par></typ:item></typ:list></x:context>
@@ -232,6 +232,10 @@
   <x:scenario label="reference to a figure">
     <x:context><typ:document><typ:figure kind="image" label="f"><typ:caption>C</typ:caption><typ:content><typ:par>A</typ:par></typ:content></typ:figure><typ:par>See <typ:ref label="f"/>.</typ:par></typ:document></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, caption: [C])[&#xA;A&#xA;] &lt;f&gt;&#xA;&#xA;See #ref(&lt;f&gt;).&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="reference to a figure without caption">
+    <x:context><typ:document><typ:figure kind="image" label="f"><typ:content><typ:par>A</typ:par></typ:content></typ:figure><typ:par>See <typ:ref label="f">B</typ:ref>.</typ:par></typ:document></x:context>
+    <x:expect label="link" test="ends-with(string-join($x:result), '&#xA;] &lt;f&gt;&#xA;&#xA;See #link(&lt;f&gt;)[B].&#xA;')"/>
   </x:scenario>
   <x:scenario label="anchor for a linked item">
     <x:context><typ:document><typ:list><typ:item label="i"><typ:par>A</typ:par></typ:item></typ:list><typ:par><typ:link label="i">Text</typ:link></typ:par></typ:document></x:context>

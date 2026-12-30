@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="flag-filter">
+  <title>Platform filter: italics</title>
+  <body>
+    <p>This paragraph is not flagged, so that you can compare it with the content that follows.</p>
+    <p platform="filter">This whole paragraph is flagged. Rinse the portafilter after each use and dry it before you add fresh grounds.</p>
+    <p>In this sentence, <ph platform="filter">only this phrase is flagged</ph>, and the rest is normal.</p>
+    <ul>
+      <li>An ordinary list item</li>
+      <li platform="filter">A flagged list item</li>
+      <li>Another ordinary list item</li>
+    </ul>
+    <table>
+      <title>A table with a flagged row</title>
+      <tgroup cols="2">
+        <thead><row><entry>Part</entry><entry>Interval</entry></row></thead>
+        <tbody>
+          <row><entry>Drip tray</entry><entry>Daily</entry></row>
+          <row platform="filter"><entry>Brew group</entry><entry>Weekly</entry></row>
+          <row><entry>Water filter</entry><entry>Every two months</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <p>A flagged image:</p>
+    <image href="../images/cup.svg" placement="break" platform="filter"><alt>Cup</alt></image>
+    <codeblock platform="filter">brewctl clean --group</codeblock>
+    <section platform="filter">
+      <title>A flagged section</title>
+      <p>Everything in this section carries the flag, including this paragraph and the list below.</p>
+      <ol><li>Flush.</li><li>Wipe.</li></ol>
+    </section>
+  </body>
+</topic>

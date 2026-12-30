@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="code-blocks">
+  <title>Code blocks</title>
+  <body>
+    <p>A Java class with syntax highlighting and line numbers:</p>
+    <codeblock outputclass="language-java show-line-numbers">/** A grinder with a fixed burr size. */
+public final class Grinder {
+    private static final int MAX_GRAMS = 22;
+
+    public double grind(int grams) {
+        if (grams &lt;= 0 || grams &gt; MAX_GRAMS) {
+            throw new IllegalArgumentException("Dose out of range: " + grams);
+        }
+        return grams * 0.99; // a little stays in the burrs
+    }
+}</codeblock>
+    <p>An XML recipe:</p>
+    <codeblock outputclass="language-xml">&lt;recipe name="Flat white"&gt;
+  &lt;!-- two short shots --&gt;
+  &lt;shot volume="30" unit="ml"/&gt;
+  &lt;milk volume="130" unit="ml" foam="thin"/&gt;
+&lt;/recipe&gt;</codeblock>
+    <p>A JSON profile:</p>
+    <codeblock outputclass="language-json">{
+  "name": "morning",
+  "temperature": 93,
+  "preinfusion": true,
+  "drinks": ["espresso", "lungo"]
+}</codeblock>
+    <p>A line that is wider than the page:</p>
+    <codeblock>brewctl brew --drink espresso --strength 4 --temperature 93 --volume 36 --preinfusion 4 --cups 2 --profile /home/example/.config/brewctl/profiles/very-long-profile-name-for-testing.conf</codeblock>
+    <p>A <xmlelement>coderef</xmlelement> element includes a file:</p>
+    <codeblock outputclass="language-java show-line-numbers"><coderef href="BrewTimer.java"/></codeblock>
+  </body>
+</topic>

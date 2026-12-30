@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="index-ranges">
+  <title>Page ranges</title>
+  <body>
+    <p>The range that started in the previous topic ends here, so the index shows a span of pages for <q>maintenance</q>.<indexterm end="range-maintenance"/><indexterm>espresso<indexterm>extraction time</indexterm></indexterm></p>
+  </body>
+</topic>

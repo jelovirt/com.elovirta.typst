@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="table-frames">
+  <title>Table frames and rules</title>
+  <body>
+    <p>The <xmlatt>frame</xmlatt> attribute controls the outer border of a table, and <xmlatt>colsep</xmlatt> and <xmlatt>rowsep</xmlatt> control the inner rules.</p>
+    <table frame="all" colsep="1" rowsep="1">
+      <title>Frame value all</title>
+      <tgroup cols="3">
+        <colspec colwidth="2*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Drink</entry><entry>Volume</entry><entry>Time</entry></row></thead>
+        <tbody>
+          <row><entry>Espresso</entry><entry>30 ml</entry><entry>25 s</entry></row>
+          <row><entry>Lungo</entry><entry>110 ml</entry><entry>45 s</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table frame="none" colsep="0" rowsep="0">
+      <title>Frame value none</title>
+      <tgroup cols="3">
+        <colspec colwidth="2*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Drink</entry><entry>Volume</entry><entry>Time</entry></row></thead>
+        <tbody>
+          <row><entry>Espresso</entry><entry>30 ml</entry><entry>25 s</entry></row>
+          <row><entry>Lungo</entry><entry>110 ml</entry><entry>45 s</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table frame="top" colsep="1" rowsep="1">
+      <title>Frame value top</title>
+      <tgroup cols="3">
+        <colspec colwidth="2*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Drink</entry><entry>Volume</entry><entry>Time</entry></row></thead>
+        <tbody>
+          <row><entry>Espresso</entry><entry>30 ml</entry><entry>25 s</entry></row>
+          <row><entry>Lungo</entry><entry>110 ml</entry><entry>45 s</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table frame="bottom" colsep="0" rowsep="0">
+      <title>Frame value bottom</title>
+      <tgroup cols="3">
+        <colspec colwidth="2*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Drink</entry><entry>Volume</entry><entry>Time</entry></row></thead>
+        <tbody>
+          <row><entry>Espresso</entry><entry>30 ml</entry><entry>25 s</entry></row>
+          <row><entry>Lungo</entry><entry>110 ml</entry><entry>45 s</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table frame="topbot" colsep="1" rowsep="1">
+      <title>Frame value topbot</title>
+      <tgroup cols="3">
+        <colspec colwidth="2*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Drink</entry><entry>Volume</entry><entry>Time</entry></row></thead>
+        <tbody>
+          <row><entry>Espresso</entry><entry>30 ml</entry><entry>25 s</entry></row>
+          <row><entry>Lungo</entry><entry>110 ml</entry><entry>45 s</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+    <table frame="sides" colsep="0" rowsep="0">
+      <title>Frame value sides</title>
+      <tgroup cols="3">
+        <colspec colwidth="2*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Drink</entry><entry>Volume</entry><entry>Time</entry></row></thead>
+        <tbody>
+          <row><entry>Espresso</entry><entry>30 ml</entry><entry>25 s</entry></row>
+          <row><entry>Lungo</entry><entry>110 ml</entry><entry>45 s</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+  </body>
+</topic>

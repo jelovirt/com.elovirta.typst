@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="task-onestep">
+  <title>Switching off the machine</title>
+  <shortdesc>A task with a single step needs no number.</shortdesc>
+  <taskbody>
+    <steps>
+      <step><cmd>Hold the power button for two seconds.</cmd></step>
+    </steps>
+    <result>The display goes dark.</result>
+  </taskbody>
+</task>

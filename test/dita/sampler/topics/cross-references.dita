@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="cross-references">
+  <title>Cross-references</title>
+  <shortdesc>The xref element links to topics, parts of topics, and external pages.</shortdesc>
+  <body>
+    <section id="sec-generated">
+      <title>Generated link text</title>
+      <ul>
+        <li>To a topic: <xref href="task-descale.dita"/></li>
+        <li>To a section: <xref href="#cross-references/sec-own"/></li>
+        <li>To a figure: <xref href="figure-frames.dita#figure-frames/fig-machine" type="fig"/></li>
+        <li>To a table: <xref href="table-features.dita#table-features/tbl-spans" type="table"/></li>
+        <li>To a list item: <xref href="simple-lists.dita#simple-lists/li-fill" type="li"/></li>
+        <li>To a footnote: see the hardness note<xref href="#cross-references/fn-target" type="fn"/>.</li>
+        <li>To an external page: <xref href="https://www.example.com/aroma300/manual" scope="external" format="html"/></li>
+      </ul>
+    </section>
+    <section id="sec-own">
+      <title>Own link text</title>
+      <p>Read <xref href="task-descale.dita">how to remove limescale</xref>, look at <xref href="figure-frames.dita#figure-frames/fig-machine">the front view</xref>, compare <xref href="table-long.dita#table-long/tbl-log">the tasting log</xref>, follow <xref href="#cross-references/sec-generated">the list above</xref>, check <xref href="simple-lists.dita#simple-lists/li-brush">the brush in the accessory list</xref>, or visit <xref href="https://www.example.com/aroma300" scope="external" format="html">the product page<desc>Fictional product page for the Aroma 300.</desc></xref>.</p>
+      <p>The footnote that the list above refers to is defined here.<fn id="fn-target">A test strip changes colour according to the minerals in the water.</fn></p>
+    </section>
+  </body>
+  <related-links>
+    <link href="task-unordered.dita"/>
+    <link href="https://www.example.com/care" scope="external" format="html"><linktext>Care guide</linktext><desc>Daily and weekly care for the machine.</desc></link>
+    <linklist>
+      <title>Before you brew</title>
+      <desc>Read these first.</desc>
+      <link href="notes.dita"/>
+      <link href="hazards.dita"/>
+      <linkinfo>Safety topics apply to all models.</linkinfo>
+    </linklist>
+    <linkpool>
+      <link href="concept-extraction.dita"/>
+      <link href="reference-specs.dita"/>
+    </linkpool>
+  </related-links>
+</topic>

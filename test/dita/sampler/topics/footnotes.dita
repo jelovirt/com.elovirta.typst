@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="footnotes">
+  <title>Footnotes</title>
+  <shortdesc>Footnotes move supporting remarks away from the main line of argument.</shortdesc>
+  <body>
+    <p>Water hardness affects both taste and maintenance.<fn id="fn-hardness">Hardness is often given in degrees of German hardness (&#176;dH) or in milligrams of calcium carbonate per litre.</fn> Test strips are supplied with the machine.<fn>One strip is enough for one test. Store unused strips in a dry place.</fn></p>
+    <p>A footnote can have a custom callout instead of a number.<fn callout="&#8224;">This footnote uses a dagger as its callout.</fn> A second custom callout follows.<fn callout="*">This footnote uses an asterisk and runs to more than one line, so that you can judge the hanging indentation and the line spacing inside the footnote area of the page.</fn></p>
+    <p>A footnote that has an <xmlatt>id</xmlatt> appears where a cross-reference points to it, as in this remark about water hardness.<xref href="#footnotes/fn-hardness" type="fn"/></p>
+  </body>
+</topic>

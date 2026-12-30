@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="flag-conflict">
+  <title>Combined and conflicting flags</title>
+  <body>
+    <p platform="espresso filter">This paragraph is flagged for espresso and filter machines, so it is bold and italic.</p>
+    <p audience="expert novice">This paragraph has two audiences: blue text on a yellow background.</p>
+    <p platform="espresso capsule" product="aroma500" rev="2.0">This paragraph combines two styles, flag text, and a change bar.</p>
+  </body>
+</topic>

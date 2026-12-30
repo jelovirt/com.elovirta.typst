@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Machinery Task//EN" "machineryTask.dtd">
+<task id="task-pump">
+  <title>Replacing the pump</title>
+  <shortdesc>A machinery task lists what you need before you start.</shortdesc>
+  <taskbody>
+    <prelreqs>
+      <reqconds>
+        <reqcond>The machine is unplugged and has cooled for one hour.</reqcond>
+        <reqcontp>The work surface stays dry throughout the repair.</reqcontp>
+      </reqconds>
+      <reqpers>
+        <personnel>1</personnel>
+        <perscat>Service technician</perscat>
+        <perskill>Trained in mains-powered appliances</perskill>
+        <esttime>45 minutes</esttime>
+      </reqpers>
+      <supequip>
+        <supeqli><supequi>Torx T15 screwdriver</supequi><supequi>Hose clamp pliers</supequi></supeqli>
+      </supequip>
+      <supplies>
+        <supplyli><supply>Food-grade silicone grease</supply><supply>Lint-free cloth</supply></supplyli>
+      </supplies>
+      <spares>
+        <sparesli><spare>Pump assembly LA-P15</spare><spare>Two hose clamps</spare></sparesli>
+      </spares>
+      <safety>
+        <safecond>Unplug the machine before you open it.</safecond>
+        <safecond>Do not power the pump without water.</safecond>
+      </safety>
+    </prelreqs>
+    <context>The pump sits behind the left side panel.</context>
+    <steps>
+      <step><cmd>Remove the left side panel.</cmd></step>
+      <step><cmd>Disconnect the two hoses and the power leads.</cmd></step>
+      <step><cmd>Fit the new pump and reassemble the machine.</cmd></step>
+    </steps>
+    <result>The new pump runs without leaks.</result>
+    <closereqs>
+      <reqconds><reqcond>Run one rinse cycle and check for leaks before you close the service record.</reqcond></reqconds>
+    </closereqs>
+  </taskbody>
+</task>

@@ -138,6 +138,9 @@
       <xsl:apply-templates select="caption/node()"/>
       <xsl:text>]</xsl:text>
     </xsl:if>
+    <xsl:if test="empty(caption)">
+      <xsl:text>, numbering: none, outlined: false</xsl:text>
+    </xsl:if>
     <xsl:text>)</xsl:text>
     <xsl:for-each select="content">
       <xsl:call-template name="body-block"/>
@@ -485,8 +488,8 @@
     <xsl:apply-templates/>
   </xsl:template>
 
-  <!-- Reference with a generated number, which Typst supports for figures but not for headings without numbers -->
-  <xsl:template match="ref[key('typ:target', @label)[1]/self::figure]">
+  <!-- Reference with a generated number, which Typst supports only for elements with a number -->
+  <xsl:template match="ref[key('typ:target', @label)[1]/self::figure/caption]">
     <xsl:text>#ref(</xsl:text>
     <xsl:value-of select="typ:label(@label)"/>
     <xsl:text>)</xsl:text>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="notes">
+  <title>Notes</title>
+  <shortdesc>A note sets apart information that the reader must not miss.</shortdesc>
+  <body>
+    <p>Each value of the <xmlatt>type</xmlatt> attribute of <xmlelement>note</xmlelement> appears below.</p>
+    <note>The machine switches to standby after 30 minutes without use.</note>
+    <note type="note">The display shows the temperature in degrees Celsius.</note>
+    <note type="tip">Warm the cup with hot water before you brew into it.</note>
+    <note type="fastpath">If the machine is already warm, press <uicontrol>Brew</uicontrol> twice to skip the rinse cycle.</note>
+    <note type="restriction">The milk frother is available only on the Aroma 500.</note>
+    <note type="important">Use only whole beans in the hopper.</note>
+    <note type="remember">Empty the drip tray at the end of each day.</note>
+    <note type="attention">Do not pour water into the bean hopper.</note>
+    <note type="caution">The metal brew head stays hot after brewing.</note>
+    <note type="notice">Descaling with vinegar can damage the seals and voids the warranty.</note>
+    <note type="danger">Never immerse the machine or its power cord in water. Electric shock can kill.</note>
+    <note type="warning">Steam from the wand can cause serious burns.</note>
+    <note type="trouble">If no water flows, check that the tank is fully seated.</note>
+    <note type="other" othertype="Barista advice">Lighter roasts often taste better with slightly hotter water.</note>
+    <section>
+      <title>Notes with more content</title>
+      <note type="important"><p>Before first use:</p><ul><li>Remove all packing material.</li><li>Rinse the water tank.</li></ul><p>Then run two cycles without coffee.</p></note>
+    </section>
+  </body>
+</topic>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="concept-extraction">
+  <title>What happens during extraction</title>
+  <shortdesc>Hot water dissolves compounds from ground coffee in a predictable order.</shortdesc>
+  <conbody>
+    <p>Acids dissolve first, sugars follow, and bitter compounds come last. Stopping early gives a sour cup, and stopping late gives a bitter one.</p>
+    <section>
+      <title>Grind size</title>
+      <p>Finer grounds expose more surface, so water extracts them faster.</p>
+    </section>
+    <conbodydiv>
+      <section>
+        <title>Temperature</title>
+        <p>Hotter water extracts more in the same time.</p>
+      </section>
+      <example>
+        <title>A sour shot</title>
+        <p>A shot that runs for only 18 seconds usually tastes sour. Grind finer and try again.</p>
+      </example>
+    </conbodydiv>
+  </conbody>
+</concept>

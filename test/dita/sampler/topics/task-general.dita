@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA General Task//EN" "generalTask.dtd">
+<task id="task-general">
+  <title>Choosing beans</title>
+  <shortdesc>A general task allows informal steps.</shortdesc>
+  <taskbody>
+    <prereq>Know which drinks you make most often.</prereq>
+    <context>Fresh beans matter more than the country of origin.</context>
+    <section><title>Roast dates</title><p>Look for a roast date on the bag, not only a best-before date.</p></section>
+    <steps-informal>
+      <p>Visit a local roaster and ask what was roasted this week. Buy a small bag first. Taste it over a few days, and write down what you like and what you would change.</p>
+    </steps-informal>
+    <result>You have a coffee that suits your machine and your taste.</result>
+    <example>Someone who drinks mostly milk coffee often prefers a medium-dark roast.</example>
+    <postreq>Store the beans in a sealed, opaque container.</postreq>
+  </taskbody>
+</task>

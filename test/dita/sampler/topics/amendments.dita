@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="amendments">
+  <title>Amendments</title>
+  <body>
+    <table>
+      <title>Change record</title>
+      <tgroup cols="3">
+        <colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="4*"/>
+        <thead><row><entry>Edition</entry><entry>Date</entry><entry>Change</entry></row></thead>
+        <tbody>
+          <row><entry>1.0</entry><entry>2026-03-02</entry><entry>First edition.</entry></row>
+          <row><entry>2.0</entry><entry>2026-09-15</entry><entry>Added the chapter on flagging.</entry></row>
+          <row rev="2.1"><entry>2.1</entry><entry>2026-12-01</entry><entry>Added flagging examples and corrected the descaling interval.</entry></row>
+        </tbody>
+      </tgroup>
+    </table>
+  </body>
+</topic>

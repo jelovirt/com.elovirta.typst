@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE bookmap PUBLIC "-//OASIS//DTD DITA BookMap//EN" "bookmap.dtd">
+<bookmap id="sampler" xml:lang="en">
+  <booktitle>
+    <booklibrary>Larkspur Technical Library</booklibrary>
+    <mainbooktitle>The DITA Element Sampler</mainbooktitle>
+    <booktitlealt>A typographic tour of DITA 1.3</booktitlealt>
+  </booktitle>
+  <bookmeta>
+    <linktext>DITA Element Sampler</linktext>
+    <searchtitle>The DITA Element Sampler</searchtitle>
+    <shortdesc>Every DITA element that can appear on a printed page, in one book.</shortdesc>
+    <author>R. Example</author>
+    <authorinformation>
+      <personinfo>
+        <namedetails>
+          <personname>
+            <honorific>Dr.</honorific>
+            <firstname>Robin</firstname>
+            <middlename>Quill</middlename>
+            <lastname>Example</lastname>
+            <generationidentifier>III</generationidentifier>
+            <otherinfo>Technical writer</otherinfo>
+          </personname>
+        </namedetails>
+        <addressdetails>
+          <thoroughfare>12 Sample Lane</thoroughfare>
+          <locality><localityname>Exampleton</localityname><postalcode>00000</postalcode></locality>
+          <administrativearea>Sample County</administrativearea>
+          <country>Exampleland</country>
+        </addressdetails>
+        <contactnumbers><contactnumber>+000 555 0100</contactnumber></contactnumbers>
+        <emailaddresses><emailaddress>robin@example.com</emailaddress></emailaddresses>
+      </personinfo>
+      <organizationinfo>
+        <namedetails><organizationnamedetails><organizationname>Larkspur Appliances</organizationname><otherinfo>Documentation team</otherinfo></organizationnamedetails></namedetails>
+        <addressdetails><thoroughfare>1 Harbour Road</thoroughfare><locality><localityname>Exampleton</localityname><postalcode>00000</postalcode></locality><country>Exampleland</country></addressdetails>
+        <contactnumbers><contactnumber>+000 555 0199</contactnumber></contactnumbers>
+        <emailaddresses><emailaddress>docs@example.com</emailaddress></emailaddresses>
+        <urls><url>https://www.example.com</url></urls>
+      </organizationinfo>
+    </authorinformation>
+    <source>Written for typography testing</source>
+    <publisherinformation>
+      <organization>Example Press</organization>
+      <person>Q. Sample</person>
+      <printlocation>Exampleton</printlocation>
+      <published>
+        <organization>Example Press</organization>
+        <publishtype value="general"/>
+        <revisionid>2.1</revisionid>
+        <started><year>2026</year><month>12</month><day>1</day></started>
+        <completed><year>2026</year><month>12</month><day>15</day></completed>
+        <summary>Second edition, first revision.</summary>
+      </published>
+    </publisherinformation>
+    <critdates><created date="2026-03-02"/><revised modified="2026-12-01"/></critdates>
+    <permissions view="all"/>
+    <metadata><data name="status" value="test"/></metadata>
+    <audience type="user" experiencelevel="novice"/>
+    <category>Test publications</category>
+    <keywords><keyword>DITA</keyword><keyword>typography</keyword></keywords>
+    <prodinfo><prodname>Aroma 300</prodname><vrmlist><vrm version="2" release="1"/></vrmlist></prodinfo>
+    <othermeta name="print-run" content="test"/>
+    <resourceid appname="sampler" appid="book"/>
+    <bookid>
+      <bookpartno>LA-DOC-0042</bookpartno>
+      <edition>Second edition</edition>
+      <isbn>978-0-00-000000-0</isbn>
+      <booknumber>SAM-001</booknumber>
+      <volume>Volume 1</volume>
+      <maintainer><person>R. Example</person><organization>Documentation team</organization></maintainer>
+    </bookid>
+    <bookchangehistory>
+      <reviewed><person>Q. Sample</person><revisionid>2.0</revisionid><completed><year>2026</year><month>10</month><day>5</day></completed><summary>Technical review.</summary></reviewed>
+      <edited><person>T. Placeholder</person><completed><year>2026</year><month>10</month><day>19</day></completed><summary>Language edit.</summary></edited>
+      <tested><organization>Test laboratory</organization><completed><year>2026</year><month>11</month><day>2</day></completed><summary>Procedures tested on a machine.</summary></tested>
+      <approved><person>M. Fictive</person><completed><year>2026</year><month>11</month><day>30</day></completed><summary>Approved for release.</summary></approved>
+      <bookevent><bookeventtype name="translated"/><organization>Example Translators</organization><started><year>2026</year><month>12</month><day>2</day></started><summary>Translation started.</summary></bookevent>
+    </bookchangehistory>
+    <bookrights>
+      <copyrfirst><year>2026</year></copyrfirst>
+      <copyrlast><year>2027</year></copyrlast>
+      <bookowner><organization>Larkspur Appliances</organization></bookowner>
+      <bookrestriction value="Free to copy for testing"/>
+      <summary>All names and products in this book are fictional.</summary>
+    </bookrights>
+    <data name="binding" value="none"/>
+  </bookmeta>
+  <frontmatter>
+    <notices href="topics/notices.dita"/>
+    <dedication href="topics/dedication.dita"/>
+    <draftintro href="topics/draft-intro.dita"/>
+    <preface href="topics/preface.dita"/>
+    <bookabstract href="topics/bookabstract.dita"/>
+    <booklists>
+      <toc/>
+      <figurelist/>
+      <tablelist/>
+      <abbrevlist/>
+      <trademarklist/>
+    </booklists>
+  </frontmatter>
+  <chapter href="topics/text.dita">
+    <topicref href="topics/highlighting.dita"/>
+    <topicref href="topics/inline.dita"/>
+    <topicref href="topics/footnotes.dita"/>
+    <topicref href="topics/software.dita"/>
+    <topicref href="topics/programming-phrases.dita"/>
+    <topicref href="topics/special-characters.dita"/>
+    <topicref href="topics/levels.dita">
+      <topicref href="topics/level-3.dita">
+        <topicref href="topics/level-4.dita">
+          <topicref href="topics/level-5.dita">
+            <topicref href="topics/level-6.dita"/>
+          </topicref>
+        </topicref>
+      </topicref>
+    </topicref>
+  </chapter>
+  <chapter href="topics/blocks.dita">
+    <topicref href="topics/paragraphs.dita"/>
+    <topicref href="topics/quotations.dita"/>
+    <topicref href="topics/notes.dita"/>
+    <topicref href="topics/hazards.dita"/>
+    <topicref href="topics/draft-cleanup.dita"/>
+  </chapter>
+  <chapter href="topics/lists.dita">
+    <topichead>
+      <topicmeta><navtitle>Kinds of list</navtitle></topicmeta>
+      <topicref href="topics/simple-lists.dita"/>
+      <topicref href="topics/definition-lists.dita"/>
+    </topichead>
+    <topicgroup>
+      <topicref href="topics/nested-lists.dita"/>
+    </topicgroup>
+  </chapter>
+  <chapter href="topics/tables.dita">
+    <topicref href="topics/table-features.dita"/>
+    <topicref href="topics/table-frames.dita"/>
+    <topicref href="topics/table-long.dita"/>
+    <topicref href="topics/table-wide.dita"/>
+    <topicref href="topics/simpletables.dita"/>
+    <topicref href="topics/properties.dita"/>
+  </chapter>
+  <chapter href="topics/figures.dita">
+    <topicref href="topics/figure-frames.dita"/>
+    <topicref href="topics/images.dita"/>
+    <topicref href="topics/graphics.dita"/>
+  </chapter>
+  <chapter href="topics/code.dita">
+    <topicref href="topics/code-blocks.dita"/>
+    <topicref href="topics/messages.dita"/>
+    <topicref href="topics/syntax.dita"/>
+  </chapter>
+  <chapter href="topics/equations.dita">
+    <topicref href="topics/brew-maths.dita"/>
+  </chapter>
+  <part href="topics/information-types.dita">
+    <chapter href="topics/concept-extraction.dita">
+      <topicref href="topics/reference-specs.dita"/>
+      <topicref href="topics/troubleshooting-noflow.dita"/>
+    </chapter>
+    <chapter href="topics/task-descale.dita">
+      <topicref href="topics/task-unordered.dita"/>
+      <topicref href="topics/task-general.dita"/>
+      <topicref href="topics/task-onestep.dita"/>
+      <topicref href="topics/task-pump.dita"/>
+      <topicref href="topics/task-filter.dita"/>
+    </chapter>
+  </part>
+  <part>
+    <topicmeta><navtitle>Navigation and variants</navtitle></topicmeta>
+    <chapter href="topics/links.dita">
+      <topicref href="topics/cross-references.dita"/>
+      <topicref href="topics/index-entries.dita"/>
+      <topicref href="topics/index-ranges.dita"/>
+      <mapref href="extra.ditamap"/>
+    </chapter>
+    <chapter href="topics/flagging.dita">
+      <topicref href="topics/flag-expert.dita"/>
+      <topicref href="topics/flag-novice.dita"/>
+      <topicref href="topics/flag-espresso.dita"/>
+      <topicref href="topics/flag-filter.dita"/>
+      <topicref href="topics/flag-capsule.dita"/>
+      <topicref href="topics/flag-aroma300.dita"/>
+      <topicref href="topics/flag-aroma500.dita"/>
+      <topicref href="topics/flag-rev20.dita"/>
+      <topicref href="topics/flag-rev21.dita"/>
+      <topicref href="topics/flag-conflict.dita"/>
+    </chapter>
+  </part>
+  <appendices>
+    <appendix href="topics/glossary.dita">
+      <topicref href="topics/glossgroup.dita"/>
+      <topicref href="topics/abbreviations.dita"/>
+    </appendix>
+    <appendix href="topics/invisible.dita"/>
+  </appendices>
+  <backmatter>
+    <amendments href="topics/amendments.dita"/>
+    <booklists>
+      <bibliolist/>
+      <booklist/>
+      <glossarylist>
+        <mapref href="glossary.ditamap"/>
+      </glossarylist>
+      <indexlist/>
+    </booklists>
+    <colophon href="topics/colophon.dita"/>
+  </backmatter>
+  <reltable>
+    <relheader><relcolspec type="concept"/><relcolspec type="task"/><relcolspec type="reference"/></relheader>
+    <relrow>
+      <relcell><topicref href="topics/concept-extraction.dita"/></relcell>
+      <relcell><topicref href="topics/task-descale.dita"/></relcell>
+      <relcell><topicref href="topics/reference-specs.dita"/></relcell>
+    </relrow>
+  </reltable>
+</bookmap>

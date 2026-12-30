@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="table-wide">
+  <title>Landscape tables</title>
+  <body>
+    <p>A wide table can turn its page to landscape with the <xmlatt>orient</xmlatt> attribute.</p>
+    <table orient="land" pgwide="1">
+      <title>Weekly maintenance plan</title>
+      <tgroup cols="8">
+        <colspec colwidth="3*"/><colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="1*"/><colspec colwidth="1*"/>
+        <thead><row><entry>Task</entry><entry>Monday</entry><entry>Tuesday</entry><entry>Wednesday</entry><entry>Thursday</entry><entry>Friday</entry><entry>Saturday</entry><entry>Sunday</entry></row></thead>
+        <tbody>
+          <row><entry>Empty the drip tray and rinse it under warm water</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry></row>
+          <row><entry>Wipe the steam wand</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry><entry>Done</entry><entry/><entry/></row>
+          <row><entry>Clean the brew group</entry><entry/><entry/><entry/><entry/><entry>Done</entry><entry/><entry/></row>
+        </tbody>
+      </tgroup>
+    </table>
+  </body>
+</topic>

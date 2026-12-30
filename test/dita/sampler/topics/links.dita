@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="links">
+  <title>Links and index entries</title>
+  <shortdesc>Cross-references and the index help readers find their way.</shortdesc>
+  <conbody><p>Check the wording and style of generated link text, page references, and the layout of the index.</p></conbody>
+</concept>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="definition-lists">
+  <title>Definition and parameter lists</title>
+  <body>
+    <p>A definition list uses <xmlelement>dl</xmlelement>, with an optional <xmlelement>dlhead</xmlelement>.</p>
+    <dl>
+      <dlhead><dthd>Drink</dthd><ddhd>Description</ddhd></dlhead>
+      <dlentry><dt>Espresso</dt><dd>A small, concentrated coffee of about 30 ml.</dd></dlentry>
+      <dlentry><dt>Lungo</dt><dd>An espresso brewed with more water, for a longer and lighter drink.</dd></dlentry>
+      <dlentry><dt>Flat white</dt><dt>Cortado</dt><dd>Espresso with steamed milk.</dd><dd>The two differ mainly in the amount of milk.</dd></dlentry>
+    </dl>
+    <p>A parameter list uses <xmlelement>parml</xmlelement>, <xmlelement>plentry</xmlelement>, <xmlelement>pt</xmlelement>, and <xmlelement>pd</xmlelement>.</p>
+    <parml>
+      <plentry><pt><codeph>strength</codeph></pt><pd>An integer from 1 to 5. The default is 3.</pd></plentry>
+      <plentry><pt><codeph>size</codeph></pt><pt><codeph>volume</codeph></pt><pd><p>The drink volume in millilitres.</p><p>Values below 20 are rejected.</p></pd></plentry>
+      <plentry><pt><codeph>preheat_cup_before_brewing</codeph></pt><pd>A long parameter name tests how the term and its description wrap.</pd></plentry>
+    </parml>
+  </body>
+</topic>

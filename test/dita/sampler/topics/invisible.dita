@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="invisible">
+  <title>Invisible elements</title>
+  <shortdesc>The elements in this topic carry information for tools and have no visible output.</shortdesc>
+  <prolog>
+    <author type="creator">R. Example</author>
+    <source>Internal design notes, fictional</source>
+    <publisher>Example Press</publisher>
+    <copyright><copyryear year="2026"/><copyrholder>Larkspur Appliances</copyrholder></copyright>
+    <critdates><created date="2026-03-02"/><revised modified="2026-12-01"/></critdates>
+    <permissions view="all"/>
+    <metadata>
+      <audience type="user" job="using" experiencelevel="novice"/>
+      <category>Sample content</category>
+      <keywords><keyword>metadata</keyword><indexterm>metadata</indexterm></keywords>
+      <prodinfo>
+        <prodname>Aroma 300</prodname>
+        <vrmlist><vrm version="2" release="1" modification="0"/></vrmlist>
+        <brand>Larkspur</brand>
+        <series>Aroma</series>
+        <platform>Espresso</platform>
+        <prognum>LA-300</prognum>
+        <featnum>F-07</featnum>
+        <component>Brew group</component>
+      </prodinfo>
+      <othermeta name="review-cycle" content="yearly"/>
+    </metadata>
+    <change-historylist>
+      <change-item>
+        <change-person>R. Example</change-person>
+        <change-organization>Documentation team</change-organization>
+        <change-revisionid>2.1</change-revisionid>
+        <change-request-reference>
+          <change-request-system>tracker</change-request-system>
+          <change-request-id>DOC-118</change-request-id>
+        </change-request-reference>
+        <change-started>2026-11-20</change-started>
+        <change-completed>2026-12-01</change-completed>
+        <change-summary>Corrected the descaling interval.</change-summary>
+        <data name="approver" value="Q. Sample"/>
+      </change-item>
+    </change-historylist>
+    <resourceid appname="aroma-help" appid="invisible-elements"/>
+  </prolog>
+  <body>
+    <p>You should see this paragraph and the title, but nothing from the elements around it.</p>
+    <data name="reviewed" value="yes"/>
+    <sort-as value="invisible">invisible</sort-as>
+    <data-about><data name="subject" href="invisible.dita"/><data name="note" value="about this topic"/></data-about>
+    <foreign><data name="vendor" value="none"/></foreign>
+    <unknown><data name="legacy" value="none"/></unknown>
+    <p><indexterm>invisible elements<index-base>base</index-base></indexterm><data name="paragraph-id" value="p1"/>This paragraph carries an index term and a data element.<indextermref keyref="ppm"/></p>
+  </body>
+</topic>

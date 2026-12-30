@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA Reference//EN" "reference.dtd">
+<reference id="properties">
+  <title>Property tables</title>
+  <shortdesc>The properties element lists types, values, and descriptions.</shortdesc>
+  <refbody>
+    <properties>
+      <prophead><proptypehd>Setting</proptypehd><propvaluehd>Default</propvaluehd><propdeschd>What it does</propdeschd></prophead>
+      <property><proptype>Temperature</proptype><propvalue>92 &#176;C</propvalue><propdesc>Water temperature at the brew head.</propdesc></property>
+      <property><proptype>Pre-infusion</proptype><propvalue>4 s</propvalue><propdesc>Time for which the grounds are wetted before full pressure.</propdesc></property>
+      <property><proptype>Standby</proptype><propvalue>30 min</propvalue><propdesc>Idle time before the heater switches off.</propdesc></property>
+    </properties>
+    <section>
+      <title>Without a header</title>
+      <p>A property table can omit the header and any of its columns.</p>
+    </section>
+    <properties>
+      <property><propvalue>Fine</propvalue><propdesc>For espresso.</propdesc></property>
+      <property><propvalue>Coarse</propvalue><propdesc>For a press pot.</propdesc></property>
+    </properties>
+  </refbody>
+</reference>

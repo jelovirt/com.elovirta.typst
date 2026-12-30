@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="information-types">
+  <title>Information types</title>
+  <shortdesc>Concepts, tasks, reference topics, and troubleshooting topics have their own structures.</shortdesc>
+  <conbody>
+    <p>Specialized topics add labels and structure. A converter must make those parts easy to find.</p>
+  </conbody>
+</concept>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA Reference//EN" "reference.dtd">
+<reference id="reference-specs">
+  <title>Technical data</title>
+  <shortdesc>Reference topics present facts for lookup.</shortdesc>
+  <refbody>
+    <refsyn>
+      <title>Synopsis</title>
+      <p><codeph>brewctl [options] command [arguments]</codeph></p>
+    </refsyn>
+    <refbodydiv>
+      <section>
+        <title>Electrical data</title>
+        <p>The machine runs on 220 to 240 V at 50 or 60 Hz.</p>
+      </section>
+      <table>
+        <title>Power use by state</title>
+        <tgroup cols="2"><thead><row><entry>State</entry><entry>Power</entry></row></thead><tbody><row><entry>Heating</entry><entry>1450 W</entry></row><row><entry>Standby</entry><entry>0.4 W</entry></row></tbody></tgroup>
+      </table>
+    </refbodydiv>
+    <properties>
+      <property><proptype>Tank</proptype><propvalue>1.8 l</propvalue><propdesc>Removable, with a filter socket.</propdesc></property>
+      <property><proptype>Hopper</proptype><propvalue>250 g</propvalue><propdesc>With an aroma lid.</propdesc></property>
+    </properties>
+    <example><p>A full tank is enough for about 15 lungos.</p></example>
+  </refbody>
+</reference>

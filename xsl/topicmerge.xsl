@@ -60,6 +60,9 @@
     </xsl:for-each>
   </xsl:template>
 
+  <!-- The index plug-in would add the text to the index term -->
+  <xsl:template match="*[contains-token(@class, 'topic/index-base')]"/>
+
   <!-- Embedded SVG -->
 
   <xsl:function name="typ:svg-name" as="xs:string">

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="figure-frames">
+  <title>Figures</title>
+  <body>
+    <p>A <xmlelement>fig</xmlelement> element groups a picture or other content with a title and a description.</p>
+    <fig id="fig-machine" frame="all">
+      <title>The Larkspur Aroma 300</title>
+      <desc>Front view, with the display at the top and a cup under the spout.</desc>
+      <image href="../images/machine.svg"><alt>Coffee machine</alt></image>
+    </fig>
+    <fig frame="top"><title>Figure with a top rule</title><image href="../images/cup.svg"><alt>Cup</alt></image></fig>
+    <fig frame="bottom"><title>Figure with a bottom rule</title><image href="../images/cup.svg"><alt>Cup</alt></image></fig>
+    <fig frame="topbot"><title>Figure with rules above and below</title><image href="../images/panel.svg"><alt>Control panel</alt></image></fig>
+    <fig frame="sides"><title>Figure with side rules</title><image href="../images/panel.svg"><alt>Control panel</alt></image></fig>
+    <fig frame="none"><desc>A figure without a title or a frame, but with a description.</desc><image href="../images/cup.svg"><alt>Cup</alt></image></fig>
+    <fig>
+      <title>Two views in figure groups</title>
+      <figgroup><title>Closed</title><image href="../images/cup.svg"><alt>Cup</alt></image></figgroup>
+      <figgroup><title>Open</title><figgroup><p>A nested figure group holds text that belongs to the second view.</p></figgroup></figgroup>
+    </fig>
+    <fig>
+      <title>A figure that contains code</title>
+      <codeblock>brewctl show --panel</codeblock>
+    </fig>
+  </body>
+</topic>

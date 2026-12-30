@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="quotations">
+  <title>Quotations, lines, and preformatted text</title>
+  <shortdesc>Long quotations and line-oriented text keep their own shape.</shortdesc>
+  <body>
+    <p>A long quotation uses <xmlelement>lq</xmlelement>. It can name its source with an attribute:</p>
+    <lq reftitle="The Patient Barista, chapter 3">Coffee rewards the person who measures. Weigh the beans, time the shot, and write down the result. Tomorrow you change one thing, and only one.</lq>
+    <p>The source can also be a link:</p>
+    <lq reftitle="Larkspur Brewing Notes" href="https://www.example.com/brewing-notes" scope="external" format="html"><p>Clean water is the first ingredient.</p><p>Fresh beans are the second.</p></lq>
+    <p>A <xmlelement>longquoteref</xmlelement> element points to the source from inside the quotation:</p>
+    <lq>A grinder matters more than a gauge.<longquoteref href="https://www.example.com/grinding" scope="external" format="html"/></lq>
+    <p>The <xmlelement>lines</xmlelement> element keeps line breaks in ordinary text:</p>
+    <lines>Grind the beans,
+    tamp them level,
+        lock the handle,
+            and wait for the crema.</lines>
+    <p>The <xmlelement>pre</xmlelement> element keeps every space and uses a monospaced font:</p>
+    <pre>Shot    Dose    Yield    Time
+----    ----    -----    ----
+  1     18.0     34.5     26 s
+  2     18.0     36.2     29 s</pre>
+  </body>
+</topic>

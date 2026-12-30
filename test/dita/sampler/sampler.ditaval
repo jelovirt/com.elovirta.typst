@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<val>
+  <style-conflict foreground-conflict-color="#800000" background-conflict-color="#FFF2CC"/>
+  <prop action="flag" att="audience" val="expert" color="#1F4E9A"/>
+  <prop action="flag" att="audience" val="novice" backcolor="#FFF2B3"/>
+  <prop action="flag" att="platform" val="espresso" style="bold"/>
+  <prop action="flag" att="platform" val="filter" style="italics"/>
+  <prop action="flag" att="platform" val="capsule" style="underline"/>
+  <prop action="flag" att="product" val="aroma300">
+    <startflag imageref="images/flag-start.png"><alt-text>Aroma 300 only</alt-text></startflag>
+    <endflag imageref="images/flag-end.png"><alt-text>End of Aroma 300</alt-text></endflag>
+  </prop>
+  <prop action="flag" att="product" val="aroma500">
+    <startflag><alt-text>[Aroma 500]</alt-text></startflag>
+    <endflag><alt-text>[/Aroma 500]</alt-text></endflag>
+  </prop>
+  <revprop action="flag" val="2.0" changebar="solid" color="#2A7F3F"/>
+  <revprop action="flag" val="2.1" changebar="|" style="underline"/>
+</val>

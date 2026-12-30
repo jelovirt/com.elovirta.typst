@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA Reference//EN" "reference.dtd">
+<reference id="syntax">
+  <title>Syntax diagrams</title>
+  <shortdesc>A syntax diagram shows the parts of a command and how they combine.</shortdesc>
+  <refbody>
+    <refsyn>
+      <title>The brew command</title>
+      <syntaxdiagram>
+        <title>brewctl brew</title>
+        <groupseq>
+          <kwd>brewctl</kwd><kwd>brew</kwd>
+          <groupchoice><kwd importance="default">espresso</kwd><kwd>lungo</kwd><kwd>water</kwd></groupchoice>
+          <groupcomp importance="optional"><oper>--</oper><kwd>strength</kwd><sep>=</sep><var>level</var><synnoteref href="#syntax/note-level"/></groupcomp>
+        </groupseq>
+        <groupseq importance="optional">
+          <repsep>,</repsep>
+          <delim>[</delim><var>extra</var><delim>]</delim>
+        </groupseq>
+        <fragref href="#syntax/frag-output">Output options</fragref>
+        <synblk>
+          <title>Fragments</title>
+          <fragment id="frag-output">
+            <title>Output options</title>
+            <groupchoice importance="optional"><groupcomp><kwd>--quiet</kwd></groupcomp><groupcomp><kwd>--log</kwd><var>file</var></groupcomp></groupchoice>
+          </fragment>
+        </synblk>
+        <synnote id="note-level">The level is an integer from 1 to 5.</synnote>
+        <synnote callout="*">Extras can be repeated.</synnote>
+      </syntaxdiagram>
+      <p>The second diagram shows a required choice and a repeatable argument.</p>
+      <syntaxdiagram>
+        <title>brewctl set</title>
+        <groupseq>
+          <kwd>brewctl</kwd><kwd>set</kwd>
+          <groupchoice importance="required"><kwd>hardness</kwd><kwd>standby</kwd></groupchoice>
+          <var importance="required">value</var>
+          <groupseq importance="optional"><repsep/><var>setting value</var></groupseq>
+        </groupseq>
+      </syntaxdiagram>
+    </refsyn>
+  </refbody>
+</reference>

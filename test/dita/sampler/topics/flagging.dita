@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="flagging">
+  <title>Flagging</title>
+  <shortdesc>A DITAVAL file marks content for a particular audience, platform, product, or revision.</shortdesc>
+  <conbody>
+    <p>Nothing in this chapter is removed. Each flag only changes how the content looks.</p>
+  </conbody>
+</concept>

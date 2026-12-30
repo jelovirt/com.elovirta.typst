@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE glossentry PUBLIC "-//OASIS//DTD DITA Glossary Entry//EN" "glossentry.dtd">
+<glossentry id="gloss-tds">
+  <glossterm>total dissolved solids</glossterm>
+  <glossdef>The mass of everything dissolved in a sample of water or coffee.</glossdef>
+  <glossBody><glossSurfaceForm>total dissolved solids (TDS)</glossSurfaceForm><glossAlt><glossAcronym>TDS</glossAcronym></glossAlt></glossBody>
+</glossentry>

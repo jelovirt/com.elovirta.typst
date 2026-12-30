@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
+<map id="extra">
+  <title>Further reading</title>
+  <topicref href="topics/further-reading.dita">
+    <topicmeta>
+      <navtitle>Further reading</navtitle>
+      <linktext>Where to read more</linktext>
+      <shortdesc>Sources for the curious.</shortdesc>
+      <exportanchors><anchorid id="further-reading"/><anchorkey keyref="ppm"/></exportanchors>
+      <ux-window name="help" top="10" left="10" height="400" width="600"/>
+    </topicmeta>
+    <anchor id="more-reading"/>
+  </topicref>
+  <topicset id="reading-set"/>
+  <topicsetref href="nav.ditamap#nav/nav-set"/>
+  <anchorref href="nav.ditamap#nav/nav-anchor"/>
+  <navref mapref="nav.ditamap"/>
+</map>

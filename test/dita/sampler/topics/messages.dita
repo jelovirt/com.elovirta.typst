@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="messages">
+  <title>Message blocks and screens</title>
+  <body>
+    <p>A <xmlelement>msgblock</xmlelement> shows messages that a program writes.</p>
+    <msgblock>BRW-010 Heating. Please wait.
+BRW-011 Ready.
+BRW-042 Water tank is not seated.</msgblock>
+    <p>A <xmlelement>screen</xmlelement> shows the content of a text display.</p>
+    <screen>$ brewctl status
+machine:  Larkspur Aroma 300
+tank:     80 %
+hopper:   45 %
+$ <userinput>brewctl brew espresso</userinput>
+<systemoutput>Brewing... done in 27 s.</systemoutput></screen>
+  </body>
+</topic>

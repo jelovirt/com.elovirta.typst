@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="task-unordered">
+  <title>Daily cleaning</title>
+  <shortdesc>Do these jobs in any order at the end of the day.</shortdesc>
+  <taskbody>
+    <steps-unordered>
+      <step><cmd>Empty the drip tray.</cmd></step>
+      <step><cmd>Empty the grounds container.</cmd></step>
+      <step><cmd>Wipe the steam wand with a damp cloth.</cmd><info>Open the steam valve briefly afterwards to clear the nozzle.</info></step>
+    </steps-unordered>
+  </taskbody>
+</task>

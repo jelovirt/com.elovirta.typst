@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="equations">
+  <title>Equations</title>
+  <shortdesc>Equations test mathematical fonts, spacing, and numbering.</shortdesc>
+  <conbody>
+    <p>Inline equations must sit on the baseline of the surrounding text without pushing lines apart. Block equations need space around them and numbers that align.</p>
+  </conbody>
+</concept>

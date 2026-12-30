@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">
+<topic id="nested-lists">
+  <title>Nested and mixed lists</title>
+  <body>
+    <section>
+      <title>Four levels</title>
+      <ul>
+        <li>Water system
+          <ul>
+            <li>Tank
+              <ul>
+                <li>Lid
+                  <ul><li>Lid seal</li><li>Lid hinge</li></ul>
+                </li>
+                <li>Filter cartridge</li>
+              </ul>
+            </li>
+            <li>Pump</li>
+          </ul>
+        </li>
+        <li>Brew system</li>
+      </ul>
+      <ol>
+        <li>Prepare.
+          <ol>
+            <li>Check the water.
+              <ol>
+                <li>Look at the level mark.
+                  <ol><li>Above <q>min</q> is enough for one cup.</li><li>Above the middle is enough for five.</li></ol>
+                </li>
+              </ol>
+            </li>
+            <li>Check the beans.</li>
+          </ol>
+        </li>
+        <li>Brew.</li>
+      </ol>
+    </section>
+    <section>
+      <title>Mixed nesting</title>
+      <ol>
+        <li>Clean the outside:
+          <ul>
+            <li>Use a soft cloth.</li>
+            <li>Choose a cleaner:
+              <sl><sli>Warm water</sli><sli>Mild detergent</sli></sl>
+            </li>
+          </ul>
+        </li>
+        <li>Clean the inside:
+          <dl><dlentry><dt>Brew group</dt><dd>Rinse weekly.</dd></dlentry></dl>
+        </li>
+      </ol>
+    </section>
+    <section>
+      <title>Items with rich content</title>
+      <ol>
+        <li><p>Measure the water hardness with a test strip.</p><p>Wait one minute before you read the strip, because the colours develop slowly.</p></li>
+        <li><p>Look up the setting.</p>
+          <simpletable><sthead><stentry>Squares</stentry><stentry>Setting</stentry></sthead><strow><stentry>1</stentry><stentry>Soft</stentry></strow><strow><stentry>4</stentry><stentry>Hard</stentry></strow></simpletable>
+        </li>
+        <li><p>Enter the setting.</p><note type="tip">Write the value on the inside of the tank lid.</note></li>
+        <li><p>Confirm from the command line:</p><codeblock>brewctl set hardness 3</codeblock><p>The machine beeps once.</p></li>
+      </ol>
+    </section>
+  </body>
+</topic>

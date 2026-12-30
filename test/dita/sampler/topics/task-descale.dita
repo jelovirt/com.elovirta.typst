@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="task-descale">
+  <title>Descaling the machine</title>
+  <shortdesc>Remove limescale to keep the water flowing and the temperature steady.</shortdesc>
+  <taskbody>
+    <prereq>
+      <p>You need the descaling liquid and a container that holds at least one litre. The machine must be switched on and cool.</p>
+    </prereq>
+    <context>
+      <p>The display shows <msgph>Descale</msgph> after about 400 cups. The procedure takes 25 minutes.</p>
+    </context>
+    <steps>
+      <stepsection>Prepare the machine.</stepsection>
+      <step importance="required">
+        <cmd>Empty the drip tray and the water tank.</cmd>
+        <info>Remove the filter cartridge if one is installed.</info>
+        <itemgroup>Keep the cartridge in a sealed bag while you work.</itemgroup>
+      </step>
+      <step>
+        <note type="caution">Descaling liquid irritates the eyes. Do not splash it.</note>
+        <cmd>Fill the tank with the descaling solution.</cmd>
+        <substeps>
+          <substep importance="required">
+            <cmd>Pour 100 ml of descaling liquid into the tank.</cmd>
+            <info>Use only the liquid that the manufacturer recommends.</info>
+          </substep>
+          <substep importance="optional">
+            <cmd>Rinse the measuring cup.</cmd>
+            <stepxmp>For example, hold it under running water for ten seconds.</stepxmp>
+            <tutorialinfo>Residue in the cup can spoil the next measurement.</tutorialinfo>
+            <stepresult>The cup is clean.</stepresult>
+          </substep>
+          <substep><cmd>Add water up to the <uicontrol>max</uicontrol> mark.</cmd></substep>
+        </substeps>
+      </step>
+      <stepsection>Run the program.</stepsection>
+      <step>
+        <cmd>Select <menucascade><uicontrol>Settings</uicontrol><uicontrol>Descale</uicontrol></menucascade>.</cmd>
+        <tutorialinfo>The program runs water through the system in short bursts, with pauses that let the liquid work.</tutorialinfo>
+        <stepresult>The display shows a progress bar.</stepresult>
+        <steptroubleshooting>If the program does not start, check that the tank is seated.</steptroubleshooting>
+      </step>
+      <step importance="optional">
+        <cmd>Choose what to do while you wait.</cmd>
+        <choices>
+          <choice>Clean the drip tray.</choice>
+          <choice>Wipe the outside of the machine.</choice>
+        </choices>
+      </step>
+      <step>
+        <cmd>Rinse according to your water supply.</cmd>
+        <choicetable>
+          <chhead><choptionhd>Water</choptionhd><chdeschd>Rinse cycles</chdeschd></chhead>
+          <chrow><choption>Soft</choption><chdesc>Run one full tank.</chdesc></chrow>
+          <chrow><choption>Hard</choption><chdesc>Run two full tanks, and descale twice as often.</chdesc></chrow>
+        </choicetable>
+        <stepxmp><codeblock>brewctl rinse --tanks 2</codeblock></stepxmp>
+      </step>
+    </steps>
+    <result><p>The descaling reminder disappears and the machine is ready for use.</p></result>
+    <tasktroubleshooting><p>If the reminder stays on, repeat the procedure with fresh solution.</p></tasktroubleshooting>
+    <example><p>A household in a hard-water area descales the machine every two months.</p></example>
+    <postreq><p>Insert a new filter cartridge and record the date.</p></postreq>
+  </taskbody>
+</task>
