@@ -91,6 +91,9 @@
   </xsl:template>
 
   <xsl:template match="heading">
+    <xsl:if test="@kind = ('part', 'chapter') and not(preceding::heading/@kind = ('part', 'chapter'))">
+      <xsl:text>#show: main-matter&#xA;&#xA;</xsl:text>
+    </xsl:if>
     <xsl:choose>
       <xsl:when test="@outlined = 'false'">
         <xsl:text>#heading(level: </xsl:text>
@@ -115,6 +118,9 @@
       </xsl:otherwise>
     </xsl:choose>
     <xsl:call-template name="label"/>
+    <xsl:if test="@supplement">
+      <xsl:text>&#xA;&#xA;#chapter-contents()</xsl:text>
+    </xsl:if>
   </xsl:template>
 
   <xsl:template match="par">

@@ -131,7 +131,13 @@
   </x:scenario>
   <x:scenario label="chapter heading">
     <x:context><typ:heading level="1" kind="chapter" number="1" supplement="Chapter 1">a</typ:heading></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#heading(level: 1, supplement: chapter-label(&quot;chapter&quot;, &quot;1&quot;, [Chapter 1]))[a]'"/>
+    <x:expect label="typst" test="string-join($x:result)"
+              select="'#show: main-matter&#xA;&#xA;#heading(level: 1, supplement: chapter-label(&quot;chapter&quot;, &quot;1&quot;, [Chapter 1]))[a]&#xA;&#xA;#chapter-contents()'"/>
+  </x:scenario>
+  <x:scenario label="start of the main matter">
+    <x:context select="body/typ:heading"><body><typ:heading level="1" kind="appendix" number="A" supplement="Appendix A">a</typ:heading><typ:heading level="1" kind="chapter" number="1" supplement="Chapter 1">b</typ:heading><typ:heading level="1" kind="chapter" number="2" supplement="Chapter 2">c</typ:heading></body></x:context>
+    <x:expect label="main matter starts once" test="count(tokenize(string-join($x:result), '#show: main-matter')) = 2"/>
+    <x:expect label="main matter starts at the first chapter" test="matches(string-join($x:result), '\[a\].*#show: main-matter\s+#heading.*\[b\]', 's')"/>
   </x:scenario>
   <x:scenario label="paragraph of an element">
     <x:context><typ:par role="shortdesc">a <typ:strong>b</typ:strong></typ:par></x:context>

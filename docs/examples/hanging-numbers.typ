@@ -1,44 +1,33 @@
 // Heading numbers at the page margin, with the titles aligned with the body text.
-#import "base.typ": configure
+#import "base.typ": *
 
 // Distance of the body text from the page margin.
 #let indent = 40pt
 
-// The number and the title, or only the title if it has no number, for example in a preface.
-#let numbered = (content: it => if it.number == none { it.title } else [#it.number#h(0.6em)#it.title])
+// Block that starts at the page margin.
+#let outdented(body) = block(above: 1.6em, below: 0.9em, sticky: true, pad(left: -indent, body))
 
-// The number in a space that is as wide as the indentation, or wider if the number is long.
-#let hanging = (content: it => if it.number == none { it.title } else {
-  context box(width: calc.max(indent, measure(it.number).width + 0.6em.to-absolute()), it.number)
-  it.title
-})
+// Number and title of a heading. The number is in a space that is as wide as the indentation, or wider if needed.
+#let numbered-title(it) = {
+  let number = heading-number(it)
+  if number != none {
+    box(width: calc.max(indent, measure(number).width + 0.6em.to-absolute()), number)
+  }
+  it.body
+}
 
-#let levels = range(1, 7).map(str)
+#let theme(body) = {
+  set page(margin: (left: 2.5cm + indent, rest: 2.5cm))
+  set heading(numbering: topic-number)
+  show heading.where(outlined: true): it => outdented(numbered-title(it))
+  show outline: it => {
+    show heading: it => outdented(it.body)
+    it
+  }
+  body
+}
 
-// Generated documents call these functions, so a template must define all of them.
-#let (
-  inline-element,
-  block-element,
-  menu-separator,
-  numbered-code,
-  chapter-label,
-  page-reference,
-  display,
-  table-rules,
-  table-of-contents,
-  document-template,
-  list-of-figures,
-  list-of-tables,
-  index-list,
-  header-cell,
-  dita-image,
-  inline-image,
-  flag,
-  note,
-) = configure((
-  body-indent: indent,
-  styles: levels.map(level => ("h" + level, hanging)).to-dict()
-    + levels.map(level => ("toc-" + level, numbered)).to-dict()
-    // Align section titles with the body text
-    + (section-title: (pad: (left: 0pt))),
-))
+#let document-template = document-template.with(
+  theme: theme,
+  chapter-prefix: it => [#it.number#h(0.6em)],
+)

@@ -1,22 +1,19 @@
-# Mapping from PDF theme files to the Typst template
+# Mapping from PDF theme files to Typst
 
-[PDF theme files](https://github.com/jelovirt/pdf-generator/wiki) configure the `com.elovirta.pdf` plug-in with keys that are mostly XSL-FO properties. This page shows which keys have an equivalent setting in the Typst template. This plug-in doesn't read theme files. The mapping is the basis for a converter, and a guide for converting a theme by hand.
+[PDF theme files](https://github.com/jelovirt/pdf-generator/wiki) configure the `com.elovirta.pdf` plug-in with keys that are mostly XSL-FO properties. This page shows the Typst rules that have the same effect, for converting a theme by hand or with a tool. This plug-in doesn't read theme files.
 
-The mapping covers the keys in the wiki, the theme schema, and the `default` theme of version `12f4ab6` (February 2025).
+Templates follow Typst conventions, not the structure of theme files. A theme key can therefore become a `set` rule, a `show` rule, a parameter, or a function. The mapping covers the wiki, the theme schema, and the `default` theme of version `12f4ab6` (February 2025).
 
-Status:
+A tool that converts themes writes a template that has the same structure as `resources/template.typ`, and sets `typst.template` to it:
 
-- **Yes**: the template has a setting with the same effect.
-- **Partly**: the template has a setting, with the difference that is described.
-- **No**: there is no setting yet. See [Not supported yet](#not-supported-yet).
+| Theme | Template |
+|---|---|
+| Variables and expressions, such as `2 * $brand-toc-indent` | `#let brand-toc-indent = 1em`, `2 * brand-toc-indent` |
+| `page`, `header`, `footer`, `style` | Rules in the `theme` function |
+| `title-numbering`, `content`, and layout keys | Parameters of `document-template`, and functions |
+| `extends`, and shorthand such as `padding` and `border` | None. The tool must resolve them. |
 
-## What a converter generates
-
-A converter writes a template that has only the settings of the theme, and sets `typst.template` to it. The functions that apply the settings, such as those for headers and title numbers, are in `resources/base.typ`, which the plug-in copies next to the template. The generated file has the same structure as `resources/template.typ`, with the settings in the call of `configure`. An unknown setting is an error, but an unknown style is not.
-
-## How styles work
-
-A theme has a flat list of XSL-FO properties for each style. The template groups them by the Typst function that takes them:
+For example:
 
 ```yaml
 style:
@@ -29,59 +26,40 @@ style:
 ```
 
 ```typst
-styles: (
-  h1: (
-    text: (size: 22pt, fill: navy),
-    block: (stroke: (bottom: 1pt + navy), inset: (bottom: 4pt), below: 12pt),
-  ),
-)
+show heading.where(level: 1): set text(size: 22pt, fill: navy)
+show heading.where(level: 1): set block(stroke: (bottom: 1pt + navy), inset: (bottom: 4pt), below: 12pt)
 ```
-
-The names of the styles are the same as in a theme, unless this page says otherwise. A style adds to the default style in `base.typ`. To remove a default value, set it to the Typst default, such as `block: (fill: none)`.
-
-Values can be any Typst expression, so these theme features need no support in the template:
-
-| Theme | Typst |
-|---|---|
-| Variables, such as `$brand-primary-color` | `#let brand-primary-color = orange` |
-| Expressions, such as `2 * $brand-toc-indent` | `2 * brand-toc-indent` |
-| `extends` for a theme or a style | A converter must resolve it |
-| Shorthand, such as `padding`, `border`, and nested keys | A converter must expand it |
 
 ## Properties
 
-| XSL-FO property | Key in a style | Status and differences |
+| XSL-FO property | Typst | Differences |
 |---|---|---|
-| `font-family` | `text.font` | Yes. Generic names, such as `serif` and `monospace`, need a font name. |
-| `font-size` | `text.size` | Yes. In headings, `em` is relative to the default size of the level, so use `pt`. Convert a percentage to `em`. |
-| `font-weight` | `text.weight` | Yes. `bolder` and `lighter` are a delta on `strong` in Typst. |
-| `font-style` | `text.style` | Yes. `backslant` has no equivalent. |
-| `font-stretch`, `letter-spacing`, `word-spacing` | `text.stretch`, `text.tracking`, `text.spacing` | Yes |
-| `color` | `text.fill` | Yes. Typst has no names for some colors, such as `gold`. Use `rgb("#…")`. |
-| `text-decoration` | `underline`, `strike`, `overline` | Yes |
-| `text-transform` | `upper` | Partly. Only `uppercase`. |
-| `baseline-shift` | `text.baseline` | Partly. `sub` and `super` are always raised or lowered by Typst. |
-| `line-height` | `par.leading` | Partly. See [Line height](#line-height). |
-| `text-align` | `align`, or `par.justify` for `justify` | Yes |
-| `text-indent` | `par.first-line-indent` | Yes. Typst needs `(amount: …, all: true)` to indent the first paragraph too. |
-| `space-before`, `space-after` | `block.above`, `block.below` | Yes. Both use the larger of two adjacent spaces. For `body`, use `par.spacing`. |
-| `start-indent`, `end-indent` | `pad.left`, `pad.right`, and `body-indent` | Partly. See [Indentation](#indentation). |
-| `padding-*` | `block.inset` | Yes |
-| `border-*` | `block.stroke` | Partly. The styles are `solid`, `dotted`, and `dashed`. |
-| `background-color` | `block.fill`, or `highlight` for text in a line | Yes |
-| `background-image` | `page.background` of `cover`, or an image in `content` of a header | Partly. See [Images](#images). |
-| `keep-together`, `keep-with-next` | `block.breakable`, `block.sticky` | Yes. `keep-with-previous` has no equivalent. |
-| `break-before` | None, except `chapter-start` for chapters | Partly |
-| `hyphenate` | `text.hyphenate` | Yes |
-| `widows`, `orphans` | `text.costs` | Partly. Typst has a cost, not a number of lines. |
+| `font-family` | `text.font` | Generic names, such as `serif`, need a font name. |
+| `font-size` | `text.size` | In headings, `em` is relative to the default size of the level, so use `pt`. |
+| `font-weight`, `font-style`, `font-stretch` | `text.weight`, `text.style`, `text.stretch` | |
+| `letter-spacing`, `word-spacing` | `text.tracking`, `text.spacing` | |
+| `color` | `text.fill` | Typst has no names for some colors, such as `gold`. Use `rgb("#…")`. |
+| `text-decoration` | `underline`, `strike`, `overline` | Functions, for example `show link: it => underline(it)` |
+| `text-transform` | `upper`, `lower`, `smallcaps` | Functions |
+| `baseline-shift` | `text.baseline`, `sub`, `super` | |
+| `line-height` | `par.leading` | See [Line height](#line-height). |
+| `text-align` | `align`, or `par.justify` for `justify` | |
+| `text-indent` | `par.first-line-indent` | To indent the first paragraph too, use `(amount: …, all: true)`. |
+| `space-before`, `space-after` | `block.above`, `block.below` | Both use the larger of two adjacent spaces. For `body`, use `par.spacing`. |
+| `start-indent`, `end-indent` | `pad`, or page margins | See [Indentation](#indentation). |
+| `padding-*`, `border-*` | `block.inset`, `block.stroke` | The line styles are `solid`, `dotted`, and `dashed`. |
+| `background-color` | `block.fill`, or `highlight` for text in a line | |
+| `background-image` | `page.background` | See [Images](#images). |
+| `keep-together`, `keep-with-next` | `block.breakable`, `block.sticky` | `keep-with-previous` has no equivalent. |
+| `break-before` | `pagebreak` | Not in a rule for headings that are in other content |
+| `hyphenate` | `text.hyphenate` | |
+| `widows`, `orphans` | `text.costs` | A cost, not a number of lines |
 
-Other XSL-FO properties are not mapped.
+A `set block` rule for an element also applies to blocks inside the element. If an element can contain other blocks, such as a figure, wrap it instead: `show figure: it => block(stroke: 0.5pt, inset: 6pt, it)`.
 
 ### Indentation
 
-This is the largest difference between the two.
-
-- In XSL-FO, `start-indent` is the distance from the edge of the text area to the *content* of a block. Nested blocks inherit it, and a new value replaces it. Padding and borders are outside of the indentation, so a block with a background extends to the left of its text.
+- In XSL-FO, `start-indent` is the distance from the edge of the text area to the *content* of a block. Nested blocks inherit it, and a new value replaces it. Padding and borders are outside of the indentation.
 - In Typst, `pad` is the distance from the *containing block*, and nested values add up. `inset` moves the content, not the edge of the background.
 
 To convert, calculate the distance from the containing block, and subtract the padding and the border:
@@ -94,18 +72,15 @@ pad.left = start-indent − start-indent of the parent − padding-start − bor
 |---|---|
 | `start-indent: 40pt`, where `body` has `25pt` | `15pt` |
 | `start-indent: 6pt + from-parent(start-indent)` and `padding: 6pt` | `0pt`. The background is aligned with the text around it. |
-| `start-indent: 60pt + from-parent(start-indent)` and `padding-start: 72pt` | `-12pt` |
 | `start-indent: from-parent(start-indent)` and `padding: 6pt` | `-6pt` |
 
-An absolute `start-indent`, without `from-parent`, puts the block at the same position also inside a list. Typst can't do this, because the template doesn't know the position of the list. A converter can use the indentation of `body` as the parent.
+An absolute `start-indent` puts a block at the same position also inside a list. Typst has no equivalent.
 
-The indentation of `body` is a special case, because titles don't have it. Set `body-indent`. The template then makes the margin wider and moves titles back to the edge. This has no effect in two cases: if the page has columns, or if `mirror-margins` is `true` and the inside and outside margins differ. In the second case the margin would have to be on alternate sides, but the indentation is always on the left.
-
-`end-indent` works the same way, with `pad.right`.
+The indentation of `body` is a special case, because titles don't have it. In Typst, make the left page margin wider and move the headings back. See [`outdented-headings.typ`](examples/outdented-headings.typ).
 
 ### Line height
 
-`line-height` in XSL-FO is the distance between two baselines. `leading` in Typst is the space between the bottom of one line and the top of the next, measured by default from the baseline to the height of capital letters. To convert, subtract the height of the capital letters:
+`line-height` in XSL-FO is the distance between two baselines. `leading` in Typst is the space between two lines, by default from the baseline to the height of capital letters:
 
 ```
 leading = line-height × font-size − cap height
@@ -115,134 +90,75 @@ For most fonts, the cap height is 0.65–0.75 em, so `line-height: 1.2` is a `le
 
 ### Images
 
-The plug-in copies only the template and `base.typ`, so a template can't refer to an image file. An SVG image can be in the template as text: `image(bytes("<svg …>"), format: "svg")`.
+The plug-in copies only the template and `base.typ`, so a template can't refer to other image files, unless the tool that generates the template also copies them to the project directory. An SVG image can be in the template as text: `image(bytes("<svg …>"), format: "svg")`.
 
-## Page
+## Page, header, and footer
 
-| Theme key | Template | Status and differences |
-|---|---|---|
-| `page.size` | `page-size` | Yes. Paper names differ, such as `us-letter` for `Letter`, `us-tabloid` for `Tabloid`, and `jis-b5` for `JIS B5`. |
-| `page.width`, `page.height` | `page-size` | Yes |
-| `page.orientation` | `page-landscape` | Yes |
-| `page.top`, `bottom`, `inside`, `outside` | `page-margin` | Yes |
-| `page.mirror-margins` | `mirror-margins` | Yes. The first page after the cover is then a right-hand page. |
-| `body-column-count`, `index-column-count`, `column-gap` | `page-columns`, `index-columns`, `column-gap` | Partly. With more than one page column, the index has the same columns as the page. |
-| `force-page-count` | `chapter-start` | Partly. The template sets the page on which chapters start: `odd` and `even` pages, or the next page. |
-| `blank-pages` | None | No. Blank pages have a header and a footer. |
-| `chapter-layout`, `part-layout`, `appendix-layout` | `chapter-contents` | Partly. One setting for all three. |
-
-## Header and footer
-
-The settings `header` and `footer` have the keys `odd` and `even`, like a theme. `even: auto` means the same as `odd`.
-
-| Theme key | Key in the template | Status and differences |
-|---|---|---|
-| `content` | `content` | Yes. A function that gets the fields: `'{title} — {chapter}'` is `fields => [#fields.title — #fields.chapter]`. |
-| `text-align` | `align` | Yes |
-| Font and color properties | `text` | Yes |
-| `border-*`, `padding-*`, `background-color` | `block` | Yes |
-| `start-indent`, `end-indent` | `pad` in a style that has `block` | Partly. In a theme, the distance is from the edge of the page. In Typst, it is from the page margin, so subtract the margin. |
-| `extent`, `display-align` | `header-distance`, `footer-distance` | Partly. Typst sets the distance from the text, not the height of the area. |
-| `background-image` | An image in `content` | Partly. See [Images](#images). |
-
-| Field | Template field | Status |
-|---|---|---|
-| `title` | `title` | Yes |
-| `chapter`, `chapter-title`, `chapter-number` | The same | Yes. The number of a chapter has the label, such as "Chapter 1", in `chapter`. |
-| The same for `part` and `appendix` | The same | Yes |
-| `chapter-or-part-or-appendix` | The same | Yes |
-| `folio`, `page-number`, `page-count`, `folio-with-total`, `year` | The same | Yes |
-| DITA-OT variables, such as `{#copyright}` | None | No. Write the text in the template. |
-
-In a map that has no chapters, the `chapter` fields are for the topics at the first level.
+| Theme key | Typst |
+|---|---|
+| `page.size` | `set page(paper: "a4")`. The names of other sizes differ, such as `us-letter`, `us-tabloid`, and `jis-b5`. |
+| `page.width`, `height`, `orientation` | `set page(width: …, height: …, flipped: true)` |
+| `page.top`, `bottom`, `inside`, `outside` | `set page(margin: (top: …, left: …, …))` |
+| `page.mirror-margins` | `set page(margin: (inside: …, outside: …))`, and the parameter `chapter-start: "odd"`, so that the first page after the cover is a right-hand page |
+| `body-column-count`, `column-gap` | `set page(columns: 2)`, `set columns(gutter: …)` |
+| `index-column-count` | `index-list.with(columns: 2)`. If the page has columns, use `1`. |
+| `force-page-count`, `blank-pages` | Parameter `chapter-start`. Pages that it adds are blank. Text on blank pages is not supported. |
+| `header`, `footer` | `set page(header: context …, footer: context …)` |
+| `header.odd`, `header.even` | `if calc.odd(here().page()) { … } else { … }` |
+| `content` with fields | `running-fields()`. The names are the same as in a theme. Variables such as `{#copyright}` are not supported. |
+| `extent`, `display-align` | `header-ascent`, `footer-descent` |
+| `chapter-layout`, `part-layout`, `appendix-layout` | `#let chapter-contents = topics-in-chapter`. One function for all three. |
 
 ## Block styles
 
-| Theme style | Template | Status and differences |
-|---|---|---|
-| `body` | `styles.body` | Yes, `text` and `par` only |
-| `h1` – `h6`, `topic`, `topic-topic`, … | `styles.h1` – `h6` | Yes |
-| `chapter`, `part`, `appendix` | The same | Yes. They add to the style of the level. The label is `chapter-label`. |
-| `title-numbering` | `content` in the styles of titles and `toc-…` entries, or `title-numbering-depth` | Yes. For `chapter`, `content: it => [#it.label #it.title]` gives "Chapter 1 Title". For `h1` – `h6`, `content: it => [#it.number #it.title]` gives "1.2 Title". A title can have no number, for example in a preface, so check for `none`. |
-| `chapter.numbering` | None | No. Chapter numbers continue through parts. |
-| `cover` | `styles.cover` | Yes. The background of the page is `page: (fill: …)`. |
-| `cover-title`, `cover-titlealt` | The same | Partly. `content` can change the title, but has no other fields. |
-| `cover-image-metadata`, `cover-image-topic` | None | No |
-| `toc` | `styles.toc` | Yes. Also for the titles of lists of figures and tables. |
-| `toc-1` – `toc-6`, `toc-chapter`, `toc-part`, `toc-appendix` | The same | Yes |
-| `toc.maximum-level` | `contents-depth` | Yes |
-| `chapter-toc`, `part-toc`, `appendix-toc` | `chapter-contents-depth` | Partly. The entries have the styles of the main table of contents. |
-| `shortdesc` | The same | Yes. An `abstract` has no style of its own. |
-| `section-title` | The same | Yes |
-| `section`, `example`, `example-title` | `section-title` for `example-title` | No for `section` and `example` |
-| `note`, `note-<type>`, `note-label`, `note-<type>-label` | The same | Yes |
-| `note-label` `content` | `content` in `note-label` | Yes. A function: `label => [#label:]`. |
-| `note` `background-image` | None | No |
-| `hazardstatement`, `hazardstatement-label`, `hazardstatement-<type>-label` | `note-<type>` | Partly. The same style as notes. |
-| `codeblock` | The same | Yes |
-| `codeblock.line-numbering` | `code-line-numbers` | Yes |
-| `codeblock.show-whitespace` | None | No |
-| `pre`, `screen`, `msgblock` | `styles.codeblock` | Partly. The same style as `codeblock`. |
-| `fig`, `fig-caption` | The same | Yes |
-| `table`, `table-caption` | The same | Yes. The lines are `table-stroke`. |
-| `table-header` | The same | Partly. Text only. For the background, add a [Typst rule](../README.md#add-typst-rules). |
-| `caption-position` | `figure-caption-position`, `table-caption-position` | Yes |
-| `caption-number` | None | No. Numbers continue through the document. |
-| `fig-caption` and `table-caption` `content` | `content` | Partly. The function gets the number and the title as one value. |
-| `table-continued` | None | No. Header rows are repeated on each page. |
-| `ul`, `ol` | The same, `list-markers`, `enum-formats` | Yes. `ul-1` – `ul-4` and `ol-1` – `ol-4` are items in the arrays. `ol-before-n` and `ol-after-n` are parts of the format, such as `"(1)"`. |
-| `li`, `sl` | `styles.ul` for `sl` | No for `li` |
-| `dl`, `dl-type` | The same, `definition-list-layout` | Yes. `html` is `"stacked"`, `table` is `"table"`, and `list` is `"inline"`. |
-| `parml`, `plentry`, `pt`, `pd` | `styles.dl`, `dt`, `dd` | Partly. The same style as `dl`. |
-| `lq` | The same | Yes |
-| `index` | The same | Yes, for the title |
-| `glossary` | None | Partly. The style of its heading level. |
-| `task-labels` | None | Use the DITA-OT parameter `args.gen.task.lbl`. |
-| `lines`, `figgroup`, `fn`, `image` | None | No |
+| Theme style | Typst |
+|---|---|
+| `body` | `set text(…)`, `set par(…)` |
+| `h1` – `h6`, `topic`, `topic-topic`, … | `show heading.where(level: 1): set …` |
+| `chapter`, `part`, `appendix` | Parameter `chapter-title`, a function that gets `kind` |
+| `title-numbering` of `h1` – `h6` | `set heading(numbering: topic-number)`. For some levels only: `show heading.where(level: 2): set heading(numbering: topic-number)` |
+| `title-numbering` of `chapter`, `part`, `appendix` | `chapter-title: it => [#it.label #it.title]` for "Chapter 1 Title", `chapter-title: it => it.title` for none. The same for `chapter-prefix`. |
+| `chapter.numbering` | Not supported. Chapter numbers continue through parts. |
+| `cover`, `cover-title`, `cover-titlealt` | Parameter `title-page`. For the title only: `show title: set …` |
+| `cover-image-metadata`, `cover-image-topic` | Not supported |
+| `toc` | `show outline: …`. For the title, see [Style DITA elements](../README.md#style-dita-elements). |
+| `toc-1` – `toc-6` | `show outline.entry.where(level: 1): set …` |
+| `toc.maximum-level` | `set outline(depth: 3)` |
+| `chapter-toc`, `part-toc`, `appendix-toc` | `topics-in-chapter.with(depth: 2)` |
+| `shortdesc` | `show <dita:shortdesc>: set …` |
+| `section-title`, `example-title` | `show heading.where(outlined: false): set …`. One rule for both. |
+| `section`, `example` | Not supported |
+| `note`, `note-label` | `show <dita:note>: set …`, `show <dita:note-label>: set …` |
+| `note-<type>` | `note.with(color: type => …)`, or a new `note` function |
+| `hazardstatement` | Same as `note` |
+| `codeblock`, `pre`, `screen`, `msgblock` | `show raw.where(block: true): set …`. One rule for all. |
+| `codeblock.line-numbering` | Only for code blocks that have it in the source |
+| `codeblock.show-whitespace` | Not supported |
+| `fig`, `table` | `show figure.where(kind: image): …`, `show figure.where(kind: table): …`, `set table(…)` |
+| `fig-caption`, `table-caption` | `show figure.caption: set …` |
+| `caption-position` | `show figure.where(kind: table): set figure.caption(position: bottom)` |
+| `caption-number: chapter` | `set figure(numbering: chapter-figure-number)`, and the parameter `restart-figures` |
+| `caption-number: none` | `show figure.caption: it => it.body`. Don't set `numbering` to `none`, because references to figures need the number. |
+| `table-header` | `show <dita:table-header>: set text(…)`, `set table(fill: (_, y) => if y == 0 { … })` |
+| `table-continued` | Not supported. Header rows are repeated on each page. |
+| `ul`, `ul-1` – `ul-4` | `set list(marker: ([•], [–]))` |
+| `ol`, `ol-1` – `ol-4`, `ol-before-n`, `ol-after-n` | `set enum(numbering: "1.a)")` |
+| `dl`, `parml` | `show terms: …`. One rule for both. |
+| `dl-type: html` | `show terms: it => for item in it.children { … }` |
+| `lq` | `show quote.where(block: true): …` |
+| `index`, `glossary` | Rules for headings |
 
 ## Inline styles
 
-| Theme style | Template | Status and differences |
-|---|---|---|
-| `b`, `i`, `u`, `sub`, `sup`, `line-through`, `overline`, `tt` | The same | Yes. `b` also applies to titles that are not headings, such as "Related information". |
-| `uicontrol`, `wintitle`, `shortcut` | The same | Yes |
-| `menucascade.separator-content` | `menu-separator-content` | Yes |
-| `menucascade` | None | No. Use `uicontrol`. |
-| `cmdname`, `varname`, `filepath`, `userinput`, `systemoutput`, `msgph`, `msgnum` | The same | Yes |
-| `codeph`, `option`, `parmname`, `apiname` | The same | Yes |
-| `kwd`, `var`, `oper`, `delim`, `sep`, `repsep`, `synph` | The same | Yes |
-| `syntaxdiagram`, `synblk`, `fragment`, `fragref`, `groupseq`, `groupchoice`, `groupcomp`, `synnote`, `synnoteref` | None | No |
-| `markupname`, `xmlelement`, `xmlatt`, `xmlnsname`, `xmlpi`, `textentity`, `parameterentity`, `numcharref` | The same | Yes |
-| `term`, `cite` | The same | Yes |
-| `keyword`, `ph`, `q` | None | No |
-| `link` | The same | Yes. The text style also applies to numbers of figures and tables in links. |
-| `link-external` | The same | Yes. It adds to `link`. |
-| `link.link-page-number` | `page-references` | Yes |
-| `link.link-url` | `link-urls` | Yes |
-| `link.content` | None | No |
-| `tm`, `symbol-scope` | None | No. The symbol is always written. |
-
-The font of code is the setting `code-font`. To change the font of one element, set `text.font` in its style.
-
-An element that is not in `styles` has no style of its own. For example, to make command names bold, add `cmdname: (text: (weight: "bold"))`.
-
-## Not supported yet
-
-These need changes to the stylesheets, because the Typst markup doesn't have the information:
-
-1. Styles for `section`, `example`, `pre`, `screen`, `parml`, `keyword`, `tm`, hazard statements, and syntax diagram groups.
-2. Cover images, and other metadata on the cover.
-3. DITA-OT variables in headers, footers, and other content.
-
-These need changes to `base.typ` only:
-
-1. Figure and table numbers by chapter. The number in a cross-reference must come from the chapter of the target.
-2. Separate styles for the list of topics in a chapter.
-3. Blank pages without a header and a footer.
-4. "Table continued" text.
-5. Visible white space in code blocks.
-6. The background of table header rows as a style.
-
-This needs a change to `build.xml`:
-
-1. Images that a template uses, for notes, headers, and the cover.
+| Theme style | Typst |
+|---|---|
+| `b`, `i`, `sub`, `sup` | `show strong: …`, `show emph: …`, `show sub: …`, `show super: …` |
+| `u`, `line-through`, `overline`, `tt` | `show <dita:u>: …`, and so on |
+| Programming, software, UI, markup, and XML mention domains, `term`, `cite` | `show <dita:NAME>: …` |
+| Syntax diagram groups and `synblk`, `fragment`, `synnote` | Not supported |
+| `keyword`, `ph`, `q`, `tm` | Not supported |
+| `menucascade.separator-content` | `#let menu-separator() = [ → ]` |
+| `link` | `show link: set …`, and `show ref: set …` for numbers of figures and tables |
+| `link-external` | `show link: it => if type(it.dest) == str { … } else { it }` |
+| `link.link-page-number: false` | `#let page-reference(..args) = none` |
+| `link.link-url: true` | `show link: it => if type(it.dest) == str [#it (#it.dest)] else { it }` |
