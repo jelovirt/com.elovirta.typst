@@ -3,6 +3,7 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
                 exclude-result-prefixes="xs typ"
+                xpath-default-namespace="com.elovirta.typst"
                 version="3.0">
 
   <xsl:output method="text"/>
@@ -206,7 +207,7 @@
       <xsl:value-of select="typ:string(@ref)"/>
     </xsl:if>
     <xsl:for-each select="see | see-also">
-      <xsl:value-of select="', ' || name() || ': ('"/>
+      <xsl:value-of select="', ' || local-name() || ': ('"/>
       <xsl:for-each select="target">
         <xsl:if test="position() ne 1">
           <xsl:text> </xsl:text>
@@ -530,7 +531,7 @@
       </xsl:when>
       <xsl:otherwise>
         <xsl:call-template name="call">
-          <xsl:with-param name="function" select="name()"/>
+          <xsl:with-param name="function" select="local-name()"/>
         </xsl:call-template>
       </xsl:otherwise>
     </xsl:choose>
@@ -547,7 +548,7 @@
 
   <xsl:template match="sub | super | underline | strike | overline | quote">
     <xsl:call-template name="call">
-      <xsl:with-param name="function" select="name()"/>
+      <xsl:with-param name="function" select="local-name()"/>
     </xsl:call-template>
   </xsl:template>
 

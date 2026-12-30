@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/utils.xsl">
+<x:description xmlns:typ="com.elovirta.typst" xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/utils.xsl">
 
   <x:scenario label="flatten">
     <x:scenario label="p with only text is kept">
@@ -40,38 +40,38 @@
   <x:scenario label="whitespace">
     <x:scenario label="outer whitespace is trimmed and inner whitespace is collapsed">
       <x:context mode="whitespace">
-        <par>  One   two  </par>
+        <typ:par>  One   two  </typ:par>
       </x:context>
       <x:expect label="par">
-        <par>One two</par>
+        <typ:par>One two</typ:par>
       </x:expect>
     </x:scenario>
     <x:scenario label="space next to an inline element is kept">
       <x:context mode="whitespace">
-        <par>One <strong>two</strong> three</par>
+        <typ:par>One <typ:strong>two</typ:strong> three</typ:par>
       </x:context>
       <x:expect label="par">
-        <par>One <strong>two</strong> three</par>
+        <typ:par>One <typ:strong>two</typ:strong> three</typ:par>
       </x:expect>
     </x:scenario>
     <x:scenario label="raw text is kept">
       <x:context mode="whitespace">
-        <raw block="true">a
-  b</raw>
+        <typ:raw block="true">a
+  b</typ:raw>
       </x:context>
       <x:expect label="raw">
-        <raw block="true">a
-  b</raw>
+        <typ:raw block="true">a
+  b</typ:raw>
       </x:expect>
     </x:scenario>
   </x:scenario>
 
   <x:scenario label="whitespace in the source of an equation is kept">
     <x:context mode="whitespace">
-      <math block="false"><source>a  b</source></math>
+      <typ:math block="false"><typ:source>a  b</typ:source></typ:math>
     </x:context>
     <x:expect label="math">
-      <math block="false"><source>a  b</source></math>
+      <typ:math block="false"><typ:source>a  b</typ:source></typ:math>
     </x:expect>
   </x:scenario>
 

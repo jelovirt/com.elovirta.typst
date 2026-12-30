@@ -112,9 +112,9 @@
       <xsl:apply-templates mode="model"/>
     </xsl:variable>
     <xsl:variable name="container" as="element()">
-      <content>
+      <typ:content>
         <xsl:sequence select="$content"/>
-      </content>
+      </typ:content>
     </xsl:variable>
     <xsl:sequence select="if (@typ:flag) then typ:flag-container($container, ., true(), true())/node() else $content"/>
   </xsl:template>
@@ -124,38 +124,39 @@
     <xsl:param name="content" as="node()*"/>
     <xsl:param name="source" as="element()"/>
     <xsl:choose>
-      <xsl:when test="exists($content[self::row | self::header | self::item | self::cell | self::caption | self::heading])
+      <xsl:when test="exists($content[self::typ:row | self::typ:header | self::typ:item | self::typ:cell |
+                                            self::typ:caption | self::typ:heading])
                       and count($content[self::*]) eq 1">
         <xsl:for-each select="$content">
           <xsl:choose>
-            <xsl:when test="self::row | self::header/row">
-              <xsl:variable name="cells" select="descendant-or-self::row/cell" as="element()*"/>
+            <xsl:when test="self::typ:row | self::typ:header/typ:row">
+              <xsl:variable name="cells" select="descendant-or-self::typ:row/typ:cell" as="element()*"/>
               <xsl:variable name="row" as="element()">
-                <row>
+                <typ:row>
                   <xsl:for-each select="$cells">
                     <xsl:variable name="first" select="position() eq 1" as="xs:boolean"/>
                     <xsl:variable name="last" select="position() eq last()" as="xs:boolean"/>
                     <xsl:sequence select="typ:flag-container(., $source, $first, $last)"/>
                   </xsl:for-each>
-                </row>
+                </typ:row>
               </xsl:variable>
               <xsl:choose>
-                <xsl:when test="self::header">
-                  <header>
+                <xsl:when test="self::typ:header">
+                  <typ:header>
                     <xsl:sequence select="$row"/>
-                  </header>
+                  </typ:header>
                 </xsl:when>
                 <xsl:otherwise>
                   <xsl:sequence select="$row"/>
                 </xsl:otherwise>
               </xsl:choose>
             </xsl:when>
-            <xsl:when test="self::item[term]">
-              <item>
+            <xsl:when test="self::typ:item[typ:term]">
+              <typ:item>
                 <xsl:copy-of select="@*"/>
-                <xsl:sequence select="typ:flag-container(term, $source, true(), false()),
-                                      description ! typ:flag-container(., $source, false(), true())"/>
-              </item>
+                <xsl:sequence select="typ:flag-container(typ:term, $source, true(), false()),
+                                      typ:description ! typ:flag-container(., $source, false(), true())"/>
+              </typ:item>
             </xsl:when>
             <xsl:when test="self::*">
               <xsl:sequence select="typ:flag-container(., $source, true(), true())"/>
@@ -177,21 +178,21 @@
     <xsl:param name="source" as="element()"/>
     <xsl:param name="start" as="xs:boolean"/>
     <xsl:param name="end" as="xs:boolean"/>
-    <xsl:element name="{name($container)}">
+    <xsl:element name="{name($container)}" namespace="{namespace-uri($container)}">
       <xsl:copy-of select="$container/@*"/>
-      <xsl:if test="$container/self::cell and $source/@typ:background and not($container/@fill)">
+      <xsl:if test="$container/self::typ:cell and $source/@typ:background and not($container/@fill)">
         <xsl:attribute name="fill" select="$source/@typ:background"/>
       </xsl:if>
       <xsl:variable name="content" select="$container/node()" as="node()*"/>
       <xsl:variable name="paragraph" as="element()?"
-                    select="$content/self::par[count($content[self::* or normalize-space()]) eq 1]"/>
+                    select="$content/self::typ:par[count($content[self::* or normalize-space()]) eq 1]"/>
       <xsl:choose>
         <!-- A flag inside the paragraph keeps the list tight -->
         <xsl:when test="exists($paragraph)">
-          <par>
+          <typ:par>
             <xsl:copy-of select="$paragraph/@*"/>
             <xsl:sequence select="typ:wrap-flag($paragraph/node(), $source, $start, $end)"/>
-          </par>
+          </typ:par>
         </xsl:when>
         <xsl:otherwise>
           <xsl:sequence select="typ:wrap-flag($content, $source, $start, $end)"/>
@@ -207,37 +208,38 @@
     <xsl:param name="start" as="xs:boolean"/>
     <xsl:param name="end" as="xs:boolean"/>
     <xsl:variable name="block" as="xs:boolean"
-                  select="exists($content[self::par | self::heading | self::figure | self::list | self::enum | self::terms |
-                                          self::note | self::table | self::outline | self::index | self::*[@block = 'true']])"/>
+                  select="exists($content[self::typ:par | self::typ:heading | self::typ:figure | self::typ:list | self::typ:enum |
+                                          self::typ:terms | self::typ:note | self::typ:table | self::typ:outline | self::typ:index |
+                                          self::*[@block = 'true']])"/>
     <xsl:variable name="start-content" select="if ($start) then typ:flag-marks($source/@typ:start) else ()" as="node()*"/>
     <xsl:variable name="end-content" select="if ($end) then typ:flag-marks($source/@typ:end) else ()" as="node()*"/>
     <xsl:variable name="elements" select="$content[self::*]" as="element()*"/>
     <xsl:variable name="marked" as="node()*">
       <xsl:choose>
         <xsl:when test="$block">
-          <xsl:if test="exists($start-content) and not($elements[1]/self::par)">
-            <par>
+          <xsl:if test="exists($start-content) and not($elements[1]/self::typ:par)">
+            <typ:par>
               <xsl:sequence select="$start-content"/>
-            </par>
+            </typ:par>
           </xsl:if>
           <xsl:for-each select="$content">
             <xsl:choose>
-              <xsl:when test="self::par and (. is $elements[1] or . is $elements[last()])">
-                <par>
+              <xsl:when test="self::typ:par and (. is $elements[1] or . is $elements[last()])">
+                <typ:par>
                   <xsl:copy-of select="@*"/>
                   <xsl:sequence select="$start-content[current() is $elements[1]], node(),
                                         $end-content[current() is $elements[last()]]"/>
-                </par>
+                </typ:par>
               </xsl:when>
               <xsl:otherwise>
                 <xsl:sequence select="."/>
               </xsl:otherwise>
             </xsl:choose>
           </xsl:for-each>
-          <xsl:if test="exists($end-content) and not($elements[last()]/self::par)">
-            <par>
+          <xsl:if test="exists($end-content) and not($elements[last()]/self::typ:par)">
+            <typ:par>
               <xsl:sequence select="$end-content"/>
-            </par>
+            </typ:par>
           </xsl:if>
         </xsl:when>
         <xsl:otherwise>
@@ -250,7 +252,7 @@
         <xsl:sequence select="$marked"/>
       </xsl:when>
       <xsl:otherwise>
-        <flag>
+        <typ:flag>
           <xsl:for-each select="$source/(@typ:color, @typ:background, @typ:style, @typ:bar)">
             <xsl:attribute name="{local-name()}" select="."/>
           </xsl:for-each>
@@ -258,7 +260,7 @@
             <xsl:attribute name="block" select="'true'"/>
           </xsl:if>
           <xsl:sequence select="$marked"/>
-        </flag>
+        </typ:flag>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -271,11 +273,11 @@
       <xsl:variable name="text" select="substring-after(., '&#x9;')" as="xs:string"/>
       <xsl:choose>
         <xsl:when test="$image">
-          <image src="{$image}">
+          <typ:image src="{$image}">
             <xsl:if test="$text">
               <xsl:attribute name="alt" select="$text"/>
             </xsl:if>
-          </image>
+          </typ:image>
         </xsl:when>
         <xsl:when test="$text">
           <xsl:value-of select="' [' || $text || '] '"/>

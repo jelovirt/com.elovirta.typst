@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2model.xsl">
+<x:description xmlns:typ="com.elovirta.typst" xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2model.xsl">
 
   <x:scenario label="Elements">
     <x:scenario label="simpletable">
@@ -11,13 +11,13 @@
         </simpletable>
       </x:context>
       <x:expect label="table">
-        <table columns="auto">
-          <body>
-            <row>
-              <cell>Cell</cell>
-            </row>
-          </body>
-        </table>
+        <typ:table columns="auto">
+          <typ:body>
+            <typ:row>
+              <typ:cell>Cell</typ:cell>
+            </typ:row>
+          </typ:body>
+        </typ:table>
       </x:expect>
     </x:scenario>
     <x:scenario label="simpletable with relcolwidth">
@@ -30,14 +30,14 @@
         </simpletable>
       </x:context>
       <x:expect label="table">
-        <table columns="1fr 2fr">
-          <body>
-            <row>
-              <cell>Cell</cell>
-              <cell>Cell</cell>
-            </row>
-          </body>
-        </table>
+        <typ:table columns="1fr 2fr">
+          <typ:body>
+            <typ:row>
+              <typ:cell>Cell</typ:cell>
+              <typ:cell>Cell</typ:cell>
+            </typ:row>
+          </typ:body>
+        </typ:table>
       </x:expect>
     </x:scenario>
     <x:scenario label="simpletable with header">
@@ -52,18 +52,18 @@
         </simpletable>
       </x:context>
       <x:expect label="table">
-        <table columns="auto">
-          <header>
-            <row>
-              <cell>Head</cell>
-            </row>
-          </header>
-          <body>
-            <row>
-              <cell>Cell</cell>
-            </row>
-          </body>
-        </table>
+        <typ:table columns="auto">
+          <typ:header>
+            <typ:row>
+              <typ:cell>Head</typ:cell>
+            </typ:row>
+          </typ:header>
+          <typ:body>
+            <typ:row>
+              <typ:cell>Cell</typ:cell>
+            </typ:row>
+          </typ:body>
+        </typ:table>
       </x:expect>
     </x:scenario>
   </x:scenario>
@@ -71,17 +71,17 @@
   <x:scenario label="CALS table">
     <x:scenario label="without title">
       <x:context mode="model"><table class="- topic/table " id="t"><tgroup class="- topic/tgroup " cols="3"><colspec class="- topic/colspec " colname="a" colwidth="1*"></colspec><colspec class="- topic/colspec " colname="b" colwidth="2.5*" align="center"></colspec><colspec class="- topic/colspec " colname="c" colwidth="6pc"></colspec><thead class="- topic/thead "><row class="- topic/row "><entry class="- topic/entry " namest="a" nameend="b" colname="a">AB</entry><entry class="- topic/entry " colname="c">C</entry></row></thead><tbody class="- topic/tbody "><row class="- topic/row " valign="middle"><entry class="- topic/entry " colname="a" morerows="1">A</entry><entry class="- topic/entry " colname="b">B</entry><entry class="- topic/entry " colname="c" align="right">C</entry></row></tbody></tgroup></table></x:context>
-      <x:expect label="table"><table columns="1fr 2.5fr 72pt" label="t"><header><row><cell colspan="2">AB</cell><cell>C</cell></row></header><body><row><cell rowspan="2" align="horizon">A</cell><cell align="center + horizon">B</cell><cell align="right + horizon">C</cell></row></body></table></x:expect>
+      <x:expect label="table"><typ:table columns="1fr 2.5fr 72pt" label="t"><typ:header><typ:row><typ:cell colspan="2">AB</typ:cell><typ:cell>C</typ:cell></typ:row></typ:header><typ:body><typ:row><typ:cell rowspan="2" align="horizon">A</typ:cell><typ:cell align="center + horizon">B</typ:cell><typ:cell align="right + horizon">C</typ:cell></typ:row></typ:body></typ:table></x:expect>
     </x:scenario>
     <x:scenario label="with title">
       <x:context mode="model"><table class="- topic/table " id="t"><title class="- topic/title ">Title</title><tgroup class="- topic/tgroup " cols="3"><colspec class="- topic/colspec " colname="a" colwidth="1*"></colspec><colspec class="- topic/colspec " colname="b" colwidth="2.5*" align="center"></colspec><colspec class="- topic/colspec " colname="c" colwidth="6pc"></colspec><thead class="- topic/thead "><row class="- topic/row "><entry class="- topic/entry " namest="a" nameend="b" colname="a">AB</entry><entry class="- topic/entry " colname="c">C</entry></row></thead><tbody class="- topic/tbody "><row class="- topic/row " valign="middle"><entry class="- topic/entry " colname="a" morerows="1">A</entry><entry class="- topic/entry " colname="b">B</entry><entry class="- topic/entry " colname="c" align="right">C</entry></row></tbody></tgroup></table></x:context>
-      <x:expect label="figure"><figure kind="table" label="t"><caption>Title</caption><content><table columns="1fr 2.5fr 72pt"><header><row><cell colspan="2">AB</cell><cell>C</cell></row></header><body><row><cell rowspan="2" align="horizon">A</cell><cell align="center + horizon">B</cell><cell align="right + horizon">C</cell></row></body></table></content></figure></x:expect>
+      <x:expect label="figure"><typ:figure kind="table" label="t"><typ:caption>Title</typ:caption><typ:content><typ:table columns="1fr 2.5fr 72pt"><typ:header><typ:row><typ:cell colspan="2">AB</typ:cell><typ:cell>C</typ:cell></typ:row></typ:header><typ:body><typ:row><typ:cell rowspan="2" align="horizon">A</typ:cell><typ:cell align="center + horizon">B</typ:cell><typ:cell align="right + horizon">C</typ:cell></typ:row></typ:body></typ:table></typ:content></typ:figure></x:expect>
     </x:scenario>
   </x:scenario>
 
   <x:scenario label="Simple table with column span">
     <x:context mode="model"><simpletable class="- topic/simpletable "><strow class="- topic/strow "><stentry class="- topic/stentry " colspan="2">A</stentry></strow><strow class="- topic/strow "><stentry class="- topic/stentry ">B</stentry><stentry class="- topic/stentry ">C</stentry></strow></simpletable></x:context>
-    <x:expect label="table"><table columns="auto auto"><body><row><cell colspan="2">A</cell></row><row><cell>B</cell><cell>C</cell></row></body></table></x:expect>
+    <x:expect label="table"><typ:table columns="auto auto"><typ:body><typ:row><typ:cell colspan="2">A</typ:cell></typ:row><typ:row><typ:cell>B</typ:cell><typ:cell>C</typ:cell></typ:row></typ:body></typ:table></x:expect>
   </x:scenario>
 
 </x:description>

@@ -68,24 +68,24 @@
                                 string-join($unsupported ! ('''' || . || ''''), ', ') || ', writing their content.'"/>
       </xsl:call-template>
     </xsl:if>
-    <math block="{((@display = 'block' or @mode = 'display') and
+    <typ:math block="{((@display = 'block' or @mode = 'display') and
                    empty(ancestor::*[contains(@class, ' topic/title ')])) or
                   exists($equation[not(contains(@class, ' equation-d/equation-inline '))])}">
       <xsl:if test="exists($equation) and typ:labels-equation($equation) and typ:equations($equation)[1] is .
                     and $equation/@id and exists(key('typ:link', $equation/@id))">
         <xsl:apply-templates select="$equation/@id"/>
       </xsl:if>
-      <source>
+      <typ:source>
         <xsl:value-of select="mml:to-typst($presentation)"/>
-      </source>
+      </typ:source>
       <xsl:for-each select="$numbers[1]">
-        <number>
+        <typ:number>
           <xsl:if test="normalize-space()">
             <xsl:apply-templates/>
           </xsl:if>
-        </number>
+        </typ:number>
       </xsl:for-each>
-    </math>
+    </typ:math>
   </xsl:template>
 
   <!-- A number without MathML, such as next to an image of an equation -->

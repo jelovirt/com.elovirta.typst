@@ -43,11 +43,11 @@
                               [empty(ancestor::opentopic-index:see-childs | ancestor::opentopic-index:see-also-childs)]
                               [empty(opentopic-index:index.entry | opentopic-index:see-childs)]
                               [not(@no-page = 'true')]">
-        <index-marker key="{opentopic-index:refID[last()]/@value}">
+        <typ:index-marker key="{opentopic-index:refID[last()]/@value}">
           <xsl:if test="@start-range = 'true' or @end-range = 'true'">
             <xsl:attribute name="range" select="if (@start-range = 'true') then 'start' else 'end'"/>
           </xsl:if>
-        </index-marker>
+        </typ:index-marker>
       </xsl:for-each>
     </xsl:if>
   </xsl:template>
@@ -77,44 +77,44 @@
 
   <xsl:template name="typ:index">
     <xsl:if test="typ:has-index(.)">
-      <index title="{typ:variable(., 'Index')}"
+      <typ:index title="{typ:variable(., 'Index')}"
              see="{typ:variable(., 'Index See String')}"
              see-also="{typ:variable(., 'Index See Also String')}">
         <xsl:for-each select="root()/*/opentopic-index:index.groups/opentopic-index:index.group">
-          <group title="{opentopic-index:label}">
+          <typ:group title="{opentopic-index:label}">
             <xsl:apply-templates select="opentopic-index:index.entry" mode="index"/>
-          </group>
+          </typ:group>
         </xsl:for-each>
-      </index>
+      </typ:index>
     </xsl:if>
   </xsl:template>
 
   <xsl:mode name="index"/>
 
   <xsl:template match="opentopic-index:index.entry" mode="index">
-    <entry ref="{generate-id()}">
+    <typ:entry ref="{generate-id()}">
       <xsl:for-each select="opentopic-index:refID">
-        <key value="{@value}"/>
+        <typ:key value="{@value}"/>
       </xsl:for-each>
       <xsl:apply-templates select="opentopic-index:formatted-value" mode="index"/>
       <xsl:for-each select="opentopic-index:see-childs">
-        <see>
+        <typ:see>
           <xsl:apply-templates select="opentopic-index:index.entry" mode="index-target"/>
-        </see>
+        </typ:see>
       </xsl:for-each>
       <xsl:for-each select="opentopic-index:see-also-childs">
-        <see-also>
+        <typ:see-also>
           <xsl:apply-templates select="opentopic-index:index.entry" mode="index-target"/>
-        </see-also>
+        </typ:see-also>
       </xsl:for-each>
       <xsl:apply-templates select="opentopic-index:index.entry" mode="index"/>
-    </entry>
+    </typ:entry>
   </xsl:template>
 
   <xsl:template match="opentopic-index:formatted-value" mode="index">
-    <text>
+    <typ:text>
       <xsl:apply-templates select="node()" mode="model"/>
-    </text>
+    </typ:text>
   </xsl:template>
 
   <xsl:mode name="index-target"/>
@@ -124,12 +124,12 @@
                   select="., .//opentopic-index:index.entry"/>
     <xsl:variable name="entry" as="element()?"
                   select="key('typ:index-entry', string-join($terms/@value, '&#x9;'))[1]"/>
-    <target>
+    <typ:target>
       <xsl:if test="exists($entry)">
         <xsl:attribute name="ref" select="generate-id($entry)"/>
       </xsl:if>
       <xsl:apply-templates select="$terms/opentopic-index:formatted-value" mode="index"/>
-    </target>
+    </typ:target>
   </xsl:template>
 
 </xsl:stylesheet>

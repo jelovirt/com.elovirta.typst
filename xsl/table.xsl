@@ -16,14 +16,14 @@
         <xsl:call-template name="typ:index-markers">
           <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
         </xsl:call-template>
-        <figure kind="table">
+        <typ:figure kind="table">
           <xsl:apply-templates select="@id"/>
           <xsl:apply-templates select="*[contains(@class, ' topic/title ')]"/>
-          <content>
+          <typ:content>
             <xsl:call-template name="typ:description"/>
             <xsl:apply-templates select="*[contains(@class, ' topic/tgroup ')]"/>
-          </content>
-        </figure>
+          </typ:content>
+        </typ:figure>
       </xsl:when>
       <xsl:otherwise>
         <xsl:call-template name="typ:description"/>
@@ -35,7 +35,7 @@
   <xsl:template match="*[contains(@class, ' topic/tgroup ')]">
     <xsl:variable name="colspecs" select="*[contains(@class, ' topic/colspec ')]" as="element()*"/>
     <xsl:variable name="cols" select="if (@cols castable as xs:integer) then xs:integer(@cols) else count($colspecs)" as="xs:integer"/>
-    <table>
+    <typ:table>
       <xsl:attribute name="columns" separator=" ">
         <xsl:for-each select="1 to $cols">
           <xsl:variable name="position" select="." as="xs:integer"/>
@@ -46,20 +46,20 @@
         <xsl:apply-templates select="../@id"/>
       </xsl:if>
       <xsl:for-each select="*[contains(@class, ' topic/thead ')]">
-        <header>
+        <typ:header>
           <xsl:apply-templates select="*"/>
-        </header>
+        </typ:header>
       </xsl:for-each>
-      <body>
+      <typ:body>
         <xsl:apply-templates select="*[contains(@class, ' topic/tbody ')]/*"/>
-      </body>
-    </table>
+      </typ:body>
+    </typ:table>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/row ')]">
-    <row>
+    <typ:row>
       <xsl:apply-templates select="*[contains(@class, ' topic/entry ')]"/>
-    </row>
+    </typ:row>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/entry ')]">
@@ -74,7 +74,7 @@
     <xsl:variable name="alignment" as="xs:string*"
                   select="$align[. = ('left', 'center', 'right')],
                           if ($valign = 'middle') then 'horizon' else $valign[. = ('top', 'bottom')]"/>
-    <cell>
+    <typ:cell>
       <xsl:if test="exists($start) and $end gt $start">
         <xsl:attribute name="colspan" select="$end - $start + 1"/>
       </xsl:if>
@@ -96,7 +96,7 @@
       </xsl:if>
       <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
       <xsl:apply-templates/>
-    </cell>
+    </typ:cell>
   </xsl:template>
 
   <!-- Convert a CALS column width to a Typst column width -->
@@ -145,12 +145,12 @@
       </xsl:variable>
       <xsl:choose>
         <xsl:when test="exists($cells)">
-          <cell>
+          <typ:cell>
             <xsl:sequence select="$cells/@*, $cells/node()"/>
-          </cell>
+          </typ:cell>
         </xsl:when>
         <xsl:otherwise>
-          <cell/>
+          <typ:cell/>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
@@ -167,7 +167,7 @@
                           else max((1, * ! sum(*[contains(@class, ' topic/stentry ')] ! (@colspan, 1)[1] ! xs:integer(.))))"/>
     <xsl:variable name="widths" select="tokenize(@relcolwidth)" as="xs:string*"/>
     <xsl:variable name="content" as="element()">
-      <table>
+      <typ:table>
         <xsl:attribute name="columns" separator=" "
                        select="if (count($widths) eq $columns)
                                then $widths ! typ:column-width(.)
@@ -177,21 +177,21 @@
         </xsl:if>
         <xsl:apply-templates select="*[contains(@class, ' topic/sthead ')]"/>
         <xsl:if test="contains(@class, ' task/choicetable ') and empty(*[contains(@class, ' topic/sthead ')])">
-          <header>
-            <row>
-              <cell>
+          <typ:header>
+            <typ:row>
+              <typ:cell>
                 <xsl:value-of select="typ:variable(., 'Option')"/>
-              </cell>
-              <cell>
+              </typ:cell>
+              <typ:cell>
                 <xsl:value-of select="typ:variable(., 'Description')"/>
-              </cell>
-            </row>
-          </header>
+              </typ:cell>
+            </typ:row>
+          </typ:header>
         </xsl:if>
-        <body>
+        <typ:body>
           <xsl:apply-templates select="*[contains(@class, ' topic/strow ')]"/>
-        </body>
-      </table>
+        </typ:body>
+      </typ:table>
     </xsl:variable>
     <xsl:variable name="table" as="element()">
       <xsl:choose>
@@ -210,17 +210,17 @@
         <xsl:call-template name="typ:index-markers">
           <xsl:with-param name="content" select="*[contains(@class, ' topic/title ')]"/>
         </xsl:call-template>
-        <figure kind="table">
+        <typ:figure kind="table">
           <xsl:apply-templates select="@id"/>
-          <caption>
+          <typ:caption>
             <xsl:for-each select="*[contains(@class, ' topic/title ')]">
               <xsl:call-template name="typ:flagged-content"/>
             </xsl:for-each>
-          </caption>
-          <content>
+          </typ:caption>
+          <typ:content>
             <xsl:sequence select="$table"/>
-          </content>
-        </figure>
+          </typ:content>
+        </typ:figure>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="$table"/>
@@ -229,28 +229,28 @@
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/sthead ')]">
-    <header>
-      <row>
+    <typ:header>
+      <typ:row>
         <xsl:apply-templates select="." mode="cells"/>
-      </row>
-    </header>
+      </typ:row>
+    </typ:header>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/strow ')]">
-    <row>
+    <typ:row>
       <xsl:apply-templates select="." mode="cells"/>
-    </row>
+    </typ:row>
   </xsl:template>
 
   <xsl:template match="*[contains(@class, ' topic/stentry ')]">
-    <cell>
+    <typ:cell>
       <xsl:copy-of select="@rowspan, @colspan"/>
       <xsl:if test="../../@keycol = string(count(preceding-sibling::*) + 1)">
         <xsl:attribute name="header" select="'true'"/>
       </xsl:if>
       <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
       <xsl:apply-templates/>
-    </cell>
+    </typ:cell>
   </xsl:template>
 
 </xsl:stylesheet>
