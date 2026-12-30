@@ -56,6 +56,8 @@ Copy `resources/template.typ`, add settings to the call of `configure` in the co
 
 For all settings, see `default-settings` in `base.typ`. A style has the arguments of Typst functions, grouped by function, and adds to the default style.
 
+For complete templates, see [Example templates](docs/examples/README.md).
+
 If you have a theme file for the `com.elovirta.pdf` plug-in, see [Mapping from PDF theme files](docs/theme-mapping.md).
 
 To limit the table of contents, set `contents-depth` to the number of heading levels to show. The default is `12`.

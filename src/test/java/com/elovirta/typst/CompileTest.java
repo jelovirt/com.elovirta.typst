@@ -27,6 +27,7 @@ import net.sf.saxon.s9api.streams.Predicates;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -111,6 +112,20 @@ class CompileTest {
       })
       """;
     assertCompiles(fixture, Files.readString(TEMPLATE) + rules);
+  }
+
+  static Stream<Arguments> examples() throws IOException {
+    try (var paths = Files.list(Path.of("docs/examples"))) {
+      var examples = paths.filter(path -> path.toString().endsWith(".typ")).sorted().toList();
+      var fixtures = fixtures().toList();
+      return examples.stream().flatMap(example -> fixtures.stream().map(fixture -> Arguments.of(example, fixture)));
+    }
+  }
+
+  @ParameterizedTest
+  @MethodSource("examples")
+  void compilesWithExample(Path example, Path fixture) throws Exception {
+    assertCompiles(fixture, Files.readString(example));
   }
 
   @ParameterizedTest
