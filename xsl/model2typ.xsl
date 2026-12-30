@@ -536,6 +536,15 @@
     </xsl:choose>
   </xsl:template>
 
+  <xsl:template match="strong[@hyphenate = 'false']" priority="10">
+    <xsl:if test="node()">
+      <xsl:text>#text(hyphenate: false, strong[</xsl:text>
+      <xsl:apply-templates/>
+      <xsl:text>])</xsl:text>
+      <xsl:call-template name="end-call"/>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="sub | super | underline | strike | overline | quote">
     <xsl:call-template name="call">
       <xsl:with-param name="function" select="name()"/>

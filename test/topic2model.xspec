@@ -364,7 +364,11 @@
     </x:scenario>
     <x:scenario label="menucascade">
       <x:context mode="model"><menucascade class="+ topic/ph ui-d/menucascade "><uicontrol class="+ topic/ph ui-d/uicontrol ">A</uicontrol><uicontrol class="+ topic/ph ui-d/uicontrol ">B</uicontrol></menucascade></x:context>
-      <x:expect label="model"><strong>A</strong> > <strong>B</strong></x:expect>
+      <x:expect label="model"><strong hyphenate="false">A</strong> > <strong hyphenate="false">B</strong></x:expect>
+    </x:scenario>
+    <x:scenario label="wintitle">
+      <x:context mode="model"><wintitle class="+ topic/keyword ui-d/wintitle ">A</wintitle></x:context>
+      <x:expect label="model"><strong hyphenate="false">A</strong></x:expect>
     </x:scenario>
     <x:scenario label="u">
       <x:context mode="model"><u class="+ topic/ph hi-d/u ">A</u></x:context>

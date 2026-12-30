@@ -898,9 +898,15 @@
     </raw>
   </xsl:template>
 
-  <xsl:template match="*[contains(@class, ' hi-d/b ') or contains(@class, ' ui-d/uicontrol ') or
-                         contains(@class, ' ui-d/wintitle ')]">
+  <xsl:template match="*[contains(@class, ' hi-d/b ')]">
     <strong>
+      <xsl:apply-templates/>
+    </strong>
+  </xsl:template>
+
+  <!-- Names in a user interface look the same as in the user interface -->
+  <xsl:template match="*[contains(@class, ' ui-d/uicontrol ') or contains(@class, ' ui-d/wintitle ')]">
+    <strong hyphenate="false">
       <xsl:apply-templates/>
     </strong>
   </xsl:template>
