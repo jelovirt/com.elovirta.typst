@@ -30,6 +30,12 @@
 // Setting. Lines between table cells.
 #let table-stroke = 0.5pt + luma(150)
 
+// Setting. Maximum height of icons in text. The unit em is the text size.
+#let icon-height = 1em
+
+// Setting. Space before and after icons in text, in addition to spaces in the source.
+#let icon-padding = 0.15em
+
 // Setting. Font for code.
 #let code-font = "DejaVu Sans Mono"
 
@@ -454,6 +460,28 @@
 // Typst uses the file extension to select the format of a file, but detects the
 // format of data. Reading the data allows files that have a wrong extension.
 #let dita-image(path, ..args) = image(read(path, encoding: none), ..args)
+
+// Required. An image in a line of text.
+//
+// An icon is centered on the capital letters, and is not higher than icon-height. An image that is higher than 2.5
+// times the text size is not an icon, and is placed on the baseline.
+//
+// - sized (bool): Whether the source sets the size of the image, which is then not changed.
+#let inline-image(sized: false, body) = context {
+  let height = measure(body).height
+  let text-size = 1em.to-absolute()
+  if height > 2.5 * text-size {
+    return box(body)
+  }
+  let icon = {
+    set image(height: icon-height) if not sized and height > icon-height.to-absolute()
+    body
+  }
+  let overhang = (measure(icon).height - measure[H].height) / 2
+  // The part of the icon that fits between the lines does not add to the line height.
+  let hidden = calc.min(overhang, 0.25 * text-size)
+  box(baseline: overhang - hidden, inset: (x: icon-padding, y: -hidden), icon)
+}
 
 // Required. Content with a DITAVAL flag.
 //

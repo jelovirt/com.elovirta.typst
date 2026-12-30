@@ -641,7 +641,7 @@
     <xsl:text>#</xsl:text>
     <xsl:choose>
       <xsl:when test="not(@block = 'true')">
-        <xsl:value-of select="'box(' || $scaled || ')'"/>
+        <xsl:value-of select="'inline-image(' || 'sized: true, '[current()/(@width, @height, @scale)] || $scaled || ')'"/>
         <xsl:call-template name="end-call"/>
       </xsl:when>
       <xsl:when test="@align">
