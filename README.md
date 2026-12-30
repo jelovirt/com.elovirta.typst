@@ -50,6 +50,7 @@ Copy `resources/template.typ`, edit the copy, and set `typst.template` to it. A 
 | `table-rules(..sides)` | Borders of table cells, if the table sets its borders |
 | `header-cell(body)` | Content of table header cells |
 | `dita-image(path, ..args)` | Images. The arguments are the same as for the Typst function `image`. |
+| `inline-image(sized: false, body)` | Images in a line of text, such as icons. By default, icons are not higher than the text, unless the source sets the size. |
 
 To limit the table of contents, set `contents-depth` in the template to the number of heading levels to show. The default is `12`.
 
