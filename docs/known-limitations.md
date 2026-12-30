@@ -6,8 +6,8 @@
 |---|---|---|
 | `foreign` and `unknown` content except SVG and MathML | Left out | Yes |
 | Embedded SVG in a publication of a single topic, without a map | Left out | Yes |
-| `object`, such as video | Left out, including its description | No |
-| `longdescref` and `longquoteref` | Left out | No |
+| `object`, such as video | Description, with a link if the object is on the web. A local object without a description is left out. | If it is left out |
+| `longdescref` | Left out | No |
 | Image maps | Image with a numbered list of the links, without clickable areas | No |
 | Syntax diagrams | Text with brackets for optional syntax and braces for choices, not a railroad diagram | No |
 
@@ -68,6 +68,7 @@
 
 - By default, headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1". To add section numbers, see [Number titles, figures, and pages](../README.md#number-titles-figures-and-pages).
 - A cross-reference has a page number only if DITA-OT generated its text. All related links have page numbers.
+- The titles of the parts of a troubleshooting topic, such as "Cause", are only in English. In other languages, the parts have no titles. To add a language, edit `xsl/strings.xml`.
 - The title page shows only the title, subtitle, and authors. Other book metadata, such as the publisher, is left out.
 - PDF themes and customizations for the `pdf` transformation type have no effect. Use a [Typst template](../README.md#change-the-layout) instead. For theme files, see [Mapping from PDF theme files](theme-mapping.md).
 - Lists of figures and tables have the titles "Figure" and "Table" in the document language.

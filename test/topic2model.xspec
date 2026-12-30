@@ -214,6 +214,46 @@
       <x:context mode="model"><lq class="- topic/lq " reftitle="B" href="#x"><p class="- topic/p ">A</p></lq></x:context>
       <x:expect label="model"><typ:quote block="true"><typ:attribution>B</typ:attribution><typ:par>A</typ:par></typ:quote></x:expect>
     </x:scenario>
+    <x:scenario label="lq with longquoteref">
+      <x:context mode="model"><lq class="- topic/lq "><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="http://example.com/" scope="external"/></p></lq></x:context>
+      <x:expect label="link to the source"><typ:quote block="true"><typ:attribution><typ:link dest="http://example.com/"/></typ:attribution><typ:par>A</typ:par></typ:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with longquoteref and title of the source">
+      <x:context mode="model"><lq class="- topic/lq " reftitle="B"><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="http://example.com/" scope="external"/></p></lq></x:context>
+      <x:expect label="title has a link"><typ:quote block="true"><typ:attribution><typ:link dest="http://example.com/">B</typ:link></typ:attribution><typ:par>A</typ:par></typ:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with longquoteref to a topic">
+      <x:context mode="model" select="//lq"><topic class="- topic/topic " id="t"><title class="- topic/title ">T</title><body class="- topic/body "><lq class="- topic/lq "><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="#t"/></p></lq></body></topic></x:context>
+      <x:expect label="link, which gets the title of the topic later"><typ:quote block="true"><typ:attribution><typ:link label="t"/></typ:attribution><typ:par>A</typ:par></typ:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with longquoteref that is not in the output">
+      <x:context mode="model"><lq class="- topic/lq "><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="#x"/></p></lq></x:context>
+      <x:expect label="no source"><typ:quote block="true"><typ:par>A</typ:par></typ:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="object on the web">
+      <x:context mode="model"><object class="- topic/object " data="http://example.com/a.mp4"><desc class="- topic/desc ">A <b class="+ topic/ph hi-d/b ">b</b></desc><param class="- topic/param " name="c" value="d"/></object></x:context>
+      <x:expect label="description with a link"><typ:link dest="http://example.com/a.mp4">A <typ:strong>b</typ:strong></typ:link></x:expect>
+    </x:scenario>
+    <x:scenario label="object on the web without description">
+      <x:context mode="model"><object class="- topic/object " data="http://example.com/a.mp4"/></x:context>
+      <x:expect label="link"><typ:link dest="http://example.com/a.mp4"/></x:expect>
+    </x:scenario>
+    <x:scenario label="object in a local file">
+      <x:context mode="model"><object class="- topic/object " data="a.mp4"><desc class="- topic/desc ">A</desc></object></x:context>
+      <x:expect label="description">A</x:expect>
+    </x:scenario>
+    <x:scenario label="troubleshooting">
+      <x:context mode="model"><troublebody class="- topic/body troubleshooting/troublebody " xml:lang="en-US"><condition class="- topic/section troubleshooting/condition "><p class="- topic/p ">A</p></condition><troubleSolution class="- topic/bodydiv troubleshooting/troubleSolution "><cause class="- topic/section troubleshooting/cause "><p class="- topic/p ">B</p></cause><remedy class="- topic/section troubleshooting/remedy "><responsibleParty class="- topic/p troubleshooting/responsibleParty ">C</responsibleParty></remedy></troubleSolution></troublebody></x:context>
+      <x:expect label="labels"><typ:heading level="1" outlined="false">Condition</typ:heading><typ:par>A</typ:par><typ:heading level="1" outlined="false">Cause</typ:heading><typ:par>B</typ:par><typ:heading level="1" outlined="false">Remedy</typ:heading><typ:par><typ:strong>Responsible party:</typ:strong> C</typ:par></x:expect>
+    </x:scenario>
+    <x:scenario label="troubleshooting part with a title">
+      <x:context mode="model"><remedy class="- topic/section troubleshooting/remedy " xml:lang="en"><title class="- topic/title ">A</title><p class="- topic/p ">B</p></remedy></x:context>
+      <x:expect label="only the title"><typ:heading level="1" outlined="false">A</typ:heading><typ:par>B</typ:par></x:expect>
+    </x:scenario>
+    <x:scenario label="troubleshooting in a language without translations">
+      <x:context mode="model"><remedy class="- topic/section troubleshooting/remedy " xml:lang="xx"><responsibleParty class="- topic/p troubleshooting/responsibleParty ">A</responsibleParty></remedy></x:context>
+      <x:expect label="no labels"><typ:par>A</typ:par></x:expect>
+    </x:scenario>
     <x:scenario label="list without content">
       <x:context mode="model"><ol class="- topic/ol taskreq-d/safety "><li class="- topic/li taskreq-d/nosafety "/></ol></x:context>
       <x:expect label="model"></x:expect>

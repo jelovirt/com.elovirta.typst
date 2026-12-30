@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated texts that DITA-OT does not have. If a language is missing, the text is left out. -->
+<strings>
+  <language xml:lang="en">
+    <str name="condition">Condition</str>
+    <str name="cause">Cause</str>
+    <str name="remedy">Remedy</str>
+    <str name="responsibleParty">Responsible party:</str>
+  </language>
+</strings>

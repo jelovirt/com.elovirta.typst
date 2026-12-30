@@ -41,6 +41,15 @@
     <xsl:sequence select="$variable ! string-join(node() ! (if (self::*:param) then $value else string(.)))"/>
   </xsl:function>
 
+  <!-- Get a generated text that DITA-OT does not have. Returns an empty sequence if there is no text for the language. -->
+  <xsl:function name="typ:own-variable" as="xs:string?">
+    <xsl:param name="ctx" as="node()"/>
+    <xsl:param name="id" as="xs:string"/>
+    <xsl:variable name="language" select="(($ctx/ancestor-or-self::*/@xml:lang)[last()], 'en')[1]" as="xs:string"/>
+    <xsl:sequence select="doc('strings.xml')/strings/language[@xml:lang = lower-case(tokenize($language, '[\-_]')[1])]
+                          /str[@name = $id]/string()"/>
+  </xsl:function>
+
   <xsl:template name="typ:warn">
     <xsl:param name="message" as="xs:string"/>
     <xsl:message>
