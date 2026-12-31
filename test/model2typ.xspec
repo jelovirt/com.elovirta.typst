@@ -17,6 +17,10 @@
     <x:context><typ:heading level="2" outlined="false">Title</typ:heading></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#heading(level: 2, outlined: false)[Title]'"/>
   </x:scenario>
+  <x:scenario label="title of an example">
+    <x:context><typ:heading level="2" outlined="false" role="example">Title</typ:heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#section-title(&quot;example&quot;, level: 2)[Title]'"/>
+  </x:scenario>
   <x:scenario label="figure">
     <x:context><typ:figure kind="image" label="f"><typ:caption>Caption</typ:caption><typ:content><typ:image src="a.svg" block="true"/></typ:content></typ:figure></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, caption: [Caption])[&#xA;#dita-image(&quot;a.svg&quot;)&#xA;] &lt;f&gt;'"/>
@@ -52,6 +56,10 @@
   <x:scenario label="terms">
     <x:context><typ:terms><typ:item><typ:term>Term</typ:term><typ:description><typ:par>Definition.</typ:par></typ:description></typ:item></typ:terms></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'/ Term: Definition.'"/>
+  </x:scenario>
+  <x:scenario label="terms of an element">
+    <x:context><typ:list><typ:item><typ:terms role="dl"><typ:item><typ:term>A</typ:term><typ:description><typ:par>B</typ:par></typ:description></typ:item><typ:item><typ:term>C</typ:term><typ:description><typ:par>D</typ:par></typ:description></typ:item></typ:terms></typ:item></typ:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- #block-element(&quot;dl&quot;)[&#xA;/ A: B&#xA;/ C: D&#xA;]'"/>
   </x:scenario>
   <x:scenario label="colon in term">
     <x:context><typ:terms><typ:item><typ:term>a:b</typ:term><typ:description><typ:par>C</typ:par></typ:description></typ:item></typ:terms></x:context>
@@ -132,7 +140,15 @@
   <x:scenario label="chapter heading">
     <x:context><typ:heading level="1" kind="chapter" number="1" supplement="Chapter 1">a</typ:heading></x:context>
     <x:expect label="typst" test="string-join($x:result)"
-              select="'#show: main-matter&#xA;&#xA;#heading(level: 1, supplement: chapter-label(&quot;chapter&quot;, &quot;1&quot;, [Chapter 1]))[a]&#xA;&#xA;#chapter-contents()'"/>
+              select="'#show: main-matter&#xA;&#xA;#heading(level: 1, supplement: chapter-label(&quot;chapter&quot;, &quot;1&quot;, [Chapter 1]))[a]'"/>
+  </x:scenario>
+  <x:scenario label="introduction of a chapter">
+    <x:context><typ:introduction kind="chapter"><typ:par>a</typ:par></typ:introduction></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#chapter-introduction(kind: &quot;chapter&quot;)[&#xA;a&#xA;]'"/>
+  </x:scenario>
+  <x:scenario label="part without an introduction">
+    <x:context><typ:introduction kind="part"/></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#chapter-introduction(kind: &quot;part&quot;)[]'"/>
   </x:scenario>
   <x:scenario label="start of the main matter">
     <x:context select="body/typ:heading"><body><typ:heading level="1" kind="appendix" number="A" supplement="Appendix A">a</typ:heading><typ:heading level="1" kind="chapter" number="1" supplement="Chapter 1">b</typ:heading><typ:heading level="1" kind="chapter" number="2" supplement="Chapter 2">c</typ:heading></body></x:context>
@@ -303,6 +319,10 @@
     <x:context><typ:par>a<typ:raw>x_y "z" \n</typ:raw>b</typ:par></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'a#raw(&quot;x_y \&quot;z\&quot; \\n&quot;)b'"/>
   </x:scenario>
+  <x:scenario label="hazard statement">
+    <x:context><typ:note type="danger" role="hazardstatement" label-text="Danger"><typ:symbol><typ:image src="a.svg" block="true"/></typ:symbol><typ:par role="typeofhazard">A</typ:par></typ:note></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#hazard-statement(type: &quot;danger&quot;, label: [Danger], symbol: [&#xA;#dita-image(&quot;a.svg&quot;)&#xA;])[&#xA;#block-element(&quot;typeofhazard&quot;)[A]&#xA;]'"/>
+  </x:scenario>
   <x:scenario label="raw with backtick">
     <x:context><typ:par><typ:raw>a`b</typ:raw></typ:par></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#raw(&quot;a`b&quot;)'"/>
@@ -310,6 +330,10 @@
   <x:scenario label="raw block">
     <x:context><typ:raw block="true" lang="java">a&#xA;  b</typ:raw></x:context>
     <x:expect label="typst" test="string-join($x:result)" select="'#raw(&quot;a\n  b&quot;, block: true, lang: &quot;java&quot;)'"/>
+  </x:scenario>
+  <x:scenario label="raw block of an element">
+    <x:context><typ:raw block="true" role="codeblock" lang="java" line-numbers="true">a</typ:raw></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#code-block(&quot;codeblock&quot;, &quot;a&quot;, line-numbers: true, lang: &quot;java&quot;)'"/>
   </x:scenario>
   <x:scenario label="table">
     <x:context><typ:table columns="auto"><typ:header><typ:row><typ:cell><typ:par>Head</typ:par></typ:cell></typ:row></typ:header><typ:body><typ:row><typ:cell><typ:par>Cell</typ:par></typ:cell></typ:row></typ:body></typ:table></x:context>

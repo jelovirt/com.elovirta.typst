@@ -67,6 +67,17 @@
   show <dita:term>: it => upper(it)
   show <dita:codeph>: it => highlight(fill: luma(235), it)
   show <dita:table-header>: set text(fill: maroon)
+  show <dita:section-title>: set text(style: "italic")
+  show <dita:example-title>: it => underline(it)
+  show <dita:codeblock>: set block(fill: aqua)
+  show <dita:screen>: set text(fill: white)
+  show <dita:pre>: it => block(stroke: 1pt, it)
+  show <dita:dl>: it => {
+    show terms: it => table(columns: 2, ..it.children.map(item => (strong(item.term), item.description)).flatten())
+    it
+  }
+  show <dita:parml>: set block(inset: (left: 1em))
+  show <dita:typeofhazard>: set text(weight: "bold")
   show <dita:note>: set block(fill: luma(248), inset: 8pt)
   show <dita:note-label>: it => [#it:]
 
@@ -91,8 +102,12 @@
 )
 #let main-matter = main-matter.with(numbering: "1")
 #let table-of-contents = table-of-contents.with(brief-depth: 1)
-#let chapter-contents = topics-in-chapter.with(title: [In this chapter:], depth: 2)
+#let chapter-introduction(kind: "chapter", body) = {
+  body
+  topics-in-chapter(title: [In this #kind:], depth: 2)
+}
 #let index-list = index-list.with(columns: 3)
 #let inline-image = inline-image.with(max-height: 0.8em, padding: 0pt)
 #let note = note.with(color: type => if type == "warning" { red } else { navy })
+#let hazard-statement = hazard-statement.with(note: note)
 #let menu-separator() = [ → ]

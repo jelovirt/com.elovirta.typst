@@ -37,17 +37,17 @@
 
   <x:scenario label="scale and frame">
     <x:context mode="model"><pre class="- topic/pre " scale="80" frame="all">a</pre></x:context>
-    <x:expect label="model"><typ:display block="true" scale="80" frame="all"><typ:raw block="true">a</typ:raw></typ:display></x:expect>
+    <x:expect label="model"><typ:display block="true" scale="80" frame="all"><typ:raw block="true" role="pre">a</typ:raw></typ:display></x:expect>
   </x:scenario>
 
   <x:scenario label="line numbers">
     <x:context mode="model"><pre class="- topic/pre " outputclass="show-line-numbers">a</pre></x:context>
-    <x:expect label="model"><typ:raw block="true" line-numbers="true">a</typ:raw></x:expect>
+    <x:expect label="model"><typ:raw block="true" role="pre" line-numbers="true">a</typ:raw></x:expect>
   </x:scenario>
 
   <x:scenario label="chapter labels">
     <x:context select="/*/*[contains(@class, ' topic/topic ')]" mode="model"><bookmap class="- map/map bookmap/bookmap "><opentopic:map><part class="- map/topicref bookmap/part " id="a"><chapter class="- map/topicref bookmap/chapter " id="b"/></part><appendix class="- map/topicref bookmap/appendix " id="c"/></opentopic:map><topic class="- topic/topic " id="a"><title class="- topic/title ">A</title><topic class="- topic/topic " id="b"><title class="- topic/title ">B</title></topic></topic><topic class="- topic/topic " id="c"><title class="- topic/title ">C</title></topic></bookmap></x:context>
-    <x:expect label="model"><typ:heading level="1" kind="part" number="I" supplement="Part I" label="a">A</typ:heading><typ:heading level="2" kind="chapter" number="1" supplement="Chapter 1" label="b">B</typ:heading><typ:heading level="1" kind="appendix" number="A" supplement="Appendix A" label="c">C</typ:heading></x:expect>
+    <x:expect label="model"><typ:heading level="1" kind="part" number="I" supplement="Part I" label="a">A</typ:heading><typ:introduction kind="part"/><typ:heading level="2" kind="chapter" number="1" supplement="Chapter 1" label="b">B</typ:heading><typ:introduction kind="chapter"/><typ:heading level="1" kind="appendix" number="A" supplement="Appendix A" label="c">C</typ:heading><typ:introduction kind="appendix"/></x:expect>
   </x:scenario>
 
   <x:scenario label="link with generated text">

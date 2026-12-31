@@ -73,7 +73,11 @@ Most elements are ordinary Typst elements, such as `heading`, `list`, `enum`, `t
 |---|---|
 | `<dita:uicontrol>`, `<dita:codeph>`, `<dita:term>`, … | Text of the element with the same name, in the DITA programming, software, UI, XML mention, and markup domains, and `term`, `cite`, `u`, `line-through`, `overline`, and `tt` |
 | `<dita:shortdesc>` | Short description |
-| `<dita:note>`, `<dita:note-label>` | Notes, and their labels |
+| `<dita:codeblock>`, `<dita:pre>`, `<dita:screen>`, `<dita:msgblock>` | Blocks of code. For all of them, use `raw.where(block: true)`. |
+| `<dita:section-title>`, `<dita:example-title>` | Titles of sections, including the parts of a task, and of examples |
+| `<dita:dl>`, `<dita:parml>` | Definition lists and parameter lists |
+| `<dita:note>`, `<dita:note-label>` | Notes and hazard statements, and their labels |
+| `<dita:typeofhazard>`, `<dita:consequence>`, `<dita:howtoavoid>` | Parts of a hazard statement that have only one paragraph |
 | `<dita:table-header>` | Content of table header cells |
 
 Section titles are headings that are not in the table of contents: `heading.where(outlined: false)`. To style the title of the table of contents separately, add the rule inside a rule for `outline`:
@@ -145,15 +149,17 @@ Generated documents call these functions. All of them are in `base.typ`, so a te
 | `main-matter` | Content from the first chapter or part of a bookmap, in a show rule | `numbering` |
 | `table-of-contents` | Table of contents | `brief-depth`, `brief-title` for a brief table of contents before the full one |
 | `list-of-figures`, `list-of-tables` | Lists in a bookmap | |
-| `chapter-contents` | List of topics at the start of a chapter. The default is empty. To add it, use `#let chapter-contents = topics-in-chapter`. | `topics-in-chapter` has `title`, `depth` |
+| `chapter-introduction` | Content of a chapter, an appendix, or a part before its first topic. To add a list of the topics after it, use `#let chapter-introduction(kind: "chapter", body) = body + topics-in-chapter()`. | `topics-in-chapter` has `title`, `depth` |
 | `chapter-label` | Label of a chapter, an appendix, or a part | |
 | `index-list` | Index | `columns` |
 | `inline-element`, `block-element` | DITA elements that have a label | |
 | `menu-separator` | Text between the items of a `menucascade` | |
 | `note` | Notes | `color`, a function that gets the type |
+| `hazard-statement` | Hazard statements, with the symbol next to the text | `note`, the function that draws the note. If the template changes `note`, add `#let hazard-statement = hazard-statement.with(note: note)` after it. |
 | `flag` | Content with DITAVAL flags. `document-template` draws the change bars. | |
 | `display` | Content with display attributes, such as `scale` | |
-| `numbered-code` | Code blocks with line numbers | |
+| `code-block` | Blocks of code, also with line numbers | |
+| `section-title` | Titles of sections and examples | |
 | `page-reference` | Page numbers in cross-references. To remove them, use `#let page-reference(..args) = none`. | |
 | `table-rules` | Borders of table cells, if the table sets its borders | `stroke` |
 | `header-cell` | Content of table header cells | |

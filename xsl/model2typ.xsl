@@ -25,7 +25,7 @@
   <xsl:function name="typ:is-block" as="xs:boolean">
     <xsl:param name="node" as="node()"/>
     <xsl:sequence select="exists($node[self::par | self::heading | self::figure | self::list | self::enum | self::terms |
-                                       self::note | self::table | self::outline | self::index |
+                                       self::note | self::table | self::outline | self::index | self::introduction |
                                        self::raw[@block = 'true'] | self::quote[@block = 'true'] |
                                        self::image[@block = 'true'] | self::flag[@block = 'true'] | self::math[@block = 'true'] | self::display])"/>
   </xsl:function>
@@ -37,7 +37,7 @@
   <xsl:template name="blocks">
     <xsl:param name="indent" select="0" as="xs:integer" tunnel="yes"/>
     <xsl:variable name="container" select="." as="element()"/>
-    <xsl:for-each-group select="node() except attribution"
+    <xsl:for-each-group select="node() except (attribution | symbol)"
                         group-adjacent="if (typ:is-block(.)) then generate-id(.) else ''">
       <xsl:if test="position() ne 1">
         <xsl:value-of select="if ($container/self::item and self::*[self::list | self::enum])
@@ -48,7 +48,7 @@
       <xsl:choose>
         <xsl:when test="self::list[preceding-sibling::*[1]/self::list] or
                         self::enum[preceding-sibling::*[1]/self::enum] or
-                        self::terms[preceding-sibling::*[1]/self::terms]">
+                        self::terms[not(@role)][preceding-sibling::*[1]/self::terms[not(@role)]]">
           <xsl:text>#block[&#xA;</xsl:text>
           <xsl:value-of select="typ:indent($indent)"/>
           <xsl:apply-templates select="."/>
@@ -95,6 +95,11 @@
       <xsl:text>#show: main-matter&#xA;&#xA;</xsl:text>
     </xsl:if>
     <xsl:choose>
+      <xsl:when test="@outlined = 'false' and @role">
+        <xsl:value-of select="'#section-title(' || typ:string(@role) || ', level: ' || @level || ')['"/>
+        <xsl:apply-templates/>
+        <xsl:text>]</xsl:text>
+      </xsl:when>
       <xsl:when test="@outlined = 'false'">
         <xsl:text>#heading(level: </xsl:text>
         <xsl:value-of select="@level"/>
@@ -118,9 +123,16 @@
       </xsl:otherwise>
     </xsl:choose>
     <xsl:call-template name="label"/>
-    <xsl:if test="@supplement">
-      <xsl:text>&#xA;&#xA;#chapter-contents()</xsl:text>
-    </xsl:if>
+  </xsl:template>
+
+  <xsl:template match="introduction">
+    <xsl:value-of select="'#chapter-introduction(kind: ' || typ:string(@kind) || ')'"/>
+    <xsl:choose>
+      <xsl:when test="node()">
+        <xsl:call-template name="body-block"/>
+      </xsl:when>
+      <xsl:otherwise>[]</xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="par">
@@ -155,11 +167,17 @@
   </xsl:template>
 
   <xsl:template match="note">
-    <xsl:text>#note(type: </xsl:text>
+    <xsl:value-of select="if (@role = 'hazardstatement') then '#hazard-statement' else '#note'"/>
+    <xsl:text>(type: </xsl:text>
     <xsl:value-of select="typ:string(@type)"/>
     <xsl:text>, label: [</xsl:text>
     <xsl:value-of select="typ:escape(@label-text)"/>
-    <xsl:text>])</xsl:text>
+    <xsl:text>]</xsl:text>
+    <xsl:for-each select="symbol">
+      <xsl:text>, symbol: </xsl:text>
+      <xsl:call-template name="content-block"/>
+    </xsl:for-each>
+    <xsl:text>)</xsl:text>
     <xsl:call-template name="body-block"/>
     <xsl:call-template name="label-if-referenced"/>
   </xsl:template>
@@ -260,11 +278,9 @@
   </xsl:template>
 
   <xsl:template match="raw[@block = 'true']" priority="10">
-    <xsl:value-of select="if (@line-numbers) then '#numbered-code(' else '#raw('"/>
+    <xsl:value-of select="if (@role) then '#code-block(' || typ:string(@role) || ', ' else '#raw('"/>
     <xsl:value-of select="typ:string(.)"/>
-    <xsl:if test="not(@line-numbers)">
-      <xsl:text>, block: true</xsl:text>
-    </xsl:if>
+    <xsl:value-of select="if (not(@role)) then ', block: true' else if (@line-numbers) then ', line-numbers: true' else ()"/>
     <xsl:if test="@lang">
       <xsl:text>, lang: </xsl:text>
       <xsl:value-of select="typ:string(@lang)"/>
@@ -287,6 +303,14 @@
         <xsl:with-param name="indent" select="$indent + 1" as="xs:integer" tunnel="yes"/>
       </xsl:apply-templates>
     </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template match="terms[@role]" priority="10">
+    <xsl:value-of select="'#block-element(' || typ:string(@role) || ')[&#xA;'"/>
+    <xsl:next-match>
+      <xsl:with-param name="indent" select="0" as="xs:integer" tunnel="yes"/>
+    </xsl:next-match>
+    <xsl:text>&#xA;]</xsl:text>
   </xsl:template>
 
   <xsl:template match="list[@marker = 'none']" priority="10">

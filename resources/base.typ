@@ -90,12 +90,24 @@
   it
 }
 
-// Document function. Code block with line numbers.
-#let numbered-code(code, ..args) = {
-  show raw.where(block: true): set block(inset: (left: 3.2em))
-  show raw.line: numbered-line
-  raw(code, block: true, ..args)
+// Document function. Block of code with the label of the DITA element, which is "codeblock", "pre", "screen", or "msgblock".
+#let code-block(name, code, line-numbers: false, ..args) = {
+  let content = with-element-label(name, raw(code, block: true, ..args))
+  if line-numbers {
+    show raw.where(block: true): set block(inset: (left: 3.2em))
+    show raw.line: numbered-line
+    content
+  } else {
+    content
+  }
 }
+
+// Document function. Title of a section or an example, with the label <dita:section-title> or <dita:example-title>.
+// The title is not in the table of contents.
+#let section-title(name, level: 2, body) = with-element-label(
+  name + "-title",
+  heading(level: level, outlined: false, body),
+)
 
 // Document function. Label of a chapter, an appendix, or a part, such as "Chapter 1", for the supplement of its heading.
 //
@@ -222,11 +234,13 @@
   result + (chapter-or-part-or-appendix: (result.chapter, result.appendix, result.part).find(it => it != none))
 }
 
-// Document function. List of the topics in a chapter, an appendix, or a part, after its title. The default
-// has no list. To add it, use topics-in-chapter in the template:
+// Document function. Content of a chapter, an appendix, or a part before its first topic. It can be empty. To add
+// a list of the topics after or before the content, use topics-in-chapter in the template:
 //
-//   #let chapter-contents = topics-in-chapter.with(depth: 2)
-#let chapter-contents() = none
+//   #let chapter-introduction(kind: "chapter", body) = body + topics-in-chapter(depth: 2)
+//
+// - kind (str): "chapter", "appendix", or "part".
+#let chapter-introduction(kind: "chapter", body) = body
 
 // List of the topics in the current chapter.
 //
@@ -776,3 +790,18 @@
   })
   with-element-label("note", block(stroke: (left: 2pt + color(type)), content))
 }
+
+// Document function. A hazard statement, which is a note that can have a symbol. The labels of the parts
+// are <dita:typeofhazard>, <dita:consequence>, and <dita:howtoavoid>.
+//
+// - note (function): Function that draws the note.
+// - type (str), label (content): Same as for note.
+// - symbol (none, content): Images of the symbols.
+#let hazard-statement(note: note, type: "caution", label: [Caution], symbol: none, body) = note(
+  type: type,
+  label: label,
+  if symbol == none { body } else {
+    set image(height: 3em)
+    grid(columns: (auto, 1fr), column-gutter: 1em, symbol, body)
+  },
+)

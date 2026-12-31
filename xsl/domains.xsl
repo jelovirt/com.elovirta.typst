@@ -41,9 +41,50 @@
 
   <!-- Hazard statement -->
 
+  <xsl:template match="*[contains-token(@class, 'hazard-d/hazardstatement')]" priority="40">
+    <xsl:variable name="symbols" as="element()*"
+                  select="descendant::*[contains-token(@class, 'hazard-d/hazardsymbol')]"/>
+    <xsl:call-template name="typ:note">
+      <xsl:with-param name="content" as="node()*">
+        <xsl:if test="exists($symbols)">
+          <typ:symbol>
+            <xsl:for-each select="$symbols">
+              <xsl:variable name="image" as="node()*">
+                <xsl:apply-templates select="."/>
+              </xsl:variable>
+              <xsl:apply-templates select="$image" mode="hazard-symbol"/>
+            </xsl:for-each>
+          </typ:symbol>
+        </xsl:if>
+        <xsl:apply-templates select="*[contains-token(@class, 'hazard-d/messagepanel')]"/>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+
+  <xsl:mode name="hazard-symbol" on-no-match="shallow-copy"/>
+
+  <xsl:template match="typ:image" mode="hazard-symbol">
+    <xsl:copy>
+      <xsl:attribute name="block" select="'true'"/>
+      <xsl:copy-of select="@* except @align"/>
+    </xsl:copy>
+  </xsl:template>
+
   <xsl:template match="*[contains-token(@class, 'hazard-d/messagepanel')]" priority="40">
     <xsl:for-each select="*">
-      <xsl:call-template name="typ:flagged-content"/>
+      <xsl:variable name="content" as="node()*">
+        <xsl:call-template name="typ:flagged-content"/>
+      </xsl:variable>
+      <xsl:choose>
+        <xsl:when test="count($content[self::*]) eq 1 and $content[self::typ:par]">
+          <typ:par role="{tokenize(@class)[starts-with(., 'hazard-d/')][1] => substring-after('/')}">
+            <xsl:sequence select="$content/(@*, node())"/>
+          </typ:par>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:sequence select="$content"/>
+        </xsl:otherwise>
+      </xsl:choose>
     </xsl:for-each>
   </xsl:template>
 

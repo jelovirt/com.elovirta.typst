@@ -71,7 +71,7 @@
 - The titles of the parts of a troubleshooting topic, such as "Cause", are only in English. In other languages, the parts have no titles. To add a language, edit `xsl/strings.xml`.
 - The title page shows only the title, subtitle, and authors. Other book metadata, such as the publisher, is left out.
 - PDF themes and customizations for the `pdf` transformation type have no effect. Use a [Typst template](../README.md#change-the-layout) instead. For theme files, see [Mapping from PDF theme files](theme-mapping.md).
-- Lists of figures and tables have the titles "Figure" and "Table" in the document language.
+- Lists of figures and tables have the titles "Figure" and "Table" in languages for which the `org.dita.pdf2` plug-in has no titles for the lists.
 - The titles of the brief table of contents and of the topic list of a chapter are not translated. Set `brief-title` of `table-of-contents` and `title` of `topics-in-chapter` in the template.
 - The default fonts don't include all writing systems. For others, such as Arabic or Japanese, Typst uses the fonts on the computer, so the result can vary. To choose the fonts, change the template.
 
