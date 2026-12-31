@@ -4,6 +4,7 @@
           depends="typst.init,
                    build-init,
                    preprocess2,
+                   typst.template,
                    typst.prepare,
                    typst.map2merge,
                    typst.index,
@@ -14,10 +15,20 @@
 
   <target name="typst.init" description="Initialize Typst">
     <property name="typst.exec" value="typst"/>
-    <property name="typst.template" location="${dita.plugin.com.elovirta.typst.dir}/resources/template.typ"/>
     <fail message="The Typst template ${typst.template} does not exist. Check the typst.template parameter.">
       <condition>
-        <not><available file="${typst.template}" type="file"/></not>
+        <and>
+          <isset property="typst.template"/>
+          <not><available file="${typst.template}" type="file"/></not>
+        </and>
+      </condition>
+    </fail>
+    <fail message="Set either the theme parameter or the typst.template parameter, not both.">
+      <condition>
+        <and>
+          <isset property="theme"/>
+          <isset property="typst.template"/>
+        </and>
       </condition>
     </fail>
     <condition property="typst.keep.source.enabled">
@@ -28,6 +39,24 @@
     <property name="clean-preprocess.use-result-filename" value="false"/>
     <property name="build-step.chunk" value="false"/>
     <property name="args.rellinks" value="nofamily"/>
+  </target>
+
+  <!--
+    A plug-in that generates a template sets these properties in a target for the depend.preprocess.post extension point:
+
+    - typst.template: Template file.
+    - typst.template.resources.dir: Directory of files that the template uses, such as images. Optional.
+  -->
+  <target name="typst.template" description="Select Typst template">
+    <fail message="The theme parameter requires a version of the com.elovirta.pdf plug-in that supports Typst.">
+      <condition>
+        <and>
+          <isset property="theme"/>
+          <not><isset property="typst.template"/></not>
+        </and>
+      </condition>
+    </fail>
+    <property name="typst.template" location="${dita.plugin.com.elovirta.typst.dir}/resources/template.typ"/>
   </target>
 
   <target name="typst.prepare" description="Create Typst source directory">
@@ -84,6 +113,9 @@
   </target>
 
   <target name="typst.merge2typ" description="Convert merged DITA to Typst">
+    <copy todir="${typst.root.dir}" overwrite="true" if:set="typst.template.resources.dir">
+      <fileset dir="${typst.template.resources.dir}"/>
+    </copy>
     <copy file="${dita.plugin.com.elovirta.typst.dir}/resources/base.typ" todir="${typst.root.dir}" overwrite="true"/>
     <copy file="${typst.template}" tofile="${typst.root.dir}/template.typ" overwrite="true"/>
     <copy todir="${typst.root.dir}/fonts" overwrite="true">
