@@ -29,7 +29,6 @@
   set figure(numbering: chapter-figure-number)
   set list(marker: ([–], [\*]))
   set enum(numbering: "1)")
-  set table(fill: (_, y) => if y == 0 { luma(230) })
 
   show title: set text(size: 30pt, fill: navy)
   show heading: set text(font: "New Computer Modern")
@@ -45,6 +44,14 @@
   }
   show outline.entry.where(level: 1): set text(weight: "bold")
   show outline.entry.where(level: 1): set block(above: 1em)
+  show outline.entry: it => {
+    let fields = topic-fields(it.element)
+    set text(fill: navy) if fields.kind == "chapter"
+    pad(left: fields.depth * 1em, it)
+  }
+  show <dita:line-number>: set text(fill: red)
+  show <dita:index-title>: set text(fill: red)
+  show <dita:index-group>: set text(fill: red)
 
   show link: set text(fill: blue)
   show link: it => if type(it.dest) == str { text(fill: green, it) + footnote(raw(it.dest)) } else { underline(it) }
@@ -79,7 +86,7 @@
   show <dita:parml>: set block(inset: (left: 1em))
   show <dita:typeofhazard>: set text(weight: "bold")
   show <dita:note>: set block(fill: luma(248), inset: 8pt)
-  show <dita:note-label>: it => [#it:]
+  show <dita:note-label>: set text(style: "italic")
 
   body
 }
@@ -98,7 +105,10 @@
   chapter-title: it => [#it.number. #it.title],
   chapter-prefix: it => [#it.number. ],
   chapter-start: "odd",
+  separate-pages: true,
   restart-figures: true,
+  code-font: ("Libertinus Mono", "DejaVu Sans Mono"),
+  code-block-font: "DejaVu Sans Mono",
 )
 #let main-matter = main-matter.with(numbering: "1")
 #let table-of-contents = table-of-contents.with(brief-depth: 1)
@@ -108,6 +118,12 @@
 }
 #let index-list = index-list.with(columns: 3)
 #let inline-image = inline-image.with(max-height: 0.8em, padding: 0pt)
-#let note = note.with(color: type => if type == "warning" { red } else { navy })
+#let note = note.with(
+  color: type => if type == "warning" { red } else { navy },
+  fill: type => if type == "tip" { aqua },
+  stroke: type => 1pt + gray,
+  label-separator: [: ],
+)
+#let dita-table = dita-table.with(header-fill: luma(230), border: 1pt, full-width: true)
 #let hazard-statement = hazard-statement.with(note: note)
 #let menu-separator() = [ → ]

@@ -79,12 +79,25 @@ Most elements are ordinary Typst elements, such as `heading`, `list`, `enum`, `t
 | `<dita:note>`, `<dita:note-label>` | Notes and hazard statements, and their labels |
 | `<dita:typeofhazard>`, `<dita:consequence>`, `<dita:howtoavoid>` | Parts of a hazard statement that have only one paragraph |
 | `<dita:table-header>` | Content of table header cells |
+| `<dita:line-number>` | Line numbers in blocks of code |
+| `<dita:index-title>`, `<dita:index-group>` | Title of the index, and the letters in it |
 
 Section titles are headings that are not in the table of contents: `heading.where(outlined: false)`. To style the title of the table of contents separately, add the rule inside a rule for `outline`:
 
 ```typst
 show outline: it => {
   show heading: set text(fill: red)
+  it
+}
+```
+
+Entries in the table of contents and titles of topics can have a different look in chapters, appendices, and parts. The function `topic-fields` returns the `kind` of a heading, and its `depth` in the chapter:
+
+```typst
+show outline.entry: it => {
+  let fields = topic-fields(it.element)
+  set text(weight: "bold") if fields.kind == "chapter"
+  set block(above: 1em) if fields.depth == 0
   it
 }
 ```
@@ -97,8 +110,10 @@ show outline: it => {
 | `title-page` | Function that draws the title page | `title-page` |
 | `chapter-title`, `chapter-prefix` | Functions for the title of a chapter, appendix, or part, and for the text before it in the table of contents | "Chapter 1" above the title, "Chapter 1: " |
 | `chapter-start` | Page on which chapters start: `"odd"`, `"even"`, or `none` for the next page. Pages that this adds are blank. | `none` |
+| `separate-pages` | Whether the chapters in a part, the table of contents, and the lists of figures and tables also start on a new page | `false` |
 | `restart-figures` | Whether the numbers of figures and tables start from 1 in each chapter | `false` |
-| `code-font` | Font for code. Don't set the font with a rule for `raw`, because the arrows at line breaks need a font of their own. | `"DejaVu Sans Mono"` |
+| `code-font` | Font for code, or an array of a font and its replacements. Don't set the font with a rule for `raw`, because the arrows at line breaks need a font of their own. | `"DejaVu Sans Mono"` |
+| `code-block-font` | Font for blocks of code, if it is not the same | `code-font` |
 | `code-line-breaks` | Whether long lines of code break, with an arrow at the end of the line | `true` |
 | `change-bar-position` | Distance of change bars from the left edge of the page | `1.8cm` |
 
@@ -154,13 +169,14 @@ Generated documents call these functions. All of them are in `base.typ`, so a te
 | `index-list` | Index | `columns` |
 | `inline-element`, `block-element` | DITA elements that have a label | |
 | `menu-separator` | Text between the items of a `menucascade` | |
-| `note` | Notes | `color`, a function that gets the type |
+| `note` | Notes | `color`, `fill`, and `stroke`, functions that get the type. `label-separator`, for a label on the same line as the text, for example `[: ]`. |
 | `hazard-statement` | Hazard statements, with the symbol next to the text | `note`, the function that draws the note. If the template changes `note`, add `#let hazard-statement = hazard-statement.with(note: note)` after it. |
 | `flag` | Content with DITAVAL flags. `document-template` draws the change bars. | |
 | `display` | Content with display attributes, such as `scale` | |
 | `code-block` | Blocks of code, also with line numbers | |
 | `section-title` | Titles of sections and examples | |
 | `page-reference` | Page numbers in cross-references. To remove them, use `#let page-reference(..args) = none`. | |
+| `dita-table` | Tables | `header-fill`, `border`, `full-width` |
 | `table-rules` | Borders of table cells, if the table sets its borders | `stroke` |
 | `header-cell` | Content of table header cells | |
 | `dita-image` | Images | |
