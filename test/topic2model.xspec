@@ -102,7 +102,7 @@
         <dl class="- topic/dl "/>
       </x:context>
       <x:expect label="terms">
-        <typ:terms/>
+        <typ:terms role="dl"/>
       </x:expect>
     </x:scenario>
     <x:scenario label="dlentry">
@@ -164,11 +164,31 @@
     </x:scenario>
     <x:scenario label="section with title">
       <x:context mode="model"><topic class="- topic/topic "><body class="- topic/body "><section class="- topic/section " id="s"><title class="- topic/title ">T</title><p class="- topic/p ">A</p></section></body></topic></x:context>
-      <x:expect label="model"><typ:heading level="2" outlined="false" label="s">T</typ:heading><typ:par>A</typ:par></x:expect>
+      <x:expect label="model"><typ:heading level="2" outlined="false" role="section" label="s">T</typ:heading><typ:par>A</typ:par></x:expect>
     </x:scenario>
     <x:scenario label="section without title">
       <x:context mode="model"><section class="- topic/section " id="s"><p class="- topic/p ">A</p><p class="- topic/p ">B</p></section></x:context>
       <x:expect label="model"><typ:par>A</typ:par><typ:par>B</typ:par></x:expect>
+    </x:scenario>
+    <x:scenario label="example with title">
+      <x:context mode="model"><example class="- topic/example "><title class="- topic/title ">A</title><p class="- topic/p ">B</p></example></x:context>
+      <x:expect label="model"><typ:heading level="1" outlined="false" role="example">A</typ:heading><typ:par>B</typ:par></x:expect>
+    </x:scenario>
+    <x:scenario label="parameter list">
+      <x:context mode="model"><parml class="+ topic/dl pr-d/parml "/></x:context>
+      <x:expect label="model"><typ:terms role="parml"/></x:expect>
+    </x:scenario>
+    <x:scenario label="screen">
+      <x:context mode="model"><screen class="+ topic/pre ui-d/screen ">A</screen></x:context>
+      <x:expect label="model"><typ:raw block="true" role="screen">A</typ:raw></x:expect>
+    </x:scenario>
+    <x:scenario label="hazard statement">
+      <x:context mode="model"><hazardstatement class="+ topic/note hazard-d/hazardstatement " type="danger"><messagepanel class="+ topic/ul hazard-d/messagepanel "><typeofhazard class="+ topic/li hazard-d/typeofhazard "><p class="- topic/p ">A</p></typeofhazard><howtoavoid class="+ topic/li hazard-d/howtoavoid "><p class="- topic/p ">B</p><p class="- topic/p ">C</p></howtoavoid></messagepanel><p class="- topic/p "><hazardsymbol class="+ topic/image hazard-d/hazardsymbol " href="a.svg"/></p></hazardstatement></x:context>
+      <x:expect label="model"><typ:note type="danger" role="hazardstatement" label-text="Danger"><typ:symbol><typ:image block="true" src="a.svg"/></typ:symbol><typ:par role="typeofhazard">A</typ:par><typ:par>B</typ:par><typ:par>C</typ:par></typ:note></x:expect>
+    </x:scenario>
+    <x:scenario label="hazard statement without a symbol">
+      <x:context mode="model"><hazardstatement class="+ topic/note hazard-d/hazardstatement " type="caution"><messagepanel class="+ topic/ul hazard-d/messagepanel "><consequence class="+ topic/li hazard-d/consequence "><p class="- topic/p ">A</p></consequence></messagepanel></hazardstatement></x:context>
+      <x:expect label="model"><typ:note type="caution" role="hazardstatement" label-text="Caution"><typ:par role="consequence">A</typ:par></typ:note></x:expect>
     </x:scenario>
     <x:scenario label="note">
       <x:context mode="model"><note class="- topic/note " type="warning"><p class="- topic/p ">A</p></note></x:context>
@@ -184,7 +204,7 @@
     </x:scenario>
     <x:scenario label="codeblock">
       <x:context mode="model"><codeblock class="+ topic/pre pr-d/codeblock " outputclass="language-java">&#xA;a&#xA;  <b class="+ topic/ph hi-d/b ">b</b>&#xA;</codeblock></x:context>
-      <x:expect label="model"><typ:raw block="true" lang="java">a&#xA;  b</typ:raw></x:expect>
+      <x:expect label="model"><typ:raw block="true" role="codeblock" lang="java">a&#xA;  b</typ:raw></x:expect>
     </x:scenario>
     <x:scenario label="lines">
       <x:context mode="model"><lines class="- topic/lines ">&#xA;A&#xA;B&#xA;</lines></x:context>
@@ -244,11 +264,11 @@
     </x:scenario>
     <x:scenario label="troubleshooting">
       <x:context mode="model"><troublebody class="- topic/body troubleshooting/troublebody " xml:lang="en-US"><condition class="- topic/section troubleshooting/condition "><p class="- topic/p ">A</p></condition><troubleSolution class="- topic/bodydiv troubleshooting/troubleSolution "><cause class="- topic/section troubleshooting/cause "><p class="- topic/p ">B</p></cause><remedy class="- topic/section troubleshooting/remedy "><responsibleParty class="- topic/p troubleshooting/responsibleParty ">C</responsibleParty></remedy></troubleSolution></troublebody></x:context>
-      <x:expect label="labels"><typ:heading level="1" outlined="false">Condition</typ:heading><typ:par>A</typ:par><typ:heading level="1" outlined="false">Cause</typ:heading><typ:par>B</typ:par><typ:heading level="1" outlined="false">Remedy</typ:heading><typ:par><typ:strong>Responsible party:</typ:strong> C</typ:par></x:expect>
+      <x:expect label="labels"><typ:heading level="1" outlined="false" role="section">Condition</typ:heading><typ:par>A</typ:par><typ:heading level="1" outlined="false" role="section">Cause</typ:heading><typ:par>B</typ:par><typ:heading level="1" outlined="false" role="section">Remedy</typ:heading><typ:par><typ:strong>Responsible party:</typ:strong> C</typ:par></x:expect>
     </x:scenario>
     <x:scenario label="troubleshooting part with a title">
       <x:context mode="model"><remedy class="- topic/section troubleshooting/remedy " xml:lang="en"><title class="- topic/title ">A</title><p class="- topic/p ">B</p></remedy></x:context>
-      <x:expect label="only the title"><typ:heading level="1" outlined="false">A</typ:heading><typ:par>B</typ:par></x:expect>
+      <x:expect label="only the title"><typ:heading level="1" outlined="false" role="section">A</typ:heading><typ:par>B</typ:par></x:expect>
     </x:scenario>
     <x:scenario label="troubleshooting in a language without translations">
       <x:context mode="model"><remedy class="- topic/section troubleshooting/remedy " xml:lang="xx"><responsibleParty class="- topic/p troubleshooting/responsibleParty ">A</responsibleParty></remedy></x:context>
@@ -268,7 +288,7 @@
     </x:scenario>
     <x:scenario label="section with spectitle">
       <x:context mode="model"><section class="- topic/section " spectitle="A"><p class="- topic/p ">B</p></section></x:context>
-      <x:expect label="model"><typ:heading level="1" outlined="false">A</typ:heading><typ:par>B</typ:par></x:expect>
+      <x:expect label="model"><typ:heading level="1" outlined="false" role="section">A</typ:heading><typ:par>B</typ:par></x:expect>
     </x:scenario>
     <x:scenario label="properties with missing cells">
       <x:context mode="model"><properties class="- topic/simpletable reference/properties "><property class="- topic/strow reference/property "><proptype class="- topic/stentry reference/proptype "><p class="- topic/p ">A</p></proptype><propvalue class="- topic/stentry reference/propvalue "><p class="- topic/p ">B</p></propvalue></property><property class="- topic/strow reference/property "><propvalue class="- topic/stentry reference/propvalue "><p class="- topic/p ">C</p></propvalue></property></properties></x:context>
@@ -484,7 +504,7 @@
     </x:scenario>
     <x:scenario label="code">
       <x:context mode="model" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><pre class="- topic/pre ">B<oi:index.entry value="x"><oi:formatted-value>x</oi:formatted-value><oi:refID value="x:"/></oi:index.entry></pre></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
-      <x:expect label="model"><typ:heading level="1" label="t">A</typ:heading><typ:index-marker key="x:"/><typ:raw block="true">B</typ:raw></x:expect>
+      <x:expect label="model"><typ:heading level="1" label="t">A</typ:heading><typ:index-marker key="x:"/><typ:raw block="true" role="pre">B</typ:raw></x:expect>
     </x:scenario>
     <x:scenario label="paragraph with only a term">
       <x:context mode="model" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p "><oi:index.entry value="x"><oi:formatted-value>x</oi:formatted-value><oi:refID value="x:"/></oi:index.entry></p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>

@@ -107,7 +107,7 @@ The plug-in copies only the template and `base.typ`, so a template can't refer t
 | `header.odd`, `header.even` | `if calc.odd(here().page()) { … } else { … }` |
 | `content` with fields | `running-fields()`. The names are the same as in a theme. Variables such as `{#copyright}` are not supported. |
 | `extent`, `display-align` | `header-ascent`, `footer-descent` |
-| `chapter-layout`, `part-layout`, `appendix-layout` | `#let chapter-contents = topics-in-chapter`. One function for all three. |
+| `chapter-layout`, `part-layout`, `appendix-layout` | Function `chapter-introduction`, which gets `kind`. For `MINITOC`: `body + topics-in-chapter()` |
 
 ## Block styles
 
@@ -124,14 +124,14 @@ The plug-in copies only the template and `base.typ`, so a template can't refer t
 | `toc` | `show outline: …`. For the title, see [Style DITA elements](../README.md#style-dita-elements). |
 | `toc-1` – `toc-6` | `show outline.entry.where(level: 1): set …` |
 | `toc.maximum-level` | `set outline(depth: 3)` |
-| `chapter-toc`, `part-toc`, `appendix-toc` | `topics-in-chapter.with(depth: 2)` |
+| `chapter-toc`, `part-toc`, `appendix-toc` | `topics-in-chapter(depth: 2)` in the function `chapter-introduction` |
 | `shortdesc` | `show <dita:shortdesc>: set …` |
-| `section-title`, `example-title` | `show heading.where(outlined: false): set …`. One rule for both. |
+| `section-title`, `example-title` | `show <dita:section-title>: set …`, `show <dita:example-title>: set …` |
 | `section`, `example` | Not supported |
 | `note`, `note-label` | `show <dita:note>: set …`, `show <dita:note-label>: set …` |
 | `note-<type>` | `note.with(color: type => …)`, or a new `note` function |
-| `hazardstatement` | Same as `note` |
-| `codeblock`, `pre`, `screen`, `msgblock` | `show raw.where(block: true): set …`. One rule for all. |
+| `hazardstatement` | Function `hazard-statement`. For the parts: `show <dita:typeofhazard>: set …` |
+| `codeblock`, `pre`, `screen`, `msgblock` | `show <dita:codeblock>: set …`, and so on. For all of them: `show raw.where(block: true): set …` |
 | `codeblock.line-numbering` | Only for code blocks that have it in the source |
 | `codeblock.show-whitespace` | Not supported |
 | `fig`, `table` | `show figure.where(kind: image): …`, `show figure.where(kind: table): …`, `set table(…)` |
@@ -143,7 +143,7 @@ The plug-in copies only the template and `base.typ`, so a template can't refer t
 | `table-continued` | Not supported. Header rows are repeated on each page. |
 | `ul`, `ul-1` – `ul-4` | `set list(marker: ([•], [–]))` |
 | `ol`, `ol-1` – `ol-4`, `ol-before-n`, `ol-after-n` | `set enum(numbering: "1.a)")` |
-| `dl`, `parml` | `show terms: …`. One rule for both. |
+| `dl`, `parml` | `show <dita:dl>: it => { show terms: …; it }`, and the same for `parml` |
 | `dl-type: html` | `show terms: it => for item in it.children { … }` |
 | `lq` | `show quote.where(block: true): …` |
 | `index`, `glossary` | Rules for headings |
