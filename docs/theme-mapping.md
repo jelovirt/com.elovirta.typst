@@ -102,7 +102,7 @@ The plug-in copies only the template and `base.typ`, so a template can't refer t
 | `page.mirror-margins` | `set page(margin: (inside: …, outside: …))`, and the parameter `chapter-start: "odd"`, so that the first page after the cover is a right-hand page |
 | `body-column-count`, `column-gap` | `set page(columns: 2)`, `set columns(gutter: …)` |
 | `index-column-count` | `index-list.with(columns: 2)`. If the page has columns, use `1`. |
-| `force-page-count`, `blank-pages` | Parameter `chapter-start`. Pages that it adds are blank. Text on blank pages is not supported. |
+| `force-page-count`, `blank-pages` | Parameters `chapter-start` and `separate-pages`. Pages that they add are blank. Text on blank pages is not supported. |
 | `header`, `footer` | `set page(header: context …, footer: context …)` |
 | `header.odd`, `header.even` | `if calc.odd(here().page()) { … } else { … }` |
 | `content` with fields | `running-fields()`. The names are the same as in a theme. Variables such as `{#copyright}` are not supported. |
@@ -114,7 +114,7 @@ The plug-in copies only the template and `base.typ`, so a template can't refer t
 | Theme style | Typst |
 |---|---|
 | `body` | `set text(…)`, `set par(…)` |
-| `h1` – `h6`, `topic`, `topic-topic`, … | `show heading.where(level: 1): set …` |
+| `h1` – `h6`, `topic`, `topic-topic`, … | `show heading.where(level: 1): set …`. If the map has chapters in parts, the level isn't the depth in the chapter. Use `topic-fields(it).depth` in a function. |
 | `chapter`, `part`, `appendix` | Parameter `chapter-title`, a function that gets `kind` |
 | `title-numbering` of `h1` – `h6` | `set heading(numbering: topic-number)`. For some levels only: `show heading.where(level: 2): set heading(numbering: topic-number)` |
 | `title-numbering` of `chapter`, `part`, `appendix` | `chapter-title: it => [#it.label #it.title]` for "Chapter 1 Title", `chapter-title: it => it.title` for none. The same for `chapter-prefix`. |
@@ -122,31 +122,31 @@ The plug-in copies only the template and `base.typ`, so a template can't refer t
 | `cover`, `cover-title`, `cover-titlealt` | Parameter `title-page`. For the title only: `show title: set …` |
 | `cover-image-metadata`, `cover-image-topic` | Not supported |
 | `toc` | `show outline: …`. For the title, see [Style DITA elements](../README.md#style-dita-elements). |
-| `toc-1` – `toc-6` | `show outline.entry.where(level: 1): set …` |
+| `toc-1` – `toc-6`, `toc-chapter`, `toc-part`, `toc-appendix` | `show outline.entry: it => { … }` with `topic-fields(it.element)`. See [Style DITA elements](../README.md#style-dita-elements). |
 | `toc.maximum-level` | `set outline(depth: 3)` |
 | `chapter-toc`, `part-toc`, `appendix-toc` | `topics-in-chapter(depth: 2)` in the function `chapter-introduction` |
 | `shortdesc` | `show <dita:shortdesc>: set …` |
 | `section-title`, `example-title` | `show <dita:section-title>: set …`, `show <dita:example-title>: set …` |
 | `section`, `example` | Not supported |
 | `note`, `note-label` | `show <dita:note>: set …`, `show <dita:note-label>: set …` |
-| `note-<type>` | `note.with(color: type => …)`, or a new `note` function |
+| `note-<type>` | `note.with(color: type => …, fill: type => …, stroke: type => …)` |
 | `hazardstatement` | Function `hazard-statement`. For the parts: `show <dita:typeofhazard>: set …` |
 | `codeblock`, `pre`, `screen`, `msgblock` | `show <dita:codeblock>: set …`, and so on. For all of them: `show raw.where(block: true): set …` |
 | `codeblock.line-numbering` | Only for code blocks that have it in the source |
 | `codeblock.show-whitespace` | Not supported |
-| `fig`, `table` | `show figure.where(kind: image): …`, `show figure.where(kind: table): …`, `set table(…)` |
+| `fig`, `table` | `show figure.where(kind: image): …`, `show figure.where(kind: table): …`, `set table(…)`, `dita-table.with(border: …)` |
 | `fig-caption`, `table-caption` | `show figure.caption: set …` |
 | `caption-position` | `show figure.where(kind: table): set figure.caption(position: bottom)` |
 | `caption-number: chapter` | `set figure(numbering: chapter-figure-number)`, and the parameter `restart-figures` |
 | `caption-number: none` | `show figure.caption: it => it.body`. Don't set `numbering` to `none`, because references to figures need the number. |
-| `table-header` | `show <dita:table-header>: set text(…)`, `set table(fill: (_, y) => if y == 0 { … })` |
+| `table-header` | `show <dita:table-header>: set text(…)`, `dita-table.with(header-fill: …)` |
 | `table-continued` | Not supported. Header rows are repeated on each page. |
 | `ul`, `ul-1` – `ul-4` | `set list(marker: ([•], [–]))` |
 | `ol`, `ol-1` – `ol-4`, `ol-before-n`, `ol-after-n` | `set enum(numbering: "1.a)")` |
 | `dl`, `parml` | `show <dita:dl>: it => { show terms: …; it }`, and the same for `parml` |
 | `dl-type: html` | `show terms: it => for item in it.children { … }` |
 | `lq` | `show quote.where(block: true): …` |
-| `index`, `glossary` | Rules for headings |
+| `index`, `glossary` | `show <dita:index-title>: set …`. Glossary: rules for headings. |
 
 ## Inline styles
 

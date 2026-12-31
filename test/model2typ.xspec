@@ -177,7 +177,7 @@
   </x:scenario>
   <x:scenario label="table rules">
     <x:context><typ:table columns="1fr"><typ:body><typ:row><typ:cell rules="top" rotate="true">a</typ:cell></typ:row></typ:body></typ:table></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#table(&#xA;  columns: (1fr,),&#xA;  stroke: none,&#xA;  table.cell(stroke: table-rules(&quot;top&quot;), rotate(-90deg, reflow: true, [a])),&#xA;)'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr,),&#xA;  stroke: none,&#xA;  table.cell(stroke: table-rules(&quot;top&quot;), rotate(-90deg, reflow: true, [a])),&#xA;)'"/>
   </x:scenario>
   <x:scenario label="inline flag">
     <x:context><typ:par><typ:flag color="#008000" style="bold underline">a</typ:flag>(b)</typ:par></x:context>
@@ -337,19 +337,19 @@
   </x:scenario>
   <x:scenario label="table">
     <x:context><typ:table columns="auto"><typ:header><typ:row><typ:cell><typ:par>Head</typ:par></typ:cell></typ:row></typ:header><typ:body><typ:row><typ:cell><typ:par>Cell</typ:par></typ:cell></typ:row></typ:body></typ:table></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#table(&#xA;  columns: (auto,),&#xA;  table.header(&#xA;    header-cell[Head],&#xA;  ),&#xA;  [Cell],&#xA;)'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (auto,),&#xA;  header-rows: 1,&#xA;  table.header(&#xA;    header-cell[Head],&#xA;  ),&#xA;  [Cell],&#xA;)'"/>
   </x:scenario>
   <x:scenario label="table with column widths">
     <x:context><typ:table columns="1fr 2in"><typ:body><typ:row><typ:cell><typ:par>A</typ:par></typ:cell><typ:cell><typ:par>B</typ:par></typ:cell></typ:row></typ:body></typ:table></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#table(&#xA;  columns: (1fr, 2in),&#xA;  [A], [B],&#xA;)'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr, 2in),&#xA;  [A], [B],&#xA;)'"/>
   </x:scenario>
   <x:scenario label="table with spans and alignment">
     <x:context><typ:table columns="1fr 1fr"><typ:body><typ:row><typ:cell colspan="2" align="center"><typ:par>A</typ:par></typ:cell></typ:row><typ:row><typ:cell rowspan="2"><typ:par>B</typ:par></typ:cell><typ:cell/></typ:row></typ:body></typ:table></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#table(&#xA;  columns: (1fr, 1fr),&#xA;  table.cell(colspan: 2, align: center, [A]),&#xA;  table.cell(rowspan: 2, [B]), [],&#xA;)'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr, 1fr),&#xA;  table.cell(colspan: 2, align: center, [A]),&#xA;  table.cell(rowspan: 2, [B]), [],&#xA;)'"/>
   </x:scenario>
   <x:scenario label="table cell with blocks">
     <x:context><typ:table columns="1fr"><typ:body><typ:row><typ:cell><typ:par>A</typ:par><typ:list><typ:item><typ:par>B</typ:par></typ:item></typ:list></typ:cell></typ:row></typ:body></typ:table></x:context>
-    <x:expect label="typst" test="string-join($x:result)" select="'#table(&#xA;  columns: (1fr,),&#xA;  [&#xA;A&#xA;&#xA;- B&#xA;],&#xA;)'"/>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr,),&#xA;  [&#xA;A&#xA;&#xA;- B&#xA;],&#xA;)'"/>
   </x:scenario>
   <x:scenario label="strong that starts with a slash">
     <x:context><typ:strong>/a</typ:strong></x:context>

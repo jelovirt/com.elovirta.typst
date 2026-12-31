@@ -34,22 +34,31 @@
 // Remove the look of a block that a show rule sets, so that it does not also apply to blocks inside it.
 #let plain-blocks(body) = {
   set block(width: auto, height: auto, fill: none, stroke: none, radius: 0pt, inset: 0pt, outset: 0pt)
+  set block(above: auto, below: auto, breakable: true, sticky: false)
   body
 }
 
 // Inline code that has at most this many characters moves to the next line as a whole.
 #let unbroken-code-length = 20
 
-// Fonts for code, with the arrow that marks a line break.
-#let code-fonts(font) = ((name: "Line Break Arrow", covers: regex("-")), font)
+// Give links the color of the text around them, such as in the table of contents.
+#let plain-links(body) = context {
+  let color = text.fill
+  show link: set text(fill: color)
+  body
+}
+
+// Fonts for code, with the arrow that marks a line break. The argument is a font or an array of fonts.
+#let code-fonts(font) = ((name: "Line Break Arrow", covers: regex("-")), ..if type(font) == array { font } else { (font,) })
 
 // Typst always shows a hyphen at a soft hyphen, from the font of the text around
 // it. The Line Break Arrow font draws the hyphen as an arrow, so hyphens that
 // are a part of the code must use the code font.
-#let break-code(font, body) = {
+#let break-code(font, block-font, body) = {
   show raw: set text(font: code-fonts(font), hyphenate: true)
+  show raw.where(block: true): set text(font: code-fonts(block-font))
   show raw: it => {
-    show "-": set text(font: font)
+    show "-": set text(font: if it.block { block-font } else { font })
     if it.block or it.text.clusters().len() <= unbroken-code-length {
       it
     } else {
@@ -86,7 +95,7 @@
 })
 
 #let numbered-line(it) = {
-  box(width: 0pt, place(right + bottom, dx: -8pt, text(fill: luma(110), str(it.number))))
+  box(width: 0pt, place(right + bottom, dx: -8pt, inline-element("line-number", str(it.number))))
   it
 }
 
@@ -124,6 +133,29 @@
 // The chapter, appendix, or part at a position, with its heading level. The value is
 // auto in a map that has no chapters, and none for other content of a bookmap.
 #let current-chapter = state("dita-chapter", auto)
+
+// Get the kind and the depth of a heading, for a show rule of headings or of entries in the table of contents:
+//
+//   show outline.entry: it => {
+//     set text(weight: "bold") if topic-fields(it.element).kind == "chapter"
+//     it
+//   }
+//
+// The kind is "chapter", "appendix", "part", or "topic". The depth is 0 for a chapter, an appendix, or a part, 1 for
+// its topics, and so on, also if the chapter is in a part. For topics outside of chapters, it is the heading level.
+// For entries in lists of figures and tables, the kind is "figure" and the depth is 1.
+#let topic-fields(it) = {
+  if it.func() == figure {
+    return (kind: "figure", depth: 1)
+  }
+  let chapter = chapter-of(it)
+  if chapter != none {
+    return (kind: chapter.kind, depth: 0)
+  }
+  let current = current-chapter.at(it.location())
+  let start = if type(current) == dictionary and it.level > current.level { current.level } else { 0 }
+  (kind: "topic", depth: it.level - start)
+}
 
 // Numbering of topics, such as 1.2.3, for the numbering of headings:
 //
@@ -244,7 +276,7 @@
 
 // List of the topics in the current chapter.
 //
-// - title (content): Title of the list.
+// - title (none, content): Title of the list.
 // - depth (int): Number of heading levels.
 #let topics-in-chapter(title: [Topics:], depth: 1) = context {
   let headings = heading.where(outlined: true)
@@ -256,7 +288,7 @@
     topics = topics.before(next.location(), inclusive: false)
   }
   if query(topics).len() > 0 {
-    block(sticky: true, strong(title))
+    if title != none { block(sticky: true, strong(title)) }
     outline(title: none, target: topics)
   }
 }
@@ -462,6 +494,10 @@
   show raw.where(block: true): set block(fill: luma(245), inset: 8pt, radius: 2pt)
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)
+  show figure.where(kind: table): it => {
+    show figure.caption: set block(sticky: true)
+    it
+  }
   show math.equation.where(block: true): set block(breakable: true)
   set list(marker: ([•], [‣], [–]))
   set enum(numbering: "1.a.i.1.a.i.")
@@ -477,6 +513,8 @@
   show <dita:table-header>: set text(weight: "bold")
   show <dita:note>: set block(width: 100%, inset: (left: 10pt, y: 6pt))
   show <dita:note-label>: set text(weight: "bold")
+  show <dita:line-number>: set text(fill: luma(110))
+  show <dita:index-group>: set text(size: 11pt, weight: "bold")
 
   body
 }
@@ -497,8 +535,11 @@
 // - title-page, chapter-title, chapter-prefix (function): Replacements for the functions with the same names.
 // - chapter-start (none, str): Page on which chapters and other topics at the first level start: "odd",
 //   "even", or none for the next page.
+// - separate-pages (bool): Whether the chapters in a part, the table of contents, and the lists of figures and tables
+//   also start on a new page.
 // - restart-figures (bool): Whether the numbers of figures and tables start from 1 in each chapter.
-// - code-font (str): Font for code.
+// - code-font (str, array): Font for code, or an array of a font and its replacements.
+// - code-block-font (auto, str, array): Font for blocks of code, if it is not the same.
 // - code-line-breaks (bool): Whether to break long lines of code, with an arrow at each break. The breaks are
 //   soft hyphens, which readers can get when they copy the code. Code that fits on the line has none.
 // - change-bar-position (length): Distance of change bars from the left edge of the page.
@@ -514,12 +555,21 @@
   chapter-title: chapter-title,
   chapter-prefix: chapter-prefix,
   chapter-start: none,
+  separate-pages: false,
   restart-figures: false,
   code-font: "DejaVu Sans Mono",
+  code-block-font: auto,
   code-line-breaks: true,
   change-bar-position: 1.8cm,
   body,
 ) = {
+  let code-block-font = if code-block-font == auto { code-font } else { code-block-font }
+  let start-page() = {
+    // Pages that are added before the chapter are blank
+    set page(header: none, footer: none) if chapter-start != none
+    pagebreak(weak: true, to: chapter-start)
+  }
+
   set document(title: title, author: authors)
   set text(lang: lang, region: region)
   // Keep quotation marks as they are in the source.
@@ -539,23 +589,29 @@
   show outline.entry: it => {
     let element = it.element
     if element.func() != heading {
-      it
+      plain-links(it)
     } else if chapter-of(element) != none {
       let entry = chapter-prefix(chapter-fields(element)) + it.inner()
-      link(element.location(), text(fill: black, it.indented(none, entry)))
+      plain-links(link(element.location(), it.indented(none, entry)))
     } else if element.numbering != none and it.prefix() in (none, []) {
-      link(element.location(), it.indented(none, it.inner()))
+      plain-links(link(element.location(), it.indented(none, it.inner())))
     } else {
-      it
+      plain-links(it)
     }
   }
   // Figures center their content, so align code to the start of the block.
   show raw.where(block: true): set block(width: 100%)
   show raw.where(block: true): set align(start)
-  show: if code-line-breaks { break-code.with(code-font) } else { body => { show raw: set text(font: code-font); body } }
+  show: if code-line-breaks { break-code.with(code-font, code-block-font) } else {
+    body => {
+      show raw: set text(font: code-font)
+      show raw.where(block: true): set text(font: code-block-font)
+      body
+    }
+  }
   show raw.where(block: true): it => block(plain-blocks({
     let lines = it.lines.join(linebreak())
-    if code-line-breaks { break-code-lines(code-font, lines) } else { lines }
+    if code-line-breaks { break-code-lines(code-block-font, lines) } else { lines }
   }))
   show math.equation.where(block: true): fit-equation
   // Keep bullets and numbers next to the text in a cell that isn't aligned to the start.
@@ -571,13 +627,13 @@
   // The show rules below don't change the look. They come last, so that a theme can put headings in other content.
   set page(foreground: context change-bars(change-bar-position))
   show heading.where(outlined: false): set heading(numbering: none)
+  show outline: it => {
+    if separate-pages and it.title != none { start-page() }
+    it
+  }
   show heading.where(outlined: true): it => {
-    if it.level == 1 {
-      // Pages that are added before the chapter are blank
-      set page(header: none, footer: none) if chapter-start != none
-      pagebreak(weak: true, to: chapter-start)
-    }
     let chapter = chapter-of(it)
+    if it.level == 1 or (separate-pages and chapter != none) { start-page() }
     if chapter != none {
       current-chapter.update((..chapter, level: it.level))
       if restart-figures {
@@ -684,7 +740,7 @@
     }
   }
 
-  heading(level: 1, title)
+  with-element-label("index-title", heading(level: 1, title))
   set par(justify: false)
   set text(size: 9pt)
   context {
@@ -692,7 +748,7 @@
     std.columns(columns, for group in groups {
       let entries = group.entries.map(entry => show-entry(entry, 0, locations)).join()
       if entries != none {
-        block(above: 1.4em, below: 0.7em, sticky: true, strong(text(size: 11pt, group.label)))
+        block(above: 1.4em, below: 0.7em, sticky: true, inline-element("index-group", group.label))
         entries
       }
     })
@@ -701,6 +757,20 @@
 
 // Document function. Content of a cell in a table header.
 #let header-cell(body) = inline-element("table-header", body)
+
+// Document function. A table.
+//
+// - header-fill (none, color): Background of the header rows.
+// - border (none, stroke): Lines around the table, unless the source sets the lines.
+// - full-width (bool): Whether a table that has no column widths is as wide as the text.
+// - header-rows (int): Number of header rows.
+// - columns (array): Column widths. Other arguments are the same as for table.
+#let dita-table(header-fill: none, border: none, full-width: false, header-rows: 0, columns: (), ..args) = {
+  let widths = if full-width and columns.all(width => width == auto) { columns.map(_ => 1fr) } else { columns }
+  let fill = if header-fill != none { (fill: (_, y) => if y < header-rows { header-fill }) }
+  let content = table(columns: widths, ..fill, ..args)
+  if border != none and "stroke" not in args.named() { block(stroke: border, content) } else { content }
+}
 
 // Document function. An image.
 //
@@ -769,7 +839,7 @@
   content
 }
 
-// Get the color of a note type, for the line next to the note and for its label.
+// Get the default color of a note type, for the line next to the note and for its label.
 #let note-color(type) = if type in ("danger", "warning") {
   rgb("#b3261e")
 } else if type in ("caution", "attention", "important", "restriction", "notice") {
@@ -781,14 +851,28 @@
 // Document function. A note, such as a tip or a warning. To style all notes, use <dita:note> and <dita:note-label>.
 //
 // - color (function): Gets the type, and returns the color.
+// - fill (function): Gets the type, and returns the color of the background, or none.
+// - stroke (auto, function): Gets the type, and returns the lines around the note.
+// - label-separator (none, content): Text between the label and the note, if they are on the same line, such as [: ].
 // - type (str): Value of the type attribute, for example "note" or "warning".
 // - label (content): Localized label.
-#let note(color: note-color, type: "note", label: [Note], body) = {
-  let content = plain-blocks({
-    block(sticky: true, text(fill: color(type), inline-element("note-label", label)))
-    body
-  })
-  with-element-label("note", block(stroke: (left: 2pt + color(type)), content))
+#let note(
+  color: note-color,
+  fill: type => none,
+  stroke: auto,
+  label-separator: none,
+  type: "note",
+  label: [Note],
+  body,
+) = {
+  let title = text(fill: color(type), inline-element("note-label", label + label-separator))
+  let content = plain-blocks(if label-separator == none { block(sticky: true, title) + body } else { title + body })
+  let background = fill(type)
+  with-element-label("note", block(
+    ..if background != none { (fill: background) },
+    stroke: if stroke == auto { (left: 2pt + color(type)) } else { stroke(type) },
+    content,
+  ))
 }
 
 // Document function. A hazard statement, which is a note that can have a symbol. The labels of the parts

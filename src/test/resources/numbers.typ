@@ -4,7 +4,7 @@
 #let theme(body) = {
   set heading(numbering: topic-number)
   set figure(numbering: chapter-figure-number)
-  show heading.where(outlined: true): it => [#metadata(heading-number(it))<number>#it]
+  show heading.where(outlined: true): it => [#metadata(heading-number(it))<number>#metadata(topic-fields(it))<fields>#it]
   show figure.caption: it => context [#metadata(it.counter.display(it.numbering))<figure-number>#it]
   body
 }
@@ -39,8 +39,14 @@
 } else {
   ("1", "1.1", "1.1.1", "1.2", "2", "2.1")
 }
+#let expected-fields = if is-bookmap {
+  ("topic 1", "part 0", "chapter 0", "topic 1", "topic 2", "topic 1", "chapter 0", "topic 1", "appendix 0", "topic 1")
+} else {
+  ("topic 1", "topic 2", "topic 3", "topic 2", "topic 1", "topic 2")
+}
 #context {
   assert.eq(query(<number>).map(it => it.value), expected)
+  assert.eq(query(<fields>).map(it => it.value.kind + " " + str(it.value.depth)), expected-fields)
   if is-bookmap {
     let figures = query(<figure-number>).map(it => it.value)
     assert.eq(figures, ([1\-1], [1\-2], [2\-1]), message: repr(figures))

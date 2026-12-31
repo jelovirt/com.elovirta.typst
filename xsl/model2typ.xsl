@@ -345,11 +345,14 @@
   </xsl:template>
 
   <xsl:template match="table">
-    <xsl:text>#table(&#xA;  columns: (</xsl:text>
+    <xsl:text>#dita-table(&#xA;  columns: (</xsl:text>
     <xsl:variable name="columns" select="tokenize(@columns)" as="xs:string*"/>
     <xsl:value-of select="$columns" separator=", "/>
     <xsl:if test="count($columns) eq 1">,</xsl:if>
     <xsl:text>),&#xA;</xsl:text>
+    <xsl:if test="header/row">
+      <xsl:value-of select="'  header-rows: ' || count(header/row) || ',&#xA;'"/>
+    </xsl:if>
     <xsl:if test="*/row/cell/@rules">
       <xsl:text>  stroke: none,&#xA;</xsl:text>
     </xsl:if>
