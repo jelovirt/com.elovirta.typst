@@ -60,8 +60,9 @@
     </xsl:for-each>
   </xsl:template>
 
-  <!-- The index plug-in would add the text to the index term -->
-  <xsl:template match="*[contains-token(@class, 'topic/index-base')]"/>
+  <!-- The index plug-in would add the text to the index term, except for the elements that it supports -->
+  <xsl:template match="*[contains-token(@class, 'topic/index-base')]
+                        [not(tokenize(@class) = ('indexing-d/index-see', 'indexing-d/index-see-also', 'indexing-d/index-sort-as'))]"/>
 
   <!-- Embedded SVG -->
 
