@@ -27,6 +27,8 @@ dita --input=book.ditamap --format=typst
 |---|---|---|
 | `typst.exec` | Typst compiler, as a name on the `PATH` or as an absolute path. | `typst` |
 | `typst.template` | Typst template file that sets the layout and styles. | `resources/template.typ` |
+| `typst.template.resources.dir` | Directory of files that the template uses, such as images, as an absolute path. The plug-in copies the content of the directory next to the template. | None |
+| `theme` | [PDF theme file](https://github.com/jelovirt/pdf-generator/wiki) that sets the layout and styles, instead of `typst.template`. Requires the `com.elovirta.pdf` plug-in. | None |
 | `typst.keep.source` | Copy the Typst source, template, and images to the `typst` directory in the output directory. | `no` |
 | `args.draft` | Include `draft-comment` and `required-cleanup`. | `no` |
 | `args.gen.task.lbl` | Generate titles for the sections of a task, such as "Before you begin": `YES` or `NO`. | `NO` |
@@ -59,7 +61,9 @@ The layout is a Typst template. You change it with ordinary Typst `set` and `sho
 
 The default look and all functions are in `resources/base.typ`. The plug-in copies it next to the template. Rules in `theme` have precedence over the defaults.
 
-For complete templates, see [Example templates](docs/examples/README.md). If you have a theme file for the `com.elovirta.pdf` plug-in, see [Mapping from PDF theme files](docs/theme-mapping.md).
+If the template uses its own images or other files, put them in a directory and set `typst.template.resources.dir` to it. Paths in the template are relative to that directory: for `/book/resources/logo.svg`, set the parameter to `/book/resources` and write `image("logo.svg")`.
+
+For complete templates, see [Example templates](docs/examples/README.md). If you have a theme file for the `com.elovirta.pdf` plug-in, set the `theme` parameter to it, or see [Mapping from PDF theme files](docs/theme-mapping.md).
 
 To try out changes quickly, set `typst.keep.source` to `yes` and run `typst watch --font-path fonts document.typ` in the `typst` directory.
 

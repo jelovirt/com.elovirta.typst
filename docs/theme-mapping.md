@@ -1,6 +1,6 @@
 # Mapping from PDF theme files to Typst
 
-[PDF theme files](https://github.com/jelovirt/pdf-generator/wiki) configure the `com.elovirta.pdf` plug-in with keys that are mostly XSL-FO properties. This page shows the Typst rules that have the same effect, for converting a theme by hand or with a tool. This plug-in doesn't read theme files.
+[PDF theme files](https://github.com/jelovirt/pdf-generator/wiki) configure the `com.elovirta.pdf` plug-in with keys that are mostly XSL-FO properties. This page shows the Typst rules that have the same effect, for converting a theme by hand or with a tool. The `com.elovirta.pdf` plug-in converts a theme during the build when you set the `theme` parameter.
 
 Templates follow Typst conventions, not the structure of theme files. A theme key can therefore become a `set` rule, a `show` rule, a parameter, or a function. The mapping covers the wiki, the theme schema, and the `default` theme of version `12f4ab6` (February 2025).
 
