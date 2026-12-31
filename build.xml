@@ -23,6 +23,22 @@
         </and>
       </condition>
     </fail>
+    <fail message="The directory ${typst.template.resources.dir} does not exist. Check the typst.template.resources.dir parameter.">
+      <condition>
+        <and>
+          <isset property="typst.template.resources.dir"/>
+          <not><available file="${typst.template.resources.dir}" type="dir"/></not>
+        </and>
+      </condition>
+    </fail>
+    <fail message="Set either the theme parameter or the typst.template.resources.dir parameter, not both.">
+      <condition>
+        <and>
+          <isset property="theme"/>
+          <isset property="typst.template.resources.dir"/>
+        </and>
+      </condition>
+    </fail>
     <fail message="Set either the theme parameter or the typst.template parameter, not both.">
       <condition>
         <and>
