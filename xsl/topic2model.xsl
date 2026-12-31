@@ -668,7 +668,7 @@
     </typ:item>
   </xsl:template>
 
-  <xsl:template match="*[contains-token(@class, 'task/step')][@importance = ('optional', 'required')]/*[contains-token(@class, 'task/cmd')]"
+  <xsl:template match="*[tokenize(@class) = ('task/step', 'task/substep')][@importance = ('optional', 'required')]/*[contains-token(@class, 'task/cmd')]"
                 priority="10">
     <typ:par>
       <xsl:apply-templates select="@id"/>

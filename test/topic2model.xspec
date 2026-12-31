@@ -334,6 +334,10 @@
       <x:context mode="model"><step class="+ topic/li task/step " importance="optional"><cmd class="+ topic/ph task/cmd ">A</cmd></step></x:context>
       <x:expect label="model"><typ:item><typ:par><typ:strong>Optional:</typ:strong> A</typ:par></typ:item></x:expect>
     </x:scenario>
+    <x:scenario label="substep with importance">
+      <x:context mode="model"><substep class="- topic/li task/substep " importance="optional"><cmd class="- topic/ph task/cmd ">A</cmd></substep><substep class="- topic/li task/substep " importance="required"><cmd class="- topic/ph task/cmd ">B</cmd></substep></x:context>
+      <x:expect label="model"><typ:item><typ:par><typ:strong>Optional:</typ:strong> A</typ:par></typ:item><typ:item><typ:par><typ:strong>Required:</typ:strong> B</typ:par></typ:item></x:expect>
+    </x:scenario>
     <x:scenario label="stepsection divides steps">
       <x:context mode="model"><steps class="+ topic/ol task/steps "><step class="+ topic/li task/step "><cmd class="+ topic/ph task/cmd ">A</cmd></step><stepsection class="+ topic/li task/stepsection "><p class="- topic/p ">S</p></stepsection><step class="+ topic/li task/step "><cmd class="+ topic/ph task/cmd ">B</cmd></step></steps></x:context>
       <x:expect label="model"><typ:enum><typ:item><typ:par>A</typ:par></typ:item></typ:enum><typ:par>S</typ:par><typ:enum start="2"><typ:item><typ:par>B</typ:par></typ:item></typ:enum></x:expect>
