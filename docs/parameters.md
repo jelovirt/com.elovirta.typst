@@ -5,8 +5,8 @@ Set parameters on the `dita` command line, for example `--typst.keep.source=yes`
 | Parameter | Description | Default |
 |---|---|---|
 | `typst.exec` | Typst compiler, as a name on the `PATH` or as an absolute path. | `typst` |
-| `typst.template` | Typst template file that sets the layout and styles, as an absolute path. | `resources/template.typ` |
-| `typst.template.resources.dir` | Directory of files that the template uses, such as images, as an absolute path. The plug-in copies the content of the directory next to the template. | None |
+| `typst.template` | Full path of the template file that has your changes to the layout. See [Change the layout](layout.md). | Default layout |
+| `typst.template.resources.dir` | Full path of the directory that has the files that the template uses, such as a logo. See [Add a logo or other files](layout.md#add-a-logo-or-other-files). | None |
 | `theme` | [PDF theme file](https://github.com/jelovirt/pdf-generator/wiki) that sets the layout and styles, instead of `typst.template`. Requires the `com.elovirta.pdf` plug-in. | None |
 | `typst.keep.source` | Copy the Typst source, template, and images to the `typst` directory in the output directory. | `no` |
 | `args.draft` | Include `draft-comment` and `required-cleanup`. | `no` |

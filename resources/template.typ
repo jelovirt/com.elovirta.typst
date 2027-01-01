@@ -12,5 +12,3 @@
 #let theme(body) = {
   body
 }
-
-#let document-template = document-template.with(theme: theme)
