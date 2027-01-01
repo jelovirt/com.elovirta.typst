@@ -13,6 +13,8 @@ DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
 dita install https://github.com/jelovirt/com.elovirta.typst/releases/download/0.1.0/com.elovirta.typst-0.1.0.zip
 ```
 
+To use a Docker image with DITA-OT, Typst, and the plug-in instead, see [Run with Docker](docs/docker.md).
+
 To build the plug-in from source, see [Development](docs/development.md#build).
 
 ## Usage
@@ -60,6 +62,7 @@ For styles of DITA elements, numbering, headers and footers, and template functi
 ## Documentation
 
 - [Parameters](docs/parameters.md)
+- [Run with Docker](docs/docker.md)
 - [Change the layout](docs/layout.md)
 - [Example templates](docs/examples/README.md)
 - [Mapping from PDF theme files](docs/theme-mapping.md)
