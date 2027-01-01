@@ -21,22 +21,25 @@ You write the changes in the Typst language. You don't need to know programming 
    }
    ```
 
-2. Publish your document, and set the `typst.template` parameter to the full path of the template:
+2. Publish your document, and set the `typst.template` parameter to the template:
 
    ```shell
-   dita --input=book.ditamap --format=typst --typst.template="$PWD/template.typ"
+   dita --input=book.ditamap --format=typst --typst.template=template.typ
    ```
 
-   On macOS and Linux, `$PWD` is the path of the current directory. On Windows, write the full path.
+   If the template is not in the current directory, include its path, such as `templates/template.typ`.
 
 You don't need to copy or edit `base.typ`. It has the default layout, and the plug-in adds it when you publish.
 
 > [!NOTE]
-> Version 0.1.0 of the plug-in ignores your changes unless you add this line to the end of the template:
+> If you use version 0.1.0 of the plug-in, you must also do the following:
 >
-> ```typst
-> #let document-template = document-template.with(theme: theme)
-> ```
+> - Use the full path of the template in the command, such as `/book/template.typ`.
+> - Add this line to the end of the template. Without it, your changes have no effect.
+>
+>   ```typst
+>   #let document-template = document-template.with(theme: theme)
+>   ```
 
 ## Add more changes
 
@@ -85,9 +88,13 @@ If you already have a theme file for the `com.elovirta.pdf` plug-in, you don't n
 
 ## Add a logo or other files
 
-1. Put the files that the template uses in one directory, for example `/book/resources/logo.svg`.
+1. Put the files that the template uses in one directory, for example `resources/logo.svg`.
 2. In the template, write the path from that directory: `image("logo.svg")`.
-3. When you publish, set `typst.template.resources.dir` to the full path of the directory: `/book/resources`.
+3. When you publish, set the `typst.template.resources.dir` parameter to the directory:
+
+   ```shell
+   dita --input=book.ditamap --format=typst --typst.template=template.typ --typst.template.resources.dir=resources
+   ```
 
 Without this parameter, the template can't use other files.
 

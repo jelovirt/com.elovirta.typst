@@ -1,9 +1,9 @@
 # Example templates
 
-To use an example, download the file, and set the `typst.template` parameter to its full path:
+To use an example, download the file, and set the `typst.template` parameter to it:
 
 ```shell
-dita --input=guide.ditamap --format=typst --typst.template="$PWD/outdented-headings.typ"
+dita --input=guide.ditamap --format=typst --typst.template=outdented-headings.typ
 ```
 
 | Template | Layout |

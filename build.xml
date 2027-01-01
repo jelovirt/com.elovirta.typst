@@ -13,21 +13,34 @@
                    typst.typ2pdf,
                    typst.keep-source"/>
 
+  <!-- Resolve a relative path from the current directory. DITA-OT doesn't do it for parameters of plug-ins. -->
+  <macrodef name="typst-resolve-path">
+    <attribute name="path"/>
+    <attribute name="property"/>
+    <sequential>
+      <condition property="@{property}" value="@{path}" else="${user.dir}${file.separator}@{path}">
+        <isabsolute path="@{path}"/>
+      </condition>
+    </sequential>
+  </macrodef>
+
   <target name="typst.init" description="Initialize Typst">
     <property name="typst.exec" value="typst"/>
-    <fail message="The Typst template ${typst.template} does not exist. Check the typst.template parameter.">
+    <typst-resolve-path if:set="typst.template" path="${typst.template}" property="typst.template.file"/>
+    <typst-resolve-path if:set="typst.template.resources.dir" path="${typst.template.resources.dir}" property="typst.template.resources.path"/>
+    <fail message="The Typst template ${typst.template.file} does not exist. Check the typst.template parameter.">
       <condition>
         <and>
           <isset property="typst.template"/>
-          <not><available file="${typst.template}" type="file"/></not>
+          <not><available file="${typst.template.file}" type="file"/></not>
         </and>
       </condition>
     </fail>
-    <fail message="The directory ${typst.template.resources.dir} does not exist. Check the typst.template.resources.dir parameter.">
+    <fail message="The directory ${typst.template.resources.path} does not exist. Check the typst.template.resources.dir parameter.">
       <condition>
         <and>
           <isset property="typst.template.resources.dir"/>
-          <not><available file="${typst.template.resources.dir}" type="dir"/></not>
+          <not><available file="${typst.template.resources.path}" type="dir"/></not>
         </and>
       </condition>
     </fail>
@@ -73,6 +86,8 @@
       </condition>
     </fail>
     <property name="typst.template" location="${dita.plugin.com.elovirta.typst.dir}/resources/template.typ"/>
+    <typst-resolve-path path="${typst.template}" property="typst.template.file"/>
+    <typst-resolve-path if:set="typst.template.resources.dir" path="${typst.template.resources.dir}" property="typst.template.resources.path"/>
   </target>
 
   <target name="typst.prepare" description="Create Typst source directory">
@@ -130,10 +145,10 @@
 
   <target name="typst.merge2typ" description="Convert merged DITA to Typst">
     <copy todir="${typst.root.dir}" overwrite="true" if:set="typst.template.resources.dir">
-      <fileset dir="${typst.template.resources.dir}"/>
+      <fileset dir="${typst.template.resources.path}"/>
     </copy>
     <copy file="${dita.plugin.com.elovirta.typst.dir}/resources/base.typ" todir="${typst.root.dir}" overwrite="true"/>
-    <copy file="${typst.template}" tofile="${typst.root.dir}/template.typ" overwrite="true"/>
+    <copy file="${typst.template.file}" tofile="${typst.root.dir}/template.typ" overwrite="true"/>
     <copy todir="${typst.root.dir}/fonts" overwrite="true">
       <fileset dir="${dita.plugin.com.elovirta.typst.dir}/resources/fonts"/>
     </copy>

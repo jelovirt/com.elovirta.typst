@@ -59,19 +59,22 @@ The plug-in has a default layout, so you need to write only the parts that you w
 2. Publish your document with the template:
 
    ```shell
-   dita --input=book.ditamap --format=typst --typst.template="$PWD/template.typ"
+   dita --input=book.ditamap --format=typst --typst.template=template.typ
    ```
 
-   The plug-in needs the full path of the template. On macOS and Linux, `$PWD` is the path of the current directory. On Windows, write the full path, such as `C:\docs\template.typ`.
+   If the template is not in the current directory, include its path, such as `templates/template.typ`.
 
 The PDF now has US Letter pages and navy blue titles. Everything else looks the same as before.
 
 > [!NOTE]
-> Version 0.1.0 of the plug-in ignores your changes unless you add this line to the end of the template:
+> If you use version 0.1.0 of the plug-in, you must also do the following:
 >
-> ```typst
-> #let document-template = document-template.with(theme: theme)
-> ```
+> - Use the full path of the template in the command, such as `/book/template.typ`.
+> - Add this line to the end of the template. Without it, your changes have no effect.
+>
+>   ```typst
+>   #let document-template = document-template.with(theme: theme)
+>   ```
 
 To change other things, such as fonts, numbers, headers, and footers, see [Change the layout](docs/layout.md).
 
