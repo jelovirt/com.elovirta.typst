@@ -10,7 +10,7 @@ DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
 ## Install
 
 ```shell
-dita install https://github.com/jelovirt/com.elovirta.typst/releases/download/0.1.0/com.elovirta.typst-0.1.0.zip
+dita install https://github.com/jelovirt/com.elovirta.typst/releases/download/0.2.0/com.elovirta.typst-0.2.0.zip
 ```
 
 To use a Docker image with DITA-OT, Typst, and the plug-in instead, see [Run with Docker](docs/docker.md).
@@ -30,7 +30,7 @@ To change how the plug-in works, add parameters to the command. The most common 
 | Parameter | Description |
 |---|---|
 | `typst.template` | File with your changes to the layout. See [Change the layout](#change-the-layout). |
-| `theme` | PDF theme file with the layout, if you already have one. Requires the `com.elovirta.pdf` plug-in. |
+| `theme` | PDF theme file with the layout, if you already have one. Requires a version of the `com.elovirta.pdf` plug-in that is not released yet. See [Use a PDF theme file](docs/layout.md#use-a-pdf-theme-file). |
 | `typst.keep.source` | Set to `yes` to keep the files that Typst makes the PDF from. |
 
 For all parameters, see [Parameters](docs/parameters.md).
@@ -65,16 +65,6 @@ The plug-in has a default layout, so you need to write only the parts that you w
    If the template is not in the current directory, include its path, such as `templates/template.typ`.
 
 The PDF now has US Letter pages and navy blue titles. Everything else looks the same as before.
-
-> [!NOTE]
-> If you use version 0.1.0 of the plug-in, you must also do the following:
->
-> - Use the full path of the template in the command, such as `/book/template.typ`.
-> - Add this line to the end of the template. Without it, your changes have no effect.
->
->   ```typst
->   #let document-template = document-template.with(theme: theme)
->   ```
 
 To change other things, such as fonts, numbers, headers, and footers, see [Change the layout](docs/layout.md).
 

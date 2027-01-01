@@ -31,16 +31,6 @@ You write the changes in the Typst language. You don't need to know programming 
 
 You don't need to copy or edit `base.typ`. It has the default layout, and the plug-in adds it when you publish.
 
-> [!NOTE]
-> If you use version 0.1.0 of the plug-in, you must also do the following:
->
-> - Use the full path of the template in the command, such as `/book/template.typ`.
-> - Add this line to the end of the template. Without it, your changes have no effect.
->
->   ```typst
->   #let document-template = document-template.with(theme: theme)
->   ```
-
 ## Add more changes
 
 A template has two kinds of changes, which are called *rules*:
@@ -85,6 +75,9 @@ For all settings that Typst has, see the [Typst reference](https://typst.app/doc
 ## Use a PDF theme file
 
 If you already have a theme file for the `com.elovirta.pdf` plug-in, you don't need a template. Set the `theme` parameter to the theme file. To convert a theme file to a template by hand, see [Mapping from PDF theme files](theme-mapping.md).
+
+> [!NOTE]
+> The released versions of the `com.elovirta.pdf` plug-in, 0.8.0 and earlier, don't support Typst. To use a theme file now, build the plug-in from its [source code](https://github.com/jelovirt/pdf-generator).
 
 ## Add a logo or other files
 
