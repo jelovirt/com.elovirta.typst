@@ -4,7 +4,7 @@ DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
 
 ## Requirements
 
-- DITA-OT 4.5. Until it is released, use the [`develop` branch](https://github.com/dita-ot/dita-ot/tree/develop). Earlier versions lack required fixes, such as for embedded SVG that has `xlink:href` attributes. The plug-in uses the `org.dita.index` and `org.dita.pdf2` plug-ins, which DITA-OT includes.
+- DITA-OT 4.4. Other versions have not been tested.
 - Typst 0.15.1. Other versions have not been tested. See [Typst installation](https://github.com/typst/typst#installation).
 
 ## Install
@@ -12,7 +12,7 @@ DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
 [Build the plug-in](#build), and install the ZIP file:
 
 ```shell
-dita install build/distributions/com.elovirta.typst-0.1.0.zip
+dita install https://github.com/jelovirt/com.elovirta.typst/releases/download/0.1.0/com.elovirta.typst-0.1.0.zip
 ```
 
 ## Usage
