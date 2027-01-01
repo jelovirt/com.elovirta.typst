@@ -1,87 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" xmlns:m="http://www.w3.org/1998/Math/MathML"
-               xmlns:typ="com.elovirta.typst" stylesheet="../xsl/topic2model.xsl">
+               xmlns:typ="com.elovirta.typst"
+               xmlns:code="com.elovirta.typst.code"
+               xmlns:type="com.elovirta.typst.type"
+               xmlns:op="com.elovirta.typst.operator"
+               xmlns:model="com.elovirta.typst.model"
+               xmlns:introspection="com.elovirta.typst.introspection"
+               xmlns:math="com.elovirta.typst.math"
+               xmlns:tpl="com.elovirta.typst.template" stylesheet="../xsl/topic2typ.xsl">
 
   <x:scenario label="inline equation">
-    <x:context mode="model">
+    <x:context mode="ast">
       <ph class="+ topic/ph equation-d/equation-inline "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></ph>
     </x:context>
     <x:expect label="math">
-      <typ:math block="false"><typ:source>x</typ:source></typ:math>
+      <math:equation><math:symbol>x</math:symbol></math:equation>
     </x:expect>
   </x:scenario>
   <x:scenario label="display attribute makes a block">
-    <x:context mode="model">
+    <x:context mode="ast">
       <foreign class="- topic/foreign "><m:math display="block"><m:mi>x</m:mi></m:math></foreign>
     </x:context>
     <x:expect label="math">
-      <typ:math block="true"><typ:source>x</typ:source></typ:math>
+      <math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><math:symbol>x</math:symbol></math:equation>
     </x:expect>
   </x:scenario>
   <x:scenario label="content MathML">
-    <x:context mode="model">
+    <x:context mode="ast">
       <foreign class="- topic/foreign "><m:math><m:apply><m:divide/><m:apply><m:sin/><m:ci>x</m:ci></m:apply><m:ci>y</m:ci></m:apply></m:math></foreign>
     </x:context>
-    <x:expect label="math" test="starts-with($x:result/typ:source, 'sin ') and contains($x:result/typ:source, '/')"/>
+    <x:expect label="math"><math:equation><math:variable name="sin"/><math:symbol>x</math:symbol><math:symbol>/</math:symbol><math:symbol>y</math:symbol></math:equation></x:expect>
   </x:scenario>
   <x:scenario label="equation block">
-    <x:context mode="model">
+    <x:context mode="ast">
       <div class="+ topic/div equation-d/equation-block "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div>
     </x:context>
     <x:expect label="math">
-      <typ:math block="true"><typ:source>x</typ:source></typ:math>
+      <math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><math:symbol>x</math:symbol></math:equation>
     </x:expect>
   </x:scenario>
   <x:scenario label="equation figure">
-    <x:context mode="model">
+    <x:context mode="ast">
       <fig class="+ topic/fig equation-d/equation-figure "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></fig>
     </x:context>
     <x:expect label="figure">
-      <typ:figure kind="image"><typ:content><typ:math block="true"><typ:source>x</typ:source></typ:math></typ:content></typ:figure>
+      <model:figure><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument><math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><math:symbol>x</math:symbol></math:equation></model:figure>
     </x:expect>
   </x:scenario>
   <x:scenario label="equation number">
-    <x:context mode="model">
+    <x:context mode="ast">
       <div class="+ topic/div equation-d/equation-block "><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml><ph class="+ topic/ph equation-d/equation-number ">3.2</ph></div>
     </x:context>
     <x:expect label="math with number">
-      <typ:math block="true"><typ:source>x</typ:source><typ:number>3.2</typ:number></typ:math>
+      <math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="numbering"><code:function><code:parameter name="_"/><type:content>(3.2)</type:content></code:function></code:argument><math:symbol>x</math:symbol></math:equation><code:method name="update"><introspection:counter><code:argument><code:field name="equation"><code:variable name="math"/></code:field></code:argument></introspection:counter><code:argument><code:function><code:parameter name="n"/><op:subtract><code:variable name="n"/><type:int>1</type:int></op:subtract></code:function></code:argument></code:method>
     </x:expect>
   </x:scenario>
   <x:scenario label="empty equation number before the equation">
-    <x:context mode="model">
+    <x:context mode="ast">
       <div class="+ topic/div equation-d/equation-block "><ph class="+ topic/ph equation-d/equation-number "/><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div>
     </x:context>
     <x:expect label="math with generated number">
-      <typ:math block="true"><typ:source>x</typ:source><typ:number/></typ:math>
+      <math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="numbering"><type:str>(1)</type:str></code:argument><math:symbol>x</math:symbol></math:equation>
     </x:expect>
   </x:scenario>
   <x:scenario label="equation number without MathML">
-    <x:context mode="model">
+    <x:context mode="ast">
       <div class="+ topic/div equation-d/equation-block ">E <ph class="+ topic/ph equation-d/equation-number ">4</ph></div>
     </x:context>
     <x:expect label="text">E (4)</x:expect>
   </x:scenario>
   <x:scenario label="ID of a linked equation block is on the equation">
-    <x:context mode="model">
+    <x:context mode="ast">
       <body class="- topic/body "><div class="+ topic/div equation-d/equation-block " id="e"><mathml class="+ topic/foreign mathml-d/mathml "><m:math><m:mi>x</m:mi></m:math></mathml></div><xref class="- topic/xref " href="#t/e"/></body>
     </x:context>
     <x:expect label="math with label">
-      <typ:math block="true" label="e"><typ:source>x</typ:source></typ:math>
-      <typ:link label="e" page="true"/>
+      <math:equation label="e"><code:argument name="block"><type:bool>true</type:bool></code:argument><math:symbol>x</math:symbol></math:equation><model:link><code:argument><type:label>e</type:label></code:argument></model:link><tpl:page-reference><code:argument><type:label>e</type:label></code:argument></tpl:page-reference>
     </x:expect>
   </x:scenario>
   <x:scenario label="generated link text of an equation figure">
-    <x:context mode="model">
+    <x:context mode="ast">
       <xref class="- topic/xref " href="#t/f" type="equation-figure"><?ditaot gentext?>Figure 1</xref>
     </x:context>
     <x:expect label="reference">
-      <typ:ref label="f" page="true">Figure 1</typ:ref>
+      <model:ref><code:argument><type:label>f</type:label></code:argument>Figure 1</model:ref><tpl:page-reference><code:argument><type:label>f</type:label></code:argument></tpl:page-reference>
     </x:expect>
   </x:scenario>
   <x:scenario label="MathML in the caption of an equation figure is inline">
-    <x:context mode="model"><fig class="- topic/fig equation-d/equation-figure "><title class="- topic/title "><m:math display="block"><m:mi>x</m:mi></m:math></title><m:math><m:mi>x</m:mi></m:math></fig></x:context>
-    <x:expect label="model"><typ:figure kind="image"><typ:caption><typ:math block="false"><typ:source>x</typ:source></typ:math></typ:caption><typ:content><typ:math block="true"><typ:source>x</typ:source></typ:math></typ:content></typ:figure></x:expect>
+    <x:context mode="ast"><fig class="- topic/fig equation-d/equation-figure "><title class="- topic/title "><m:math display="block"><m:mi>x</m:mi></m:math></title><m:math><m:mi>x</m:mi></m:math></fig></x:context>
+    <x:expect label="ast"><model:figure><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="caption"><type:content><math:equation><math:symbol>x</math:symbol></math:equation></type:content></code:argument><math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><math:symbol>x</math:symbol></math:equation></model:figure></x:expect>
   </x:scenario>
 
 </x:description>

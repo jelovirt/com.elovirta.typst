@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:code="com.elovirta.typst.code"
+               xmlns:type="com.elovirta.typst.type"
+               xmlns:op="com.elovirta.typst.operator"
+               xmlns:model="com.elovirta.typst.model"
+               xmlns:text="com.elovirta.typst.text"
+               xmlns:layout="com.elovirta.typst.layout"
+               xmlns:introspection="com.elovirta.typst.introspection"
+               xmlns:math="com.elovirta.typst.math"
+               xmlns:tpl="com.elovirta.typst.template" xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2typ.xsl">
+
+  <x:scenario label="empty strong is removed">
+    <x:context mode="complete"><model:par>a<model:strong/>b</model:par></x:context>
+    <x:expect label="ast"><model:par>ab</model:par></x:expect>
+  </x:scenario>
+  <x:scenario label="internal link">
+    <x:context mode="complete"><model:document><model:heading label="id"><code:argument name="level"><type:int>1</type:int></code:argument>T</model:heading><model:par><model:link><code:argument><type:label>id</type:label></code:argument>Text</model:link></model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><model:heading label="id"><code:argument name="level"><type:int>1</type:int></code:argument>T</model:heading><model:par><model:link><code:argument><type:label>id</type:label></code:argument>Text</model:link></model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="internal link without text">
+    <x:context mode="complete"><model:document><model:heading label="id"><code:argument name="level"><type:int>1</type:int></code:argument>Title</model:heading><model:par><model:link><code:argument><type:label>id</type:label></code:argument></model:link></model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><model:heading label="id"><code:argument name="level"><type:int>1</type:int></code:argument>Title</model:heading><model:par><model:link><code:argument><type:label>id</type:label></code:argument>Title</model:link></model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="internal link to a missing target">
+    <x:context mode="complete"><model:par><model:link><code:argument><type:label>id</type:label></code:argument>Text</model:link></model:par></x:context>
+    <x:expect label="ast"><model:par>Text</model:par></x:expect>
+  </x:scenario>
+  <x:scenario label="reference to a figure">
+    <x:context mode="complete"><model:document><model:figure label="f"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="caption"><type:content>C</type:content></code:argument><model:par>A</model:par></model:figure><model:par>See <model:ref><code:argument><type:label>f</type:label></code:argument></model:ref>.</model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><model:figure label="f"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="caption"><type:content>C</type:content></code:argument><model:par>A</model:par></model:figure><model:par>See <model:ref><code:argument><type:label>f</type:label></code:argument></model:ref>.</model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="reference to a figure without caption">
+    <x:context mode="complete"><model:document><model:figure label="f"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument><model:par>A</model:par></model:figure><model:par>See <model:ref><code:argument><type:label>f</type:label></code:argument>B</model:ref>.</model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><model:figure label="f"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument><model:par>A</model:par></model:figure><model:par>See <model:link><code:argument><type:label>f</type:label></code:argument>B</model:link>.</model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="anchor for a linked item">
+    <x:context mode="complete"><model:document><model:list><model:list.item label="i"><model:par>A</model:par></model:list.item></model:list><model:par><model:link><code:argument><type:label>i</type:label></code:argument>Text</model:link></model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><model:list><model:list.item label="i"><model:par>A</model:par></model:list.item></model:list><model:par><model:link><code:argument><type:label>i</type:label></code:argument>Text</model:link></model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="no anchor for an item without links">
+    <x:context mode="complete"><model:list><model:list.item label="i"><model:par>A</model:par></model:list.item></model:list></x:context>
+    <x:expect label="ast"><model:list><model:list.item><model:par>A</model:par></model:list.item></model:list></x:expect>
+  </x:scenario>
+  <x:scenario label="anchor">
+    <x:context mode="complete"><model:document><introspection:metadata label="a"><code:argument><type:none/></code:argument></introspection:metadata><model:par><introspection:metadata label="b"><code:argument><type:none/></code:argument></introspection:metadata>B <model:link><code:argument><type:label>a</type:label></code:argument>A</model:link><model:link><code:argument><type:label>b</type:label></code:argument>B</model:link></model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><introspection:metadata label="a"><code:argument><type:none/></code:argument></introspection:metadata><model:par><introspection:metadata label="b"><code:argument><type:none/></code:argument></introspection:metadata>B <model:link><code:argument><type:label>a</type:label></code:argument>A</model:link><model:link><code:argument><type:label>b</type:label></code:argument>B</model:link></model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="only the first element has a repeated label">
+    <x:context mode="complete"><model:document><model:heading label="a"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:heading label="a"><code:argument name="level"><type:int>1</type:int></code:argument>B</model:heading></model:document></x:context>
+    <x:expect label="ast"><model:document><model:heading label="a"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:heading><code:argument name="level"><type:int>1</type:int></code:argument>B</model:heading></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="link text from a title without the values of arguments">
+    <x:context mode="complete"><model:document><model:heading label="a"><code:argument name="level"><type:int>1</type:int></code:argument>A <tpl:inline-element><code:argument><type:str>codeph</type:str></code:argument><text:raw>b</text:raw></tpl:inline-element></model:heading><model:par><model:link><code:argument><type:label>a</type:label></code:argument></model:link></model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><model:heading label="a"><code:argument name="level"><type:int>1</type:int></code:argument>A <tpl:inline-element><code:argument><type:str>codeph</type:str></code:argument><text:raw>b</text:raw></tpl:inline-element></model:heading><model:par><model:link><code:argument><type:label>a</type:label></code:argument>A b</model:link></model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="link to an equation with a number is a reference">
+    <x:context mode="complete"><model:document><math:equation label="e"><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="numbering"><type:str>(1)</type:str></code:argument><math:symbol>x</math:symbol></math:equation><model:par><model:link><code:argument><type:label>e</type:label></code:argument></model:link></model:par></model:document></x:context>
+    <x:expect label="ast"><model:document><math:equation label="e"><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="numbering"><type:str>(1)</type:str></code:argument><math:symbol>x</math:symbol></math:equation><model:par><model:ref><code:argument><type:label>e</type:label></code:argument></model:ref></model:par></model:document></x:expect>
+  </x:scenario>
+  <x:scenario label="no page reference to a missing target">
+    <x:context mode="complete"><model:par>A<tpl:page-reference><code:argument><type:label>a</type:label></code:argument></tpl:page-reference></model:par></x:context>
+    <x:expect label="ast"><model:par>A</model:par></x:expect>
+  </x:scenario>
+  <x:scenario label="index markers keep their shared label">
+    <x:context mode="complete"><model:par><introspection:metadata label="dita-index"><code:argument><type:dictionary/></code:argument></introspection:metadata><introspection:metadata label="dita-index"><code:argument><type:dictionary/></code:argument></introspection:metadata></model:par></x:context>
+    <x:expect label="ast"><model:par><introspection:metadata label="dita-index"><code:argument><type:dictionary/></code:argument></introspection:metadata><introspection:metadata label="dita-index"><code:argument><type:dictionary/></code:argument></introspection:metadata></model:par></x:expect>
+  </x:scenario>
+  <x:scenario label="functions that need content">
+    <x:context mode="complete"><tpl:header-cell/></x:context>
+    <x:expect label="ast"><tpl:header-cell><code:argument><type:content/></code:argument></tpl:header-cell></x:expect>
+  </x:scenario>
+  <x:scenario label="landscape content on its own page">
+    <x:context mode="complete"><tpl:display><code:argument name="landscape"><type:str>page</type:str></code:argument><model:par>A</model:par></tpl:display></x:context>
+    <x:expect label="ast"><tpl:display><code:argument name="landscape"><type:str>page</type:str></code:argument><model:par>A</model:par></tpl:display></x:expect>
+  </x:scenario>
+  <x:scenario label="landscape content inside other content is rotated">
+    <x:context mode="complete"><model:list><model:list.item><tpl:display><code:argument name="landscape"><type:str>page</type:str></code:argument><model:par>A</model:par></tpl:display></model:list.item></model:list></x:context>
+    <x:expect label="ast"><model:list><model:list.item><tpl:display><code:argument name="landscape"><type:str>rotate</type:str></code:argument><model:par>A</model:par></tpl:display></model:list.item></model:list></x:expect>
+  </x:scenario>
+
+</x:description>

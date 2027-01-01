@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec" xmlns:m="http://www.w3.org/1998/Math/MathML"
-               xmlns:mml="com.elovirta.typst.mathml" stylesheet="../../xsl/mathml/mathml2typ.xsl">
+               xmlns:mml="com.elovirta.typst.mathml" stylesheet="mathml2typ.xsl">
 
   <x:scenario label="Tokens">
     <x:scenario label="single letter identifiers are separate">
@@ -25,7 +25,7 @@
     </x:scenario>
     <x:scenario label="negative number">
       <x:call function="mml:to-typst"><x:param><m:math><m:mn>-5</m:mn></m:math></x:param></x:call>
-      <x:expect label="typst" test="$x:result" select="'−5'"/>
+      <x:expect label="typst" test="$x:result" select="'− 5'"/>
     </x:scenario>
     <x:scenario label="number with a comma is a string">
       <x:call function="mml:to-typst"><x:param><m:math><m:mn>1,000</m:mn></m:math></x:param></x:call>
@@ -476,7 +476,7 @@
     </x:scenario>
     <x:scenario label="aligned equations">
       <x:call function="mml:to-typst"><x:param><m:math><m:mtable columnalign="right left"><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mo>=</m:mo><m:mi>b</m:mi></m:mtd></m:mtr><m:mtr><m:mtd/><m:mtd><m:mo>=</m:mo><m:mi>c</m:mi></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>
-      <x:expect label="typst" test="$x:result" select="'a &amp; \= b \  &amp; \= c'"/>
+      <x:expect label="typst" test="$x:result" select="'a &amp; \= b \ &amp; \= c'"/>
     </x:scenario>
     <x:scenario label="aligned equations in three columns">
       <x:call function="mml:to-typst"><x:param><m:math><m:mtable columnalign="right center left"><m:mtr><m:mtd><m:mi>a</m:mi></m:mtd><m:mtd><m:mo>=</m:mo></m:mtd><m:mtd><m:mi>b</m:mi></m:mtd></m:mtr></m:mtable></m:math></x:param></x:call>

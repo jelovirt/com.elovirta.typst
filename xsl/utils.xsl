@@ -3,17 +3,23 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:x="org.elovirta.typst"
                 xmlns:typ="com.elovirta.typst"
-                exclude-result-prefixes="x xs typ"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:text="com.elovirta.typst.text"
+                xmlns:math="com.elovirta.typst.math"
+                exclude-result-prefixes="#all"
+                expand-text="yes"
                 version="3.0">
 
   <xsl:mode name="whitespace" on-no-match="shallow-copy"/>
 
-  <xsl:template match="typ:raw | typ:math/typ:source" mode="whitespace">
-    <xsl:copy-of select="."/>
+  <!-- Whitespace in code and values is significant -->
+  <xsl:template match="text:raw/text() | math:symbol/text() | type:*[not(self::type:content)]/text()" mode="whitespace" priority="1">
+    <xsl:copy/>
   </xsl:template>
 
   <xsl:template match="text()" mode="whitespace">
-    <xsl:if test="preceding-sibling::node() and matches(., '^\s')">
+    <xsl:if test="preceding-sibling::node()[not(self::code:argument)] and matches(., '^\s')">
       <xsl:text> </xsl:text>
     </xsl:if>
     <xsl:value-of select="normalize-space(.)"/>

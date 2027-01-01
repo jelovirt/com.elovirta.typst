@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<x:description xmlns:typ="com.elovirta.typst" xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2model.xsl">
+<x:description xmlns:code="com.elovirta.typst.code"
+               xmlns:type="com.elovirta.typst.type"
+               xmlns:op="com.elovirta.typst.operator"
+               xmlns:model="com.elovirta.typst.model"
+               xmlns:tpl="com.elovirta.typst.template" xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2typ.xsl">
 
   <x:scenario label="Elements">
     <x:scenario label="simpletable">
-      <x:context mode="model">
+      <x:context mode="ast">
         <simpletable class="- topic/simpletable ">
           <strow class="- topic/strow ">
             <stentry class="- topic/stentry ">Cell</stentry>
@@ -11,17 +15,11 @@
         </simpletable>
       </x:context>
       <x:expect label="table">
-        <typ:table columns="auto">
-          <typ:body>
-            <typ:row>
-              <typ:cell>Cell</typ:cell>
-            </typ:row>
-          </typ:body>
-        </typ:table>
+        <tpl:dita-table><code:argument name="columns" break="true"><type:array><type:auto/></type:array></code:argument><model:table.cell break="true">Cell</model:table.cell></tpl:dita-table>
       </x:expect>
     </x:scenario>
     <x:scenario label="simpletable with relcolwidth">
-      <x:context mode="model">
+      <x:context mode="ast">
         <simpletable class="- topic/simpletable " relcolwidth="1* 2*">
           <strow class="- topic/strow ">
             <stentry class="- topic/stentry ">Cell</stentry>
@@ -30,18 +28,11 @@
         </simpletable>
       </x:context>
       <x:expect label="table">
-        <typ:table columns="1fr 2fr">
-          <typ:body>
-            <typ:row>
-              <typ:cell>Cell</typ:cell>
-              <typ:cell>Cell</typ:cell>
-            </typ:row>
-          </typ:body>
-        </typ:table>
+        <tpl:dita-table><code:argument name="columns" break="true"><type:array><type:fraction>1fr</type:fraction><type:fraction>2fr</type:fraction></type:array></code:argument><model:table.cell break="true">Cell</model:table.cell><model:table.cell>Cell</model:table.cell></tpl:dita-table>
       </x:expect>
     </x:scenario>
     <x:scenario label="simpletable with header">
-      <x:context mode="model">
+      <x:context mode="ast">
         <simpletable class="- topic/simpletable ">
           <sthead class="- topic/sthead ">
             <stentry class="- topic/stentry ">Head</stentry>
@@ -52,36 +43,25 @@
         </simpletable>
       </x:context>
       <x:expect label="table">
-        <typ:table columns="auto">
-          <typ:header>
-            <typ:row>
-              <typ:cell>Head</typ:cell>
-            </typ:row>
-          </typ:header>
-          <typ:body>
-            <typ:row>
-              <typ:cell>Cell</typ:cell>
-            </typ:row>
-          </typ:body>
-        </typ:table>
+        <tpl:dita-table><code:argument name="columns" break="true"><type:array><type:auto/></type:array></code:argument><code:argument name="header-rows" break="true"><type:int>1</type:int></code:argument><model:table.header break="true"><model:table.cell break="true"><code:argument><tpl:header-cell>Head</tpl:header-cell></code:argument></model:table.cell></model:table.header><model:table.cell break="true">Cell</model:table.cell></tpl:dita-table>
       </x:expect>
     </x:scenario>
   </x:scenario>
 
   <x:scenario label="CALS table">
     <x:scenario label="without title">
-      <x:context mode="model"><table class="- topic/table " id="t"><tgroup class="- topic/tgroup " cols="3"><colspec class="- topic/colspec " colname="a" colwidth="1*"></colspec><colspec class="- topic/colspec " colname="b" colwidth="2.5*" align="center"></colspec><colspec class="- topic/colspec " colname="c" colwidth="6pc"></colspec><thead class="- topic/thead "><row class="- topic/row "><entry class="- topic/entry " namest="a" nameend="b" colname="a">AB</entry><entry class="- topic/entry " colname="c">C</entry></row></thead><tbody class="- topic/tbody "><row class="- topic/row " valign="middle"><entry class="- topic/entry " colname="a" morerows="1">A</entry><entry class="- topic/entry " colname="b">B</entry><entry class="- topic/entry " colname="c" align="right">C</entry></row></tbody></tgroup></table></x:context>
-      <x:expect label="table"><typ:table columns="1fr 2.5fr 72pt" label="t"><typ:header><typ:row><typ:cell colspan="2">AB</typ:cell><typ:cell>C</typ:cell></typ:row></typ:header><typ:body><typ:row><typ:cell rowspan="2" align="horizon">A</typ:cell><typ:cell align="center + horizon">B</typ:cell><typ:cell align="right + horizon">C</typ:cell></typ:row></typ:body></typ:table></x:expect>
+      <x:context mode="ast"><table class="- topic/table " id="t"><tgroup class="- topic/tgroup " cols="3"><colspec class="- topic/colspec " colname="a" colwidth="1*"></colspec><colspec class="- topic/colspec " colname="b" colwidth="2.5*" align="center"></colspec><colspec class="- topic/colspec " colname="c" colwidth="6pc"></colspec><thead class="- topic/thead "><row class="- topic/row "><entry class="- topic/entry " namest="a" nameend="b" colname="a">AB</entry><entry class="- topic/entry " colname="c">C</entry></row></thead><tbody class="- topic/tbody "><row class="- topic/row " valign="middle"><entry class="- topic/entry " colname="a" morerows="1">A</entry><entry class="- topic/entry " colname="b">B</entry><entry class="- topic/entry " colname="c" align="right">C</entry></row></tbody></tgroup></table></x:context>
+      <x:expect label="table"><tpl:dita-table label="t"><code:argument name="columns" break="true"><type:array><type:fraction>1fr</type:fraction><type:fraction>2.5fr</type:fraction><type:length>72pt</type:length></type:array></code:argument><code:argument name="header-rows" break="true"><type:int>1</type:int></code:argument><model:table.header break="true"><model:table.cell break="true"><code:argument name="colspan"><type:int>2</type:int></code:argument><code:argument><tpl:header-cell>AB</tpl:header-cell></code:argument></model:table.cell><model:table.cell><code:argument><tpl:header-cell>C</tpl:header-cell></code:argument></model:table.cell></model:table.header><model:table.cell break="true"><code:argument name="rowspan"><type:int>2</type:int></code:argument><code:argument name="align"><code:variable name="horizon"/></code:argument>A</model:table.cell><model:table.cell><code:argument name="align"><op:add><code:variable name="center"/><code:variable name="horizon"/></op:add></code:argument>B</model:table.cell><model:table.cell><code:argument name="align"><op:add><code:variable name="right"/><code:variable name="horizon"/></op:add></code:argument>C</model:table.cell></tpl:dita-table></x:expect>
     </x:scenario>
     <x:scenario label="with title">
-      <x:context mode="model"><table class="- topic/table " id="t"><title class="- topic/title ">Title</title><tgroup class="- topic/tgroup " cols="3"><colspec class="- topic/colspec " colname="a" colwidth="1*"></colspec><colspec class="- topic/colspec " colname="b" colwidth="2.5*" align="center"></colspec><colspec class="- topic/colspec " colname="c" colwidth="6pc"></colspec><thead class="- topic/thead "><row class="- topic/row "><entry class="- topic/entry " namest="a" nameend="b" colname="a">AB</entry><entry class="- topic/entry " colname="c">C</entry></row></thead><tbody class="- topic/tbody "><row class="- topic/row " valign="middle"><entry class="- topic/entry " colname="a" morerows="1">A</entry><entry class="- topic/entry " colname="b">B</entry><entry class="- topic/entry " colname="c" align="right">C</entry></row></tbody></tgroup></table></x:context>
-      <x:expect label="figure"><typ:figure kind="table" label="t"><typ:caption>Title</typ:caption><typ:content><typ:table columns="1fr 2.5fr 72pt"><typ:header><typ:row><typ:cell colspan="2">AB</typ:cell><typ:cell>C</typ:cell></typ:row></typ:header><typ:body><typ:row><typ:cell rowspan="2" align="horizon">A</typ:cell><typ:cell align="center + horizon">B</typ:cell><typ:cell align="right + horizon">C</typ:cell></typ:row></typ:body></typ:table></typ:content></typ:figure></x:expect>
+      <x:context mode="ast"><table class="- topic/table " id="t"><title class="- topic/title ">Title</title><tgroup class="- topic/tgroup " cols="3"><colspec class="- topic/colspec " colname="a" colwidth="1*"></colspec><colspec class="- topic/colspec " colname="b" colwidth="2.5*" align="center"></colspec><colspec class="- topic/colspec " colname="c" colwidth="6pc"></colspec><thead class="- topic/thead "><row class="- topic/row "><entry class="- topic/entry " namest="a" nameend="b" colname="a">AB</entry><entry class="- topic/entry " colname="c">C</entry></row></thead><tbody class="- topic/tbody "><row class="- topic/row " valign="middle"><entry class="- topic/entry " colname="a" morerows="1">A</entry><entry class="- topic/entry " colname="b">B</entry><entry class="- topic/entry " colname="c" align="right">C</entry></row></tbody></tgroup></table></x:context>
+      <x:expect label="figure"><model:figure label="t"><code:argument name="kind"><code:variable name="table"/></code:argument><code:argument name="caption"><type:content>Title</type:content></code:argument><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:fraction>1fr</type:fraction><type:fraction>2.5fr</type:fraction><type:length>72pt</type:length></type:array></code:argument><code:argument name="header-rows" break="true"><type:int>1</type:int></code:argument><model:table.header break="true"><model:table.cell break="true"><code:argument name="colspan"><type:int>2</type:int></code:argument><code:argument><tpl:header-cell>AB</tpl:header-cell></code:argument></model:table.cell><model:table.cell><code:argument><tpl:header-cell>C</tpl:header-cell></code:argument></model:table.cell></model:table.header><model:table.cell break="true"><code:argument name="rowspan"><type:int>2</type:int></code:argument><code:argument name="align"><code:variable name="horizon"/></code:argument>A</model:table.cell><model:table.cell><code:argument name="align"><op:add><code:variable name="center"/><code:variable name="horizon"/></op:add></code:argument>B</model:table.cell><model:table.cell><code:argument name="align"><op:add><code:variable name="right"/><code:variable name="horizon"/></op:add></code:argument>C</model:table.cell></tpl:dita-table></model:figure></x:expect>
     </x:scenario>
   </x:scenario>
 
   <x:scenario label="Simple table with column span">
-    <x:context mode="model"><simpletable class="- topic/simpletable "><strow class="- topic/strow "><stentry class="- topic/stentry " colspan="2">A</stentry></strow><strow class="- topic/strow "><stentry class="- topic/stentry ">B</stentry><stentry class="- topic/stentry ">C</stentry></strow></simpletable></x:context>
-    <x:expect label="table"><typ:table columns="auto auto"><typ:body><typ:row><typ:cell colspan="2">A</typ:cell></typ:row><typ:row><typ:cell>B</typ:cell><typ:cell>C</typ:cell></typ:row></typ:body></typ:table></x:expect>
+    <x:context mode="ast"><simpletable class="- topic/simpletable "><strow class="- topic/strow "><stentry class="- topic/stentry " colspan="2">A</stentry></strow><strow class="- topic/strow "><stentry class="- topic/stentry ">B</stentry><stentry class="- topic/stentry ">C</stentry></strow></simpletable></x:context>
+    <x:expect label="table"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:auto/><type:auto/></type:array></code:argument><model:table.cell break="true"><code:argument name="colspan"><type:int>2</type:int></code:argument>A</model:table.cell><model:table.cell break="true">B</model:table.cell><model:table.cell>C</model:table.cell></tpl:dita-table></x:expect>
   </x:scenario>
 
 </x:description>

@@ -58,28 +58,61 @@ To test the whole process, publish the source files in `test/dita`:
 | 1 | `xsl/topicmerge.xsl` | Map and topics merged to one file, and embedded SVG saved as image files |
 | 2 | `org.dita.index` plug-in | Index terms processed, and a sorted index added |
 | 3 | `xsl/flagging.xsl`, mode `flags`, and `xsl/utils.xsl`, mode `flatten` | DITAVAL flags as attributes, and blocks moved out of paragraphs |
-| 4 | `xsl/topic2model.xsl`, `xsl/domains.xsl`, `xsl/mathml-domain.xsl` (with the stylesheets in `xsl/mathml` for MathML), `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Model with elements that are close to Typst elements |
-| 5 | `xsl/utils.xsl`, mode `whitespace` | Model with normalized whitespace |
-| 6 | `xsl/model2typ.xsl` | Typst markup |
-| 7 | `typst compile` | PDF |
+| 4 | `xsl/topic2ast.xsl`, `xsl/domains.xsl`, `xsl/mathml-domain.xsl` (with the stylesheets in `xsl/mathml` for MathML), `xsl/flagging.xsl`, `xsl/display.xsl`, `xsl/table.xsl`, `xsl/index.xsl` | Syntax tree of Typst |
+| 5 | `xsl/utils.xsl`, mode `whitespace` | Syntax tree with normalized whitespace |
+| 6 | `xsl/complete.xsl` | Syntax tree with link texts, and without labels and links that have no use or target |
+| 7 | `xsl/ast2typ.xsl` | Typst source |
+| 8 | `typst compile` | PDF |
 
-Elements of the model are in the `com.elovirta.typst` namespace, with the prefix `typ`, such as `typ:strong`. DITA elements have no namespace. `xsl/model2typ.xsl` reads only the model, so its paths have no prefix (`xpath-default-namespace`). Other stylesheets read both, so they use the prefix.
+`xsl/topic2typ.xsl` runs steps 3–7 and writes the start of the document, such as the call to `document-template`. `build.xml` runs the whole process.
+
+### Syntax tree
+
+The syntax tree is XML that describes Typst code. Only `xsl/ast2typ.xsl` writes Typst syntax, so other stylesheets don't need to escape text or write number signs, commas, or brackets.
+
+The names of elements are the names in the [Typst reference](https://typst.app/docs/reference/), and each kind of element has a namespace:
+
+| Prefix | Elements | Example |
+|---|---|---|
+| `model`, `text`, `layout`, `visualize`, `introspection`, `math` | Functions in the Typst library with the same name | `model:heading` |
+| `tpl` | Functions in `resources/base.typ` and the template | `tpl:note` |
+| `code` | Code, such as arguments and variables | `code:argument` |
+| `type` | Values | `type:str` |
+| `op` | Operators | `op:add` |
+
+The `code:argument` children of a function are its arguments, and other children are its content. For example, this element becomes `#note(type: "tip", label: [Tip])[Save often.]`:
+
+```xml
+<tpl:note>
+  <code:argument name="type">
+    <type:str>tip</type:str>
+  </code:argument>
+  <code:argument name="label">
+    <type:content>Tip</type:content>
+  </code:argument>
+  <model:par>Save often.</model:par>
+</tpl:note>
+```
+
+`xsl/ast2typ.xsl` uses the short syntax where it can. For example, `model:strong` becomes `*text*`, or `#strong[text]` in the middle of a word. The comment at the start of `xsl/ast.xsl` describes all elements.
+
+### MathML
 
 MathML support has three parts:
 
 - `xsl/mathml/content2presentation.xsl` converts content MathML to presentation MathML. It imports `xsl/mathml/ctop/ctop.xsl`, an unmodified copy of a third-party file (see `NOTICE`). Don't edit the copy.
-- `xsl/mathml/mathml2typ.xsl` converts a presentation MathML element to Typst math. It has no dependencies on DITA or DITA-OT, so you can use it in other stylesheets.
+- `xsl/mathml/mathml2ast.xsl` converts a presentation MathML element to the syntax tree of Typst math. It has no dependencies on DITA or DITA-OT, so you can use it in other stylesheets, together with `xsl/ast.xsl` and `xsl/ast2typ.xsl`.
 - `xsl/mathml-domain.xsl` handles the DITA equation and MathML domains, and calls the converters.
 
-The Typst markup has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.
+### Index
 
-`xsl/topic2typ.xsl` runs steps 3–6, and `build.xml` runs the whole process.
+The Typst source has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.
 
 ## Add support for an element
 
-1. Add a scenario to `test/topic2model.xspec`, and a template to `xsl/topic2model.xsl` that converts the DITA element to a model element.
-2. If the model element is new, add a scenario to `test/model2typ.xspec`, and a template to `xsl/model2typ.xsl` that writes the Typst markup. Add new block elements to the `typ:is-block` function.
-3. To let templates style the element, set `role` on the model element to the element name. The Typst markup then has the label `<dita:name>`. If the element needs a default look, add a rule to `default-theme` in `resources/base.typ`.
+1. Add a scenario to `test/topic2ast.xspec`, and a template to `xsl/topic2ast.xsl` that converts the DITA element to elements of the syntax tree. For a function in the Typst library or in the template, use an element with the name of the function. `xsl/ast2typ.xsl` writes these without changes.
+2. If the function is a block, add it to the `ast:is-block` function in `xsl/ast.xsl`. If it has a short syntax in Typst, add a scenario to `test/ast2typ.xspec`, and a template to `xsl/ast2typ.xsl`.
+3. To let templates style the element, call the `typ:inline-element` template or the `typ:block-element` function with the element name. The element then has the label `<dita:name>` in Typst. If the element needs a default look, add a rule to `default-theme` in `resources/base.typ`.
 4. Add the element to a topic in `test/dita/elements`, publish `elements.ditamap`, and check the PDF. To compare, publish it with `--format=pdf`.
 
 See the [Typst reference](https://typst.app/docs/reference/) for the markup.

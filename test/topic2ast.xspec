@@ -1,0 +1,535 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:typ="com.elovirta.typst"
+               xmlns:code="com.elovirta.typst.code"
+               xmlns:type="com.elovirta.typst.type"
+               xmlns:model="com.elovirta.typst.model"
+               xmlns:text="com.elovirta.typst.text"
+               xmlns:layout="com.elovirta.typst.layout"
+               xmlns:introspection="com.elovirta.typst.introspection"
+               xmlns:tpl="com.elovirta.typst.template" xmlns:oi="http://www.idiominc.com/opentopic/index" xmlns:ph="http://suite-sol.com/namespaces/ot-placeholder" xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2typ.xsl">
+
+  <x:scenario label="Topic structure">
+    <x:context mode="ast">
+      <bookmap class="- map/map bookmap/bookmap ">
+        <topic class="- topic/topic ">
+          <title class="- topic/title ">Title</title>
+          <shortdesc class="- topic/shortdesc ">Shortdesc.</shortdesc>
+          <body class="- topic/body ">
+            <p class="- topic/p ">Paragraph.</p>
+          </body>
+        </topic>
+      </bookmap>
+    </x:context>
+    <x:expect label="simple model">
+        <model:heading><code:argument name="level"><type:int>1</type:int></code:argument>Title</model:heading><tpl:block-element><code:argument><type:str>shortdesc</type:str></code:argument><model:par>Shortdesc.</model:par></tpl:block-element><model:par>Paragraph.</model:par>
+    </x:expect>
+  </x:scenario>
+
+  <x:scenario label="Elements">
+    <x:scenario label="p">
+       <x:context mode="ast">
+        <p class="- topic/p ">Paragraph.</p>
+      </x:context>
+      <x:expect label="pre">
+        <model:par>Paragraph.</model:par>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="shortdesc">
+       <x:context mode="ast">
+        <shortdesc class="- topic/shortdesc ">Shortdesc.</shortdesc>
+      </x:context>
+      <x:expect label="pre">
+        <tpl:block-element><code:argument><type:str>shortdesc</type:str></code:argument><model:par>Shortdesc.</model:par></tpl:block-element>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="indextermref">
+      <x:context mode="ast"><p class="- topic/p ">A<indextermref class="- topic/indextermref ">b</indextermref></p></x:context>
+      <x:expect label="left out"><model:par>A</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="fig">
+       <x:context mode="ast">
+        <fig class="- topic/fig ">Figure.</fig>
+      </x:context>
+      <x:expect label="figure">
+        <model:figure><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument>Figure.</model:figure>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="fig with id">
+       <x:context mode="ast">
+        <fig class="- topic/fig " id="figure">Figure.</fig>
+      </x:context>
+      <x:expect label="figure">
+        <model:figure label="figure"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument>Figure.</model:figure>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="fig with title">
+       <x:context mode="ast">
+        <fig class="- topic/fig ">
+          <title class="- topic/title ">Caption</title>Figure.</fig>
+      </x:context>
+      <x:expect label="figure">
+        <model:figure><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="caption"><type:content>Caption</type:content></code:argument>Figure.</model:figure>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="ol">
+       <x:context mode="ast">
+        <ol class="- topic/ol "><li class="- topic/li ">A</li></ol>
+      </x:context>
+      <x:expect label="enum">
+        <model:enum><model:enum.item>A</model:enum.item></model:enum>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="ul">
+       <x:context mode="ast">
+        <ul class="- topic/ul "><li class="- topic/li ">A</li></ul>
+      </x:context>
+      <x:expect label="list">
+        <model:list><model:list.item>A</model:list.item></model:list>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="li">
+       <x:context mode="ast">
+        <li class="- topic/li ">Item</li>
+      </x:context>
+      <x:expect label="item">
+        <model:list.item>Item</model:list.item>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="dl">
+       <x:context mode="ast">
+        <dl class="- topic/dl "/>
+      </x:context>
+      <x:expect label="terms">
+        <tpl:block-element><code:argument><type:str>dl</type:str></code:argument><model:terms/></tpl:block-element>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="dlentry">
+       <x:context mode="ast">
+        <dlentry class="- topic/dlentry ">
+          <dt class="- topic/dt ">Term</dt>
+          <dd class="- topic/dd ">Definition.</dd>
+        </dlentry>
+      </x:context>
+      <x:expect label="item">
+        <model:terms.item><code:argument name="term"><type:content>Term</type:content></code:argument>Definition.</model:terms.item>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="b">
+       <x:context mode="ast">
+        <b class="- topic/keyword hi-d/b ">Bold</b>
+      </x:context>
+      <x:expect label="strong">
+        <model:strong>Bold</model:strong>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="i">
+       <x:context mode="ast">
+        <i class="- topic/keyword hi-d/i ">Italic</i>
+      </x:context>
+      <x:expect label="emph">
+        <model:emph>Italic</model:emph>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="sub">
+       <x:context mode="ast">
+        <sub class="- topic/keyword hi-d/sub ">Subscript</sub>
+      </x:context>
+      <x:expect label="sub">
+        <text:sub>Subscript</text:sub>
+      </x:expect>
+    </x:scenario>
+    <x:scenario label="sup">
+       <x:context mode="ast">
+        <sup class="- topic/keyword hi-d/sup ">Superscript</sup>
+      </x:context>
+      <x:expect label="super">
+        <text:super>Superscript</text:super>
+      </x:expect>
+    </x:scenario>
+  </x:scenario>
+
+  <x:scenario label="More elements">
+    <x:scenario label="empty p">
+      <x:context mode="ast"><p class="- topic/p "></p></x:context>
+      <x:expect label="ast" select="()"/>
+    </x:scenario>
+    <x:scenario label="unknown specialization keeps content">
+      <x:context mode="ast"><x class="+ topic/ph x-d/x ">Text</x></x:context>
+      <x:expect label="ast">Text</x:expect>
+    </x:scenario>
+    <x:scenario label="section with title">
+      <x:context mode="ast"><topic class="- topic/topic "><body class="- topic/body "><section class="- topic/section " id="s"><title class="- topic/title ">T</title><p class="- topic/p ">A</p></section></body></topic></x:context>
+      <x:expect label="ast"><tpl:section-title label="s"><code:argument><type:str>section</type:str></code:argument><code:argument name="level"><type:int>2</type:int></code:argument>T</tpl:section-title><model:par>A</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="section without title">
+      <x:context mode="ast"><section class="- topic/section " id="s"><p class="- topic/p ">A</p><p class="- topic/p ">B</p></section></x:context>
+      <x:expect label="ast"><model:par>A</model:par><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="example with title">
+      <x:context mode="ast"><example class="- topic/example "><title class="- topic/title ">A</title><p class="- topic/p ">B</p></example></x:context>
+      <x:expect label="ast"><tpl:section-title><code:argument><type:str>example</type:str></code:argument><code:argument name="level"><type:int>1</type:int></code:argument>A</tpl:section-title><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="parameter list">
+      <x:context mode="ast"><parml class="+ topic/dl pr-d/parml "/></x:context>
+      <x:expect label="ast"><tpl:block-element><code:argument><type:str>parml</type:str></code:argument><model:terms/></tpl:block-element></x:expect>
+    </x:scenario>
+    <x:scenario label="screen">
+      <x:context mode="ast"><screen class="+ topic/pre ui-d/screen ">A</screen></x:context>
+      <x:expect label="ast"><tpl:code-block><code:argument><type:str>screen</type:str></code:argument><code:argument><type:str>A</type:str></code:argument></tpl:code-block></x:expect>
+    </x:scenario>
+    <x:scenario label="hazard statement">
+      <x:context mode="ast"><hazardstatement class="+ topic/note hazard-d/hazardstatement " type="danger"><messagepanel class="+ topic/ul hazard-d/messagepanel "><typeofhazard class="+ topic/li hazard-d/typeofhazard "><p class="- topic/p ">A</p></typeofhazard><howtoavoid class="+ topic/li hazard-d/howtoavoid "><p class="- topic/p ">B</p><p class="- topic/p ">C</p></howtoavoid></messagepanel><p class="- topic/p "><hazardsymbol class="+ topic/image hazard-d/hazardsymbol " href="a.svg"/></p></hazardstatement></x:context>
+      <x:expect label="ast"><tpl:hazard-statement><code:argument name="type"><type:str>danger</type:str></code:argument><code:argument name="label"><type:content>Danger</type:content></code:argument><code:argument name="symbol"><type:content><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image></type:content></code:argument><tpl:block-element><code:argument><type:str>typeofhazard</type:str></code:argument><model:par>A</model:par></tpl:block-element><model:par>B</model:par><model:par>C</model:par></tpl:hazard-statement></x:expect>
+    </x:scenario>
+    <x:scenario label="hazard statement without a symbol">
+      <x:context mode="ast"><hazardstatement class="+ topic/note hazard-d/hazardstatement " type="caution"><messagepanel class="+ topic/ul hazard-d/messagepanel "><consequence class="+ topic/li hazard-d/consequence "><p class="- topic/p ">A</p></consequence></messagepanel></hazardstatement></x:context>
+      <x:expect label="ast"><tpl:hazard-statement><code:argument name="type"><type:str>caution</type:str></code:argument><code:argument name="label"><type:content>Caution</type:content></code:argument><tpl:block-element><code:argument><type:str>consequence</type:str></code:argument><model:par>A</model:par></tpl:block-element></tpl:hazard-statement></x:expect>
+    </x:scenario>
+    <x:scenario label="note">
+      <x:context mode="ast"><note class="- topic/note " type="warning"><p class="- topic/p ">A</p></note></x:context>
+      <x:expect label="ast"><tpl:note><code:argument name="type"><type:str>warning</type:str></code:argument><code:argument name="label"><type:content>Warning</type:content></code:argument><model:par>A</model:par></tpl:note></x:expect>
+    </x:scenario>
+    <x:scenario label="note without type">
+      <x:context mode="ast"><note class="- topic/note "><p class="- topic/p ">A</p></note></x:context>
+      <x:expect label="ast"><tpl:note><code:argument name="type"><type:str>note</type:str></code:argument><code:argument name="label"><type:content>Note</type:content></code:argument><model:par>A</model:par></tpl:note></x:expect>
+    </x:scenario>
+    <x:scenario label="note with other type">
+      <x:context mode="ast"><note class="- topic/note " type="other" othertype="Custom"><p class="- topic/p ">A</p></note></x:context>
+      <x:expect label="ast"><tpl:note><code:argument name="type"><type:str>other</type:str></code:argument><code:argument name="label"><type:content>Custom</type:content></code:argument><model:par>A</model:par></tpl:note></x:expect>
+    </x:scenario>
+    <x:scenario label="codeblock">
+      <x:context mode="ast"><codeblock class="+ topic/pre pr-d/codeblock " outputclass="language-java">&#xA;a&#xA;  <b class="+ topic/ph hi-d/b ">b</b>&#xA;</codeblock></x:context>
+      <x:expect label="ast"><tpl:code-block><code:argument><type:str>codeblock</type:str></code:argument><code:argument><type:str>a
+  b</type:str></code:argument><code:argument name="lang"><type:str>java</type:str></code:argument></tpl:code-block></x:expect>
+    </x:scenario>
+    <x:scenario label="lines">
+      <x:context mode="ast"><lines class="- topic/lines ">&#xA;A&#xA;B&#xA;</lines></x:context>
+      <x:expect label="ast"><model:par>A<text:linebreak/>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="lq">
+      <x:context mode="ast"><lq class="- topic/lq "><p class="- topic/p ">A</p></lq></x:context>
+      <x:expect label="ast"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><model:par>A</model:par></model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="q">
+      <x:context mode="ast"><q class="- topic/q ">A</q></x:context>
+      <x:expect label="ast"><model:quote>A</model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="sl">
+      <x:context mode="ast"><sl class="- topic/sl "><sli class="- topic/sli "><p class="- topic/p ">A</p></sli></sl></x:context>
+      <x:expect label="ast"><model:list><code:argument name="marker"><type:none/></code:argument><code:argument name="body-indent"><type:length>0pt</type:length></code:argument><model:list.item><model:par>A</model:par></model:list.item></model:list></x:expect>
+    </x:scenario>
+    <x:scenario label="boolean">
+      <x:context mode="ast"><boolean class="- topic/boolean " state="yes"/></x:context>
+      <x:expect label="ast">boolean: yes</x:expect>
+    </x:scenario>
+    <x:scenario label="lq with a source">
+      <x:context mode="ast"><lq class="- topic/lq " reftitle="B" href="http://example.com/" scope="external"><p class="- topic/p ">A</p></lq></x:context>
+      <x:expect label="ast"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="attribution"><type:content><model:link><code:argument><type:str>http://example.com/</type:str></code:argument>B</model:link></type:content></code:argument><model:par>A</model:par></model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with a source that is not in the output">
+      <x:context mode="ast"><lq class="- topic/lq " reftitle="B" href="#x"><p class="- topic/p ">A</p></lq></x:context>
+      <x:expect label="ast"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="attribution"><type:content>B</type:content></code:argument><model:par>A</model:par></model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with longquoteref">
+      <x:context mode="ast"><lq class="- topic/lq "><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="http://example.com/" scope="external"/></p></lq></x:context>
+      <x:expect label="link to the source"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="attribution"><type:content><model:link><code:argument><type:str>http://example.com/</type:str></code:argument></model:link></type:content></code:argument><model:par>A</model:par></model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with longquoteref and title of the source">
+      <x:context mode="ast"><lq class="- topic/lq " reftitle="B"><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="http://example.com/" scope="external"/></p></lq></x:context>
+      <x:expect label="title has a link"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="attribution"><type:content><model:link><code:argument><type:str>http://example.com/</type:str></code:argument>B</model:link></type:content></code:argument><model:par>A</model:par></model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with longquoteref to a topic">
+      <x:context mode="ast" select="//lq"><topic class="- topic/topic " id="t"><title class="- topic/title ">T</title><body class="- topic/body "><lq class="- topic/lq "><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="#t"/></p></lq></body></topic></x:context>
+      <x:expect label="link, which gets the title of the topic later"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="attribution"><type:content><model:link><code:argument><type:label>t</type:label></code:argument></model:link></type:content></code:argument><model:par>A</model:par></model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="lq with longquoteref that is not in the output">
+      <x:context mode="ast"><lq class="- topic/lq "><p class="- topic/p ">A<longquoteref class="- topic/longquoteref " href="#x"/></p></lq></x:context>
+      <x:expect label="no source"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><model:par>A</model:par></model:quote></x:expect>
+    </x:scenario>
+    <x:scenario label="object on the web">
+      <x:context mode="ast"><object class="- topic/object " data="http://example.com/a.mp4"><desc class="- topic/desc ">A <b class="+ topic/ph hi-d/b ">b</b></desc><param class="- topic/param " name="c" value="d"/></object></x:context>
+      <x:expect label="description with a link"><model:link><code:argument><type:str>http://example.com/a.mp4</type:str></code:argument>A <model:strong>b</model:strong></model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="object on the web without description">
+      <x:context mode="ast"><object class="- topic/object " data="http://example.com/a.mp4"/></x:context>
+      <x:expect label="link"><model:link><code:argument><type:str>http://example.com/a.mp4</type:str></code:argument></model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="object in a local file">
+      <x:context mode="ast"><object class="- topic/object " data="a.mp4"><desc class="- topic/desc ">A</desc></object></x:context>
+      <x:expect label="description">A</x:expect>
+    </x:scenario>
+    <x:scenario label="troubleshooting">
+      <x:context mode="ast"><troublebody class="- topic/body troubleshooting/troublebody " xml:lang="en-US"><condition class="- topic/section troubleshooting/condition "><p class="- topic/p ">A</p></condition><troubleSolution class="- topic/bodydiv troubleshooting/troubleSolution "><cause class="- topic/section troubleshooting/cause "><p class="- topic/p ">B</p></cause><remedy class="- topic/section troubleshooting/remedy "><responsibleParty class="- topic/p troubleshooting/responsibleParty ">C</responsibleParty></remedy></troubleSolution></troublebody></x:context>
+      <x:expect label="labels"><tpl:section-title><code:argument><type:str>section</type:str></code:argument><code:argument name="level"><type:int>1</type:int></code:argument>Condition</tpl:section-title><model:par>A</model:par><tpl:section-title><code:argument><type:str>section</type:str></code:argument><code:argument name="level"><type:int>1</type:int></code:argument>Cause</tpl:section-title><model:par>B</model:par><tpl:section-title><code:argument><type:str>section</type:str></code:argument><code:argument name="level"><type:int>1</type:int></code:argument>Remedy</tpl:section-title><model:par><model:strong>Responsible party:</model:strong> C</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="troubleshooting part with a title">
+      <x:context mode="ast"><remedy class="- topic/section troubleshooting/remedy " xml:lang="en"><title class="- topic/title ">A</title><p class="- topic/p ">B</p></remedy></x:context>
+      <x:expect label="only the title"><tpl:section-title><code:argument><type:str>section</type:str></code:argument><code:argument name="level"><type:int>1</type:int></code:argument>A</tpl:section-title><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="troubleshooting in a language without translations">
+      <x:context mode="ast"><remedy class="- topic/section troubleshooting/remedy " xml:lang="xx"><responsibleParty class="- topic/p troubleshooting/responsibleParty ">A</responsibleParty></remedy></x:context>
+      <x:expect label="no labels"><model:par>A</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="list without content">
+      <x:context mode="ast"><ol class="- topic/ol taskreq-d/safety "><li class="- topic/li taskreq-d/nosafety "/></ol></x:context>
+      <x:expect label="ast"></x:expect>
+    </x:scenario>
+    <x:scenario label="single step">
+      <x:context mode="ast"><steps class="- topic/ol task/steps "><step class="- topic/li task/step "><cmd class="- topic/ph task/cmd ">A</cmd></step></steps></x:context>
+      <x:expect label="ast"><model:par>A</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="figgroup">
+      <x:context mode="ast"><figgroup class="- topic/figgroup "><title class="- topic/title ">A</title><p class="- topic/p ">B</p></figgroup></x:context>
+      <x:expect label="ast"><model:par><model:strong>A</model:strong></model:par><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="section with spectitle">
+      <x:context mode="ast"><section class="- topic/section " spectitle="A"><p class="- topic/p ">B</p></section></x:context>
+      <x:expect label="ast"><tpl:section-title><code:argument><type:str>section</type:str></code:argument><code:argument name="level"><type:int>1</type:int></code:argument>A</tpl:section-title><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="properties with missing cells">
+      <x:context mode="ast"><properties class="- topic/simpletable reference/properties "><property class="- topic/strow reference/property "><proptype class="- topic/stentry reference/proptype "><p class="- topic/p ">A</p></proptype><propvalue class="- topic/stentry reference/propvalue "><p class="- topic/p ">B</p></propvalue></property><property class="- topic/strow reference/property "><propvalue class="- topic/stentry reference/propvalue "><p class="- topic/p ">C</p></propvalue></property></properties></x:context>
+      <x:expect label="ast"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:auto/><type:auto/></type:array></code:argument><model:table.cell break="true"><model:par>A</model:par></model:table.cell><model:table.cell><model:par>B</model:par></model:table.cell><model:table.cell break="true"/><model:table.cell><model:par>C</model:par></model:table.cell></tpl:dita-table></x:expect>
+    </x:scenario>
+    <x:scenario label="choice table without a header">
+      <x:context mode="ast"><choicetable class="- topic/simpletable task/choicetable " keycol="1"><chrow class="- topic/strow task/chrow "><choption class="- topic/stentry task/choption ">A</choption><chdesc class="- topic/stentry task/chdesc ">B</chdesc></chrow></choicetable></x:context>
+      <x:expect label="ast"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:auto/><type:auto/></type:array></code:argument><code:argument name="header-rows" break="true"><type:int>1</type:int></code:argument><model:table.header break="true"><model:table.cell break="true"><code:argument><tpl:header-cell>Option</tpl:header-cell></code:argument></model:table.cell><model:table.cell><code:argument><tpl:header-cell>Description</tpl:header-cell></code:argument></model:table.cell></model:table.header><model:table.cell break="true"><code:argument><tpl:header-cell>A</tpl:header-cell></code:argument></model:table.cell><model:table.cell>B</model:table.cell></tpl:dita-table></x:expect>
+    </x:scenario>
+    <x:scenario label="image map">
+      <x:context mode="ast"><imagemap class="+ topic/fig ut-d/imagemap "><image class="- topic/image " href="a.svg"/><area class="+ topic/figgroup ut-d/area "><coords class="+ topic/ph ut-d/coords ">0,0,1,1</coords><xref class="- topic/xref " href="http://example.com/" scope="external">A</xref></area></imagemap></x:context>
+      <x:expect label="ast"><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image><model:enum><model:enum.item><model:par><model:link><code:argument><type:str>http://example.com/</type:str></code:argument>A</model:link></model:par></model:enum.item></model:enum></x:expect>
+    </x:scenario>
+    <x:scenario label="syntax diagram">
+      <x:context mode="ast"><syntaxdiagram class="+ topic/fig pr-d/syntaxdiagram "><title class="- topic/title ">D</title><groupseq class="+ topic/figgroup pr-d/groupseq "><kwd class="+ topic/keyword pr-d/kwd ">a</kwd><groupchoice class="+ topic/figgroup pr-d/groupchoice " importance="optional"><kwd class="+ topic/keyword pr-d/kwd ">b</kwd><kwd class="+ topic/keyword pr-d/kwd " importance="default">c</kwd></groupchoice><var class="+ topic/ph pr-d/var ">v</var></groupseq></syntaxdiagram></x:context>
+      <x:expect label="ast"><model:par><model:strong>D</model:strong></model:par><model:par><tpl:inline-element><code:argument><type:str>kwd</type:str></code:argument><text:raw>a</text:raw></tpl:inline-element> [{<tpl:inline-element><code:argument><type:str>kwd</type:str></code:argument><text:raw>b</text:raw></tpl:inline-element> | <text:underline><tpl:inline-element><code:argument><type:str>kwd</type:str></code:argument><text:raw>c</text:raw></tpl:inline-element></text:underline>}] <tpl:inline-element><code:argument><type:str>var</type:str></code:argument>v</tpl:inline-element></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="abbreviated form">
+      <x:context mode="ast" select="/map/p"><map class="- map/map "><p class="- topic/p "><abbreviated-form class="+ topic/term abbrev-d/abbreviated-form " keyref="g" href="#g"/> and <abbreviated-form class="+ topic/term abbrev-d/abbreviated-form " keyref="g" href="#g"/></p><gloss class="- topic/topic concept/concept glossentry/glossentry " id="g"><glossterm class="- topic/title concept/title glossentry/glossterm ">Term</glossterm><glossBody class="- topic/body concept/conbody glossentry/glossBody "><glossSurfaceForm class="- topic/p glossentry/glossSurfaceForm ">Term (T)</glossSurfaceForm><glossAlt class="- topic/section glossentry/glossAlt "><glossAcronym class="- topic/title glossentry/glossAcronym ">T</glossAcronym></glossAlt></glossBody></gloss></map></x:context>
+      <x:expect label="ast"><model:par><model:link><code:argument><type:label>g</type:label></code:argument><tpl:inline-element><code:argument><type:str>term</type:str></code:argument>Term (T)</tpl:inline-element></model:link> and <model:link><code:argument><type:label>g</type:label></code:argument><tpl:inline-element><code:argument><type:str>term</type:str></code:argument>T</tpl:inline-element></model:link></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="key on a term">
+      <x:context mode="ast"><term class="- topic/term " keyref="k" href="http://example.com/" scope="external">A</term></x:context>
+      <x:expect label="ast"><model:link><code:argument><type:str>http://example.com/</type:str></code:argument><tpl:inline-element><code:argument><type:str>term</type:str></code:argument>A</tpl:inline-element></model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="link from a key that DITA-OT has resolved">
+      <x:context mode="ast"><term class="- topic/term " dita-ot:orig-keyref="k" xmlns:dita-ot="http://dita-ot.sourceforge.net/ns/201007/dita-ot" href="http://example.com/" scope="external">A</term></x:context>
+      <x:expect label="ast"><model:link><code:argument><type:str>http://example.com/</type:str></code:argument><tpl:inline-element><code:argument><type:str>term</type:str></code:argument>A</tpl:inline-element></model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="markup names">
+      <x:context mode="ast"><p class="- topic/p "><textentity class="+ topic/keyword markup-d/markupname xml-d/textentity ">a</textentity><numcharref class="+ topic/keyword markup-d/markupname xml-d/numcharref ">10</numcharref></p></x:context>
+      <x:expect label="ast"><model:par><tpl:inline-element><code:argument><type:str>textentity</type:str></code:argument><text:raw>&amp;a;</text:raw></tpl:inline-element><tpl:inline-element><code:argument><type:str>numcharref</type:str></code:argument><text:raw>&amp;#10;</text:raw></tpl:inline-element></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="titled list of links">
+      <x:context mode="ast"><related-links class="- topic/related-links "><linklist class="- topic/linklist "><title class="- topic/title ">A</title><desc class="- topic/desc ">B</desc><link class="- topic/link " href="http://example.com/" scope="external"><linktext class="- topic/linktext ">C</linktext><desc class="- topic/desc ">D</desc></link><linkinfo class="- topic/linkinfo ">E</linkinfo></linklist></related-links></x:context>
+      <x:expect label="ast"><model:par><model:strong>A</model:strong></model:par><model:par>B</model:par><model:list><model:list.item><model:par><model:link><code:argument><type:str>http://example.com/</type:str></code:argument>C</model:link></model:par><model:par>D</model:par></model:list.item></model:list><model:par>E</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="svgref">
+      <x:context mode="ast"><svg-container class="+ topic/foreign svg-d/svg-container "><svgref class="+ topic/xref svg-d/svgref " href="a.svg"/></svg-container></x:context>
+      <x:expect label="ast"><tpl:inline-image><code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image></code:argument></tpl:inline-image></x:expect>
+    </x:scenario>
+    <x:scenario label="step with importance">
+      <x:context mode="ast"><step class="+ topic/li task/step " importance="optional"><cmd class="+ topic/ph task/cmd ">A</cmd></step></x:context>
+      <x:expect label="ast"><model:list.item><model:par><model:strong>Optional:</model:strong> A</model:par></model:list.item></x:expect>
+    </x:scenario>
+    <x:scenario label="substep with importance">
+      <x:context mode="ast"><substep class="- topic/li task/substep " importance="optional"><cmd class="- topic/ph task/cmd ">A</cmd></substep><substep class="- topic/li task/substep " importance="required"><cmd class="- topic/ph task/cmd ">B</cmd></substep></x:context>
+      <x:expect label="ast"><model:list.item><model:par><model:strong>Optional:</model:strong> A</model:par></model:list.item><model:list.item><model:par><model:strong>Required:</model:strong> B</model:par></model:list.item></x:expect>
+    </x:scenario>
+    <x:scenario label="stepsection divides steps">
+      <x:context mode="ast"><steps class="+ topic/ol task/steps "><step class="+ topic/li task/step "><cmd class="+ topic/ph task/cmd ">A</cmd></step><stepsection class="+ topic/li task/stepsection "><p class="- topic/p ">S</p></stepsection><step class="+ topic/li task/step "><cmd class="+ topic/ph task/cmd ">B</cmd></step></steps></x:context>
+      <x:expect label="ast"><model:enum><model:enum.item><model:par>A</model:par></model:enum.item></model:enum><model:par>S</model:par><model:enum><model:enum.item><code:argument><type:int>2</type:int></code:argument><model:par>B</model:par></model:enum.item></model:enum></x:expect>
+    </x:scenario>
+    <x:scenario label="dlentry with many dt and dd">
+      <x:context mode="ast"><dlentry class="- topic/dlentry "><dt class="- topic/dt ">A</dt><dt class="- topic/dt ">B</dt><dd class="- topic/dd "><p class="- topic/p ">C</p></dd><dd class="- topic/dd "><p class="- topic/p ">D</p></dd></dlentry></x:context>
+      <x:expect label="ast"><model:terms.item><code:argument name="term"><type:content>A, B</type:content></code:argument><model:par>C</model:par><model:par>D</model:par></model:terms.item></x:expect>
+    </x:scenario>
+    <x:scenario label="fn">
+      <x:context mode="ast"><fn class="- topic/fn "><p class="- topic/p ">A</p></fn></x:context>
+      <x:expect label="ast"><model:footnote><model:par>A</model:par></model:footnote></x:expect>
+    </x:scenario>
+    <x:scenario label="footnote reference">
+      <x:context mode="ast"><p class="- topic/p "><fn class="- topic/fn " id="f"><p class="- topic/p ">A</p></fn><xref class="- topic/xref " type="fn" href="#t/f">1</xref></p></x:context>
+      <x:expect label="ast"><model:par><model:footnote><model:par>A</model:par></model:footnote></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="block image">
+      <x:context mode="ast"><image class="- topic/image " href="a.svg" placement="break" align="center" width="2in" height="10"><alt class="- topic/alt ">Alt</alt></image></x:context>
+      <x:expect label="ast"><layout:align><code:argument><code:variable name="center"/></code:argument><code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument><code:argument name="width"><type:length>2in</type:length></code:argument><code:argument name="height"><type:length>7.5pt</type:length></code:argument><code:argument name="fit"><type:str>stretch</type:str></code:argument><code:argument name="alt"><type:str>Alt</type:str></code:argument></tpl:dita-image></code:argument></layout:align></x:expect>
+    </x:scenario>
+    <x:scenario label="image with scale">
+      <x:context mode="ast"><image class="- topic/image " href="a.png" scale="50"></image></x:context>
+      <x:expect label="ast"><tpl:inline-image><code:argument name="sized"><type:bool>true</type:bool></code:argument><code:argument><layout:scale><code:argument><type:ratio>50%</type:ratio></code:argument><code:argument name="reflow"><type:bool>true</type:bool></code:argument><code:argument><tpl:dita-image><code:argument><type:str>a.png</type:str></code:argument></tpl:dita-image></code:argument></layout:scale></code:argument></tpl:inline-image></x:expect>
+    </x:scenario>
+    <x:scenario label="image in unsupported format">
+      <x:context mode="ast"><image class="- topic/image " href="a.tiff"><alt class="- topic/alt ">Alt</alt></image></x:context>
+      <x:expect label="ast">Alt</x:expect>
+    </x:scenario>
+    <x:scenario label="image in fig is a block">
+      <x:context mode="ast"><fig class="- topic/fig "><p class="- topic/p "><image class="- topic/image " href="a.svg"></image></p></fig></x:context>
+      <x:expect label="ast"><model:figure><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image></model:figure></x:expect>
+    </x:scenario>
+    <x:scenario label="fig with description">
+      <x:context mode="ast"><fig class="- topic/fig "><desc class="- topic/desc ">A</desc><p class="- topic/p "><image class="- topic/image " href="a.svg"/></p></fig></x:context>
+      <x:expect label="ast"><model:figure><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image><model:par>A</model:par></model:figure></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to topic">
+      <x:context mode="ast"><xref class="- topic/xref " href="#t">A</xref></x:context>
+      <x:expect label="ast"><model:link><code:argument><type:label>t</type:label></code:argument>A</model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to element">
+      <x:context mode="ast"><xref class="- topic/xref " href="#t/t_e">A</xref></x:context>
+      <x:expect label="ast"><model:link><code:argument><type:label>t_e</type:label></code:argument>A</model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to figure with generated text">
+      <x:context mode="ast"><xref class="- topic/xref " href="#t/f" type="fig"><?ditaot gentext?>Figure 1</xref></x:context>
+      <x:expect label="ast"><model:ref><code:argument><type:label>f</type:label></code:argument>Figure 1</model:ref><tpl:page-reference><code:argument><type:label>f</type:label></code:argument></tpl:page-reference></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to figure with own text">
+      <x:context mode="ast"><xref class="- topic/xref " href="#t/f" type="fig"><?ditaot usertext?>A</xref></x:context>
+      <x:expect label="ast"><model:link><code:argument><type:label>f</type:label></code:argument>A</model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="external xref">
+      <x:context mode="ast"><xref class="- topic/xref " href="https://example.com/" scope="external">A</xref></x:context>
+      <x:expect label="ast"><model:link><code:argument><type:str>https://example.com/</type:str></code:argument>A</model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="external xref with URL as text">
+      <x:context mode="ast"><xref class="- topic/xref " href="https://example.com/" scope="external">https://example.com/</xref></x:context>
+      <x:expect label="ast"><model:link><code:argument><type:str>https://example.com/</type:str></code:argument></model:link></x:expect>
+    </x:scenario>
+    <x:scenario label="xref to a file that is not in output">
+      <x:context mode="ast"><xref class="- topic/xref " href="other.dita">A</xref></x:context>
+      <x:expect label="ast">A</x:expect>
+    </x:scenario>
+    <x:scenario label="related links">
+      <x:context mode="ast"><related-links class="- topic/related-links "><link class="- topic/link " href="#p" role="parent"></link><link class="- topic/link " href="https://example.com/" scope="external" role="friend"><linktext class="- topic/linktext ">A</linktext></link></related-links></x:context>
+      <x:expect label="ast"><model:par><model:strong>Related information</model:strong></model:par><model:list><model:list.item><model:par><model:link><code:argument><type:str>https://example.com/</type:str></code:argument>A</model:link></model:par></model:list.item></model:list></x:expect>
+    </x:scenario>
+    <x:scenario label="related link to a topic that is not in output">
+      <x:context mode="ast"><related-links class="- topic/related-links "><link class="- topic/link " href="#t"/></related-links></x:context>
+      <x:expect label="ast" select="()"/>
+    </x:scenario>
+    <x:scenario label="related link to a missing file without text">
+      <x:context mode="ast"><related-links class="- topic/related-links "><link class="- topic/link " href="missing.dita"/></related-links></x:context>
+      <x:expect label="ast" select="()"/>
+    </x:scenario>
+    <x:scenario label="related link to a topic that is only in the map">
+      <x:context mode="ast" select="/map/related-links"><map><topicref class="- map/topicref " id="t"/><related-links class="- topic/related-links "><link class="- topic/link " href="#t"/></related-links></map></x:context>
+      <x:expect label="ast" select="()"/>
+    </x:scenario>
+    <x:scenario label="codeph">
+      <x:context mode="ast"><codeph class="+ topic/ph pr-d/codeph ">a_b</codeph></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>codeph</type:str></code:argument><text:raw>a_b</text:raw></tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="filepath">
+      <x:context mode="ast"><filepath class="+ topic/ph sw-d/filepath ">/a</filepath></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>filepath</type:str></code:argument><text:raw>/a</text:raw></tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="xmlelement">
+      <x:context mode="ast"><xmlelement class="+ topic/keyword markup-d/markupname xml-d/xmlelement ">p</xmlelement></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>xmlelement</type:str></code:argument><text:raw>&lt;p&gt;</text:raw></tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="menucascade">
+      <x:context mode="ast"><menucascade class="+ topic/ph ui-d/menucascade "><uicontrol class="+ topic/ph ui-d/uicontrol ">A</uicontrol><uicontrol class="+ topic/ph ui-d/uicontrol ">B</uicontrol></menucascade></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>uicontrol</type:str></code:argument>A</tpl:inline-element><tpl:menu-separator/><tpl:inline-element><code:argument><type:str>uicontrol</type:str></code:argument>B</tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="wintitle">
+      <x:context mode="ast"><wintitle class="+ topic/keyword ui-d/wintitle ">A</wintitle></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>wintitle</type:str></code:argument>A</tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="u">
+      <x:context mode="ast"><u class="+ topic/ph hi-d/u ">A</u></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>u</type:str></code:argument>A</tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="line-through">
+      <x:context mode="ast"><line-through class="+ topic/ph hi-d/line-through ">A</line-through></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>line-through</type:str></code:argument>A</tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="term">
+      <x:context mode="ast"><term class="- topic/term ">A</term></x:context>
+      <x:expect label="ast"><tpl:inline-element><code:argument><type:str>term</type:str></code:argument>A</tpl:inline-element></x:expect>
+    </x:scenario>
+    <x:scenario label="indexterm">
+      <x:context mode="ast"><p class="- topic/p ">A<indexterm class="- topic/indexterm ">B</indexterm></p></x:context>
+      <x:expect label="ast"><model:par>A</model:par></x:expect>
+    </x:scenario>
+  </x:scenario>
+  <x:scenario label="Link target">
+    <x:scenario label="inline">
+      <x:context mode="ast" select="/body/*[1]"><body><b class="+ topic/ph hi-d/b " id="a">B</b><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="ast"><introspection:metadata label="a"><code:argument><type:none/></code:argument></introspection:metadata><model:strong>B</model:strong></x:expect>
+    </x:scenario>
+    <x:scenario label="list">
+      <x:context mode="ast" select="/body/*[1]"><body><ul class="- topic/ul " id="a"><li class="- topic/li "><p class="- topic/p ">B</p></li></ul><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="ast"><introspection:metadata label="a"><code:argument><type:none/></code:argument></introspection:metadata><model:list><model:list.item><model:par>B</model:par></model:list.item></model:list></x:expect>
+    </x:scenario>
+    <x:scenario label="section without title">
+      <x:context mode="ast" select="/body/*[1]"><body><section class="- topic/section " id="a"><p class="- topic/p ">B</p></section><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="ast"><introspection:metadata label="a"><code:argument><type:none/></code:argument></introspection:metadata><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="dt">
+      <x:context mode="ast" select="/body/*[1]"><body><dlentry class="- topic/dlentry "><dt class="- topic/dt " id="a">B</dt><dd class="- topic/dd "><p class="- topic/p ">C</p></dd></dlentry><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="ast"><model:terms.item><code:argument name="term"><type:content><introspection:metadata label="a"><code:argument><type:none/></code:argument></introspection:metadata>B</type:content></code:argument><model:par>C</model:par></model:terms.item></x:expect>
+    </x:scenario>
+    <x:scenario label="row">
+      <x:context mode="ast" select="/body/*[1]"><body><strow class="- topic/strow " id="a"><stentry class="- topic/stentry ">B</stentry><stentry class="- topic/stentry ">C</stentry></strow><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="ast"><model:table.cell break="true" label="a">B</model:table.cell><model:table.cell>C</model:table.cell></x:expect>
+    </x:scenario>
+    <x:scenario label="element that has its own label">
+      <x:context mode="ast" select="/body/*[1]"><body><p class="- topic/p " id="a">B</p><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="ast"><model:par label="a">B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="inline in title, which is repeated in the table of contents">
+      <x:context mode="ast" select="/body/*[1]"><body><title class="- topic/title "><b class="+ topic/ph hi-d/b " id="a">B</b></title><xref class="- topic/xref " href="#t/a">X</xref></body></x:context>
+      <x:expect label="ast"><model:strong>B</model:strong></x:expect>
+    </x:scenario>
+  </x:scenario>
+  <x:scenario label="Index">
+    <x:scenario label="nested term">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p ">B<oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:par>B<introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>cheese:goat:</type:str></type:pair></type:dictionary></code:argument></introspection:metadata></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="see has no page">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p ">B<oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry></p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="see also has a page">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p ">B<oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry></p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:par>B<introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>milk:</type:str></type:pair></type:dictionary></code:argument></introspection:metadata></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="range">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p "><oi:index.entry value="a" start-range="true"><oi:formatted-value>a</oi:formatted-value><oi:refID value="r"/></oi:index.entry>B<oi:index.entry value="" end-range="true"><oi:formatted-value></oi:formatted-value><oi:refID value="r"/></oi:index.entry></p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:par><introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>r</type:str></type:pair><type:pair key="range"><type:str>start</type:str></type:pair></type:dictionary></code:argument></introspection:metadata>B<introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>r</type:str></type:pair><type:pair key="range"><type:str>end</type:str></type:pair></type:dictionary></code:argument></introspection:metadata></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="title and prolog, moved after the heading, because a title is repeated in the table of contents">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A<oi:index.entry value="x"><oi:formatted-value>x</oi:formatted-value><oi:refID value="x:"/></oi:index.entry></title><prolog class="- topic/prolog "><oi:index.entry value="y"><oi:formatted-value>y</oi:formatted-value><oi:refID value="y:"/></oi:index.entry></prolog><body class="- topic/body "><p class="- topic/p ">B</p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>x:</type:str></type:pair></type:dictionary></code:argument></introspection:metadata><introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>y:</type:str></type:pair></type:dictionary></code:argument></introspection:metadata><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="code">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><pre class="- topic/pre ">B<oi:index.entry value="x"><oi:formatted-value>x</oi:formatted-value><oi:refID value="x:"/></oi:index.entry></pre></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>x:</type:str></type:pair></type:dictionary></code:argument></introspection:metadata><tpl:code-block><code:argument><type:str>pre</type:str></code:argument><code:argument><type:str>B</type:str></code:argument></tpl:code-block></x:expect>
+    </x:scenario>
+    <x:scenario label="paragraph with only a term">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p "><oi:index.entry value="x"><oi:formatted-value>x</oi:formatted-value><oi:refID value="x:"/></oi:index.entry></p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>x:</type:str></type:pair></type:dictionary></code:argument></introspection:metadata></x:expect>
+    </x:scenario>
+    <x:scenario label="link text">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p "><xref class="- topic/xref " href="#t"><?ditaot gentext?>A<oi:index.entry value="x"><oi:formatted-value>x</oi:formatted-value><oi:refID value="x:"/></oi:index.entry></xref></p></body></topic><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:par><model:link><code:argument><type:label>t</type:label></code:argument>A</model:link><tpl:page-reference><code:argument><type:label>t</type:label></code:argument></tpl:page-reference></model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="bookmap without an index list">
+      <x:context mode="ast" select="/map/topic"><map class="- map/map bookmap/bookmap "><topic class="- topic/topic " id="t"><title class="- topic/title ">A</title><body class="- topic/body "><p class="- topic/p ">B<oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></p></body></topic><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast"><model:heading label="t"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading><model:par>B</model:par></x:expect>
+    </x:scenario>
+    <x:scenario label="index list">
+      <x:context mode="ast" select="/map/*[1]"><map class="- map/map bookmap/bookmap "><ph:indexlist/><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="ast" test="$x:result/self::tpl:index-list/code:argument[@name = 'title']/string(), $x:result//type:pair[@key = 'label']/string()" select="'Index', 'C', 'D'"/>
+      <x:expect label="keys" test="$x:result//type:pair[@key = 'keys']/string()" select="'cheese:', 'cheese:goat:', 'dairy:', 'milk:', 'wool:'"/>
+      <x:expect label="see" test="$x:result//type:dictionary[type:pair[@key = 'keys'] = 'dairy:']/type:pair[@key = 'see']//type:pair[@key = 'id']/type:str/string()" select="$x:result//type:dictionary[type:pair[@key = 'keys'] = 'cheese:']/type:pair[@key = 'id']/string()"/>
+      <x:expect label="see also" test="$x:result//type:pair[@key = 'see-also']//type:pair/string()" select="'cheese, goat', $x:result//type:dictionary[type:pair[@key = 'keys'] = 'cheese:goat:']/type:pair[@key = 'id']/string()"/>
+      <x:expect label="see a term that is not in the index" test="exists($x:result//type:dictionary[type:pair[@key = 'keys'] = 'wool:']/type:pair[@key = 'see']//type:pair[@key = 'id']/type:none)"/>
+    </x:scenario>
+    <x:scenario label="map">
+      <x:context mode="ast" select="/map"><map class="- map/map "><oi:index.groups><oi:index.group><oi:label>C</oi:label><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:index.group><oi:index.group><oi:label>D</oi:label><oi:index.entry value="dairy" no-page="true"><oi:formatted-value>dairy</oi:formatted-value><oi:refID value="dairy:"/><oi:see-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/></oi:index.entry></oi:see-childs></oi:index.entry><oi:index.entry value="milk"><oi:formatted-value>milk</oi:formatted-value><oi:refID value="milk:"/><oi:see-also-childs><oi:index.entry value="cheese"><oi:formatted-value>cheese</oi:formatted-value><oi:refID value="cheese:"/><oi:index.entry value="goat"><oi:formatted-value>goat</oi:formatted-value><oi:refID value="cheese:goat:"/></oi:index.entry></oi:index.entry></oi:see-also-childs></oi:index.entry><oi:index.entry value="wool"><oi:formatted-value>wool</oi:formatted-value><oi:refID value="wool:"/><oi:see-childs><oi:index.entry value="yarn"><oi:formatted-value>yarn</oi:formatted-value><oi:refID value="yarn:"/></oi:index.entry></oi:see-childs></oi:index.entry></oi:index.group></oi:index.groups></map></x:context>
+      <x:expect label="has an index at the end" test="exists($x:result/self::tpl:index-list)"/>
+    </x:scenario>
+  </x:scenario>
+
+</x:description>
