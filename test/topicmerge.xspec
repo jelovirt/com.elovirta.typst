@@ -34,6 +34,11 @@
     <x:expect label="index term" test="string($x:result) = 'a'"/>
   </x:scenario>
 
+  <x:scenario label="References and sort keys of an index term are kept">
+    <x:context><indexterm class="- topic/indexterm ">a<index-see class="+ topic/index-base indexing-d/index-see ">b</index-see><index-see-also class="+ topic/index-base indexing-d/index-see-also ">c</index-see-also><index-sort-as class="+ topic/index-base indexing-d/index-sort-as ">d</index-sort-as></indexterm></x:context>
+    <x:expect label="elements" test="$x:result/*/name()" select="'index-see', 'index-see-also', 'index-sort-as'"/>
+  </x:scenario>
+
   <x:scenario label="MathML is not changed">
     <x:context><foreign class="- topic/foreign "><math xmlns="http://www.w3.org/1998/Math/MathML"/></foreign></x:context>
     <x:expect label="foreign" test="exists($x:result/self::foreign/*:math) and empty($x:result//image)"/>
