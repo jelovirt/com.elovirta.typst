@@ -3,18 +3,23 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
                 xmlns:opentopic="http://www.idiominc.com/opentopic"
-                exclude-result-prefixes="xs typ opentopic"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:tpl="com.elovirta.typst.template"
+                exclude-result-prefixes="#all"
+                expand-text="yes"
                 version="3.0">
 
-  <xsl:import href="topic2model.xsl"/>
-  <xsl:import href="model2typ.xsl"/>
+  <xsl:import href="ast.xsl"/>
+  <xsl:import href="topic2ast.xsl"/>
+  <xsl:import href="complete.xsl"/>
+  <xsl:import href="ast2typ.xsl"/>
   <xsl:import href="utils.xsl"/>
 
   <xsl:output method="text"/>
 
   <xsl:template match="/">
-    <xsl:apply-templates select="*" mode="preamble"/>
-
     <xsl:variable name="flags" as="document-node()">
       <xsl:document>
         <xsl:apply-templates select="*" mode="flags"/>
@@ -25,17 +30,25 @@
         <xsl:apply-templates select="$flags/*" mode="flatten"/>
       </xsl:document>
     </xsl:variable>
-    <xsl:variable name="model" as="document-node()">
+    <xsl:variable name="ast" as="document-node()">
       <xsl:document>
-        <xsl:apply-templates select="$flatten" mode="model"/>
+        <model:document>
+          <xsl:apply-templates select="*" mode="preamble"/>
+          <xsl:apply-templates select="$flatten/*" mode="ast"/>
+        </model:document>
       </xsl:document>
     </xsl:variable>
-    <xsl:variable name="model-trimmed" as="document-node()">
+    <xsl:variable name="trimmed" as="document-node()">
       <xsl:document>
-        <xsl:apply-templates select="$model/*" mode="whitespace"/>
+        <xsl:apply-templates select="$ast/*" mode="whitespace"/>
       </xsl:document>
     </xsl:variable>
-    <xsl:apply-templates select="$model-trimmed/*"/>
+    <xsl:variable name="completed" as="document-node()">
+      <xsl:document>
+        <xsl:apply-templates select="$trimmed/*" mode="complete"/>
+      </xsl:document>
+    </xsl:variable>
+    <xsl:apply-templates select="$completed/*" mode="markup"/>
   </xsl:template>
 
   <!-- Get the names of the persons, or if there are none, of the organizations. Contact details are not a part of the name. -->
@@ -53,7 +66,7 @@
     <xsl:sequence select="$names ! normalize-space()[.]"/>
   </xsl:function>
 
-  <!-- Write the call to the document template -->
+  <!-- Write the statements that use the document template -->
   <xsl:mode name="preamble"/>
 
   <xsl:template match="*" mode="preamble">
@@ -70,36 +83,60 @@
     <xsl:variable name="language" select="tokenize((@xml:lang, 'en')[1], '[\-_]')" as="xs:string+"/>
     <xsl:variable name="region" select="$language[position() gt 1][matches(., '^[A-Za-z]{2}$')][1]" as="xs:string?"/>
 
-    <xsl:text>#import "template.typ": *&#xA;&#xA;</xsl:text>
-    <xsl:variable name="on-page" select="tokenize((typ:pdf-variable(., 'On the page', '|'), ' on page |')[1], '\|')" as="xs:string+"/>
-    <xsl:text>#let page-reference = page-reference.with(</xsl:text>
-    <xsl:value-of select="'before: ' || typ:string($on-page[1]) || ', after: ' || typ:string(string($on-page[2]))"/>
-    <xsl:text>)&#xA;&#xA;</xsl:text>
-    <xsl:text>#show: document-template.with(&#xA;</xsl:text>
-    <xsl:text>  template-theme: theme,&#xA;</xsl:text>
-    <xsl:text>  title: [</xsl:text>
-    <xsl:value-of select="typ:escape(normalize-space(typ:text($title)))"/>
-    <xsl:text>],&#xA;</xsl:text>
-    <xsl:if test="exists($subtitle)">
-      <xsl:text>  subtitle: [</xsl:text>
-      <xsl:value-of select="typ:escape(normalize-space(typ:text($subtitle)))"/>
-      <xsl:text>],&#xA;</xsl:text>
-    </xsl:if>
-    <xsl:if test="exists($authors)">
-      <xsl:text>  authors: (</xsl:text>
-      <xsl:value-of select="$authors ! (typ:string(.) || ', ')" separator=""/>
-      <xsl:text>),&#xA;</xsl:text>
-    </xsl:if>
-    <xsl:value-of select="'  lang: ' || typ:string(lower-case($language[1])) || ',&#xA;'"/>
-    <xsl:if test="exists($region)">
-      <xsl:value-of select="'  region: ' || typ:string(upper-case($region)) || ',&#xA;'"/>
-    </xsl:if>
     <xsl:variable name="is-bookmap" select="contains-token(@class, 'bookmap/bookmap')" as="xs:boolean"/>
-    <xsl:value-of select="'  bookmap: ' || $is-bookmap || ',&#xA;'"/>
-    <xsl:text>)&#xA;&#xA;</xsl:text>
+    <xsl:variable name="on-page" select="tokenize((typ:pdf-variable(., 'On the page', '|'), ' on page |')[1], '\|')" as="xs:string+"/>
+
+    <code:import source="template.typ"/>
+    <code:let name="page-reference">
+      <code:method name="with">
+        <code:variable name="page-reference"/>
+        <code:argument name="before">
+          <type:str>{$on-page[1]}</type:str>
+        </code:argument>
+        <code:argument name="after">
+          <type:str>{$on-page[2]}</type:str>
+        </code:argument>
+      </code:method>
+    </code:let>
+    <code:show>
+      <code:method name="with">
+        <code:variable name="document-template"/>
+        <code:argument name="template-theme" break="true">
+          <code:variable name="theme"/>
+        </code:argument>
+        <code:argument name="title" break="true">
+          <type:content>{normalize-space(typ:text($title))}</type:content>
+        </code:argument>
+        <xsl:if test="exists($subtitle)">
+          <code:argument name="subtitle" break="true">
+            <type:content>{normalize-space(typ:text($subtitle))}</type:content>
+          </code:argument>
+        </xsl:if>
+        <xsl:if test="exists($authors)">
+          <code:argument name="authors" break="true">
+            <type:array>
+              <xsl:for-each select="$authors">
+                <type:str>{.}</type:str>
+              </xsl:for-each>
+            </type:array>
+          </code:argument>
+        </xsl:if>
+        <code:argument name="lang" break="true">
+          <type:str>{lower-case($language[1])}</type:str>
+        </code:argument>
+        <xsl:if test="exists($region)">
+          <code:argument name="region" break="true">
+            <type:str>{upper-case($region)}</type:str>
+          </code:argument>
+        </xsl:if>
+        <code:argument name="bookmap" break="true">
+          <type:bool>{$is-bookmap}</type:bool>
+        </code:argument>
+      </code:method>
+    </code:show>
     <!-- A bookmap sets the position of the table of contents itself -->
     <xsl:if test="contains-token(@class, 'map/map') and not($is-bookmap)">
-      <xsl:text>#table-of-contents()&#xA;&#xA;</xsl:text>
+      <tpl:table-of-contents/>
     </xsl:if>
   </xsl:template>
 

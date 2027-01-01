@@ -2,11 +2,19 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
-                exclude-result-prefixes="xs typ"
+                xmlns:ast="com.elovirta.typst.ast"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:op="com.elovirta.typst.operator"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:layout="com.elovirta.typst.layout"
+                xmlns:tpl="com.elovirta.typst.template"
+                exclude-result-prefixes="#all"
+                expand-text="yes"
                 version="3.0"
-                default-mode="model">
+                default-mode="ast">
 
-  <xsl:mode name="model"/>
+  <xsl:mode name="ast"/>
 
   <!-- CALS table -->
 
@@ -16,14 +24,13 @@
         <xsl:call-template name="typ:index-markers">
           <xsl:with-param name="content" select="*[contains-token(@class, 'topic/title')]"/>
         </xsl:call-template>
-        <typ:figure kind="table">
-          <xsl:apply-templates select="@id"/>
-          <xsl:apply-templates select="*[contains-token(@class, 'topic/title')]"/>
-          <typ:content>
+        <xsl:call-template name="typ:figure">
+          <xsl:with-param name="kind" select="'table'"/>
+          <xsl:with-param name="body" as="node()*">
             <xsl:call-template name="typ:description"/>
             <xsl:apply-templates select="*[contains-token(@class, 'topic/tgroup')]"/>
-          </typ:content>
-        </typ:figure>
+          </xsl:with-param>
+        </xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
         <xsl:call-template name="typ:description"/>
@@ -35,31 +42,93 @@
   <xsl:template match="*[contains-token(@class, 'topic/tgroup')]">
     <xsl:variable name="colspecs" select="*[contains-token(@class, 'topic/colspec')]" as="element()*"/>
     <xsl:variable name="cols" select="if (@cols castable as xs:integer) then xs:integer(@cols) else count($colspecs)" as="xs:integer"/>
-    <typ:table>
-      <xsl:attribute name="columns" separator=" ">
-        <xsl:for-each select="1 to $cols">
-          <xsl:variable name="position" select="." as="xs:integer"/>
-          <xsl:sequence select="typ:column-width($colspecs[$position]/@colwidth)"/>
-        </xsl:for-each>
-      </xsl:attribute>
+    <tpl:dita-table>
       <xsl:if test="not(../*[contains-token(@class, 'topic/title')])">
         <xsl:apply-templates select="../@id"/>
       </xsl:if>
+      <xsl:call-template name="typ:table-arguments">
+        <xsl:with-param name="columns" select="for $i in 1 to $cols return typ:column-width($colspecs[$i]/@colwidth)"/>
+        <xsl:with-param name="header-rows" select="count(*[contains-token(@class, 'topic/thead')]/*)"/>
+        <xsl:with-param name="has-rules" select="typ:has-rules(.)"/>
+      </xsl:call-template>
       <xsl:for-each select="*[contains-token(@class, 'topic/thead')]">
-        <typ:header>
+        <model:table.header break="true">
           <xsl:apply-templates select="*"/>
-        </typ:header>
+        </model:table.header>
       </xsl:for-each>
-      <typ:body>
-        <xsl:apply-templates select="*[contains-token(@class, 'topic/tbody')]/*"/>
-      </typ:body>
-    </typ:table>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/tbody')]/*"/>
+    </tpl:dita-table>
   </xsl:template>
 
+  <!-- Write the arguments of a table, each on its own line. Cells set the rules if the template doesn't. -->
+  <xsl:template name="typ:table-arguments">
+    <xsl:param name="columns" as="element()*"/>
+    <xsl:param name="header-rows" as="xs:integer"/>
+    <xsl:param name="has-rules" as="xs:boolean"/>
+    <code:argument name="columns" break="true">
+      <type:array>
+        <xsl:sequence select="$columns"/>
+      </type:array>
+    </code:argument>
+    <xsl:if test="$header-rows gt 0">
+      <code:argument name="header-rows" break="true">
+        <type:int>{$header-rows}</type:int>
+      </code:argument>
+    </xsl:if>
+    <xsl:if test="$has-rules">
+      <code:argument name="stroke" break="true">
+        <type:none/>
+      </code:argument>
+    </xsl:if>
+  </xsl:template>
+
+  <!-- Test if a table sets its rules. A table that doesn't has the rules of the template. -->
+  <xsl:function name="typ:has-rules" as="xs:boolean">
+    <xsl:param name="tgroup" as="element()"/>
+    <xsl:sequence select="$tgroup/../@frame != 'all' or
+                          $tgroup/(.. | descendant-or-self::*[ancestor-or-self::*[contains-token(@class, 'topic/tgroup')][1] is $tgroup])
+                            /(@colsep, @rowsep) = '0'"/>
+  </xsl:function>
+
   <xsl:template match="*[contains-token(@class, 'topic/row')]">
-    <typ:row>
-      <xsl:apply-templates select="*[contains-token(@class, 'topic/entry')]"/>
-    </typ:row>
+    <xsl:call-template name="typ:row">
+      <xsl:with-param name="cells" as="element()*">
+        <xsl:apply-templates select="*[contains-token(@class, 'topic/entry')]"/>
+      </xsl:with-param>
+    </xsl:call-template>
+  </xsl:template>
+
+  <!-- Write the cells of a row, which starts on its own line. A Typst table has no elements for rows. -->
+  <xsl:template name="typ:row">
+    <xsl:param name="cells" as="element()*"/>
+    <xsl:for-each select="$cells">
+      <xsl:copy>
+        <xsl:if test="position() eq 1">
+          <xsl:attribute name="break" select="'true'"/>
+        </xsl:if>
+        <xsl:sequence select="@*, node()"/>
+      </xsl:copy>
+    </xsl:for-each>
+  </xsl:template>
+
+  <!-- Write the content of a cell. Typst ignores show rules for table.header in PDF output, so the template styles each header cell. -->
+  <xsl:template name="typ:cell-content">
+    <xsl:param name="is-header" as="xs:boolean"/>
+    <xsl:param name="content" as="node()*">
+      <xsl:apply-templates/>
+    </xsl:param>
+    <xsl:choose>
+      <xsl:when test="$is-header">
+        <code:argument>
+          <tpl:header-cell>
+            <xsl:sequence select="$content"/>
+          </tpl:header-cell>
+        </code:argument>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="$content"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template match="*[contains-token(@class, 'topic/entry')]">
@@ -71,55 +140,91 @@
                   select="$tgroup/*[contains-token(@class, 'topic/colspec')][@colname = (current()/@colname, current()/@namest)[1]][1]"/>
     <xsl:variable name="align" select="(@align, $colspec/@align, $tgroup/@align)[1]" as="xs:string?"/>
     <xsl:variable name="valign" select="(@valign, ../@valign, ../../@valign)[1]" as="xs:string?"/>
-    <xsl:variable name="alignment" as="xs:string*"
-                  select="$align[. = ('left', 'center', 'right')],
-                          if ($valign = 'middle') then 'horizon' else $valign[. = ('top', 'bottom')]"/>
-    <typ:cell>
-      <xsl:if test="exists($start) and $end gt $start">
-        <xsl:attribute name="colspan" select="$end - $start + 1"/>
+    <xsl:variable name="alignment" as="element(code:variable)*">
+      <xsl:for-each select="$align[. = ('left', 'center', 'right')],
+                            if ($valign = 'middle') then 'horizon' else $valign[. = ('top', 'bottom')]">
+        <code:variable name="{.}"/>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="colspan" select="if ($end gt $start) then $end - $start + 1 else 1" as="xs:integer"/>
+    <model:table.cell>
+      <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
+      <xsl:if test="$colspan gt 1">
+        <code:argument name="colspan">
+          <type:int>{$colspan}</type:int>
+        </code:argument>
       </xsl:if>
       <xsl:if test="@morerows castable as xs:integer and xs:integer(@morerows) gt 0">
-        <xsl:attribute name="rowspan" select="xs:integer(@morerows) + 1"/>
+        <code:argument name="rowspan">
+          <type:int>{xs:integer(@morerows) + 1}</type:int>
+        </code:argument>
       </xsl:if>
       <xsl:if test="exists($alignment)">
-        <xsl:attribute name="align" select="$alignment" separator=" + "/>
+        <code:argument name="align">
+          <xsl:choose>
+            <xsl:when test="count($alignment) gt 1">
+              <op:add>
+                <xsl:sequence select="$alignment"/>
+              </op:add>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:sequence select="$alignment"/>
+            </xsl:otherwise>
+          </xsl:choose>
+        </code:argument>
       </xsl:if>
-      <xsl:if test="@rotate = '1'">
-        <xsl:attribute name="rotate" select="'true'"/>
+      <xsl:if test="typ:has-rules($tgroup)">
+        <xsl:sequence select="typ:rules(typ:entry-rules(., $colspec, $tgroup, $colspan))"/>
       </xsl:if>
-      <!-- A table that doesn't set its rules has the rules of the template -->
-      <xsl:if test="$tgroup/../@frame != 'all' or
-                    $tgroup/(.. | descendant-or-self::*[ancestor-or-self::*[contains-token(@class, 'topic/tgroup')][1] is $tgroup])
-                      /(@colsep, @rowsep) = '0'">
-        <xsl:attribute name="rules"
-                       select="typ:entry-rules(., $colspec, $tgroup, if ($end gt $start) then $end - $start + 1 else 1)"/>
-      </xsl:if>
-      <xsl:if test="$tgroup/../@rowheader = 'firstcol' and exists($names) and (@colname, @namest) = $names[1]">
-        <xsl:attribute name="header" select="'true'"/>
-      </xsl:if>
-      <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
-      <xsl:apply-templates/>
-    </typ:cell>
+      <xsl:variable name="is-header" as="xs:boolean"
+                    select="exists(ancestor::*[contains-token(@class, 'topic/thead')]) or
+                            $tgroup/../@rowheader = 'firstcol' and exists($names) and (@colname, @namest) = $names[1]"/>
+      <xsl:choose>
+        <xsl:when test="@rotate = '1'">
+          <code:argument>
+            <layout:rotate>
+              <code:argument>
+                <type:angle>-90deg</type:angle>
+              </code:argument>
+              <code:argument name="reflow">
+                <type:bool>true</type:bool>
+              </code:argument>
+              <xsl:call-template name="typ:cell-content">
+                <xsl:with-param name="is-header" select="$is-header"/>
+              </xsl:call-template>
+            </layout:rotate>
+          </code:argument>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:call-template name="typ:cell-content">
+            <xsl:with-param name="is-header" select="$is-header"/>
+          </xsl:call-template>
+        </xsl:otherwise>
+      </xsl:choose>
+    </model:table.cell>
   </xsl:template>
 
   <!-- Convert a CALS column width to a Typst column width -->
-  <xsl:function name="typ:column-width" as="xs:string">
+  <xsl:function name="typ:column-width" as="element()">
     <xsl:param name="width" as="xs:string?"/>
     <xsl:variable name="value" select="lower-case(replace($width, '\s', ''))" as="xs:string"/>
+    <xsl:variable name="number" select="replace($value, '[^\d.]', '')[. castable as xs:decimal] ! xs:decimal(.)" as="xs:decimal?"/>
     <xsl:choose>
       <xsl:when test="matches($value, '^\d*\.?\d+\*$')">
-        <xsl:sequence select="xs:decimal(substring-before($value, '*')) || 'fr'"/>
+        <type:fraction>{$number}fr</type:fraction>
       </xsl:when>
       <xsl:when test="matches($value, '^\d*\.?\d+(pt|cm|mm|in)$')">
-        <xsl:sequence select="xs:decimal(replace($value, '[a-z]', '')) || replace($value, '[\d.]', '')"/>
+        <type:length>{$number}{replace($value, '[\d.]', '')}</type:length>
       </xsl:when>
       <xsl:when test="matches($value, '^\d*\.?\d+(pi|pc)$')">
-        <xsl:sequence select="(xs:decimal(replace($value, '[a-z]', '')) * 12) || 'pt'"/>
+        <type:length>{$number * 12}pt</type:length>
       </xsl:when>
       <xsl:when test="matches($value, '^\d*\.?\d+(px)?$')">
-        <xsl:sequence select="(xs:decimal(replace($value, '[a-z]', '')) * 0.75) || 'pt'"/>
+        <type:length>{$number * 0.75}pt</type:length>
       </xsl:when>
-      <xsl:otherwise>1fr</xsl:otherwise>
+      <xsl:otherwise>
+        <type:fraction>1fr</type:fraction>
+      </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
 
@@ -143,12 +248,17 @@
       </xsl:variable>
       <xsl:choose>
         <xsl:when test="exists($cells)">
-          <typ:cell>
-            <xsl:sequence select="$cells/@*, $cells/node()"/>
-          </typ:cell>
+          <model:table.cell>
+            <xsl:sequence select="$cells/@*, $cells/code:argument, $cells/ast:body(.)"/>
+          </model:table.cell>
         </xsl:when>
         <xsl:otherwise>
-          <typ:cell/>
+          <model:table.cell>
+            <xsl:call-template name="typ:cell-content">
+              <xsl:with-param name="is-header" select="contains-token($row/@class, 'topic/sthead')"/>
+              <xsl:with-param name="content" select="()"/>
+            </xsl:call-template>
+          </model:table.cell>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each>
@@ -165,31 +275,47 @@
                           else max((1, * ! sum(*[contains-token(@class, 'topic/stentry')] ! (@colspan, 1)[1] ! xs:integer(.))))"/>
     <xsl:variable name="widths" select="tokenize(@relcolwidth)" as="xs:string*"/>
     <xsl:variable name="content" as="element()">
-      <typ:table>
-        <xsl:attribute name="columns" separator=" "
-                       select="if (count($widths) eq $columns)
-                               then $widths ! typ:column-width(.)
-                               else (1 to $columns) ! 'auto'"/>
+      <tpl:dita-table>
         <xsl:if test="not(*[contains-token(@class, 'topic/title')])">
           <xsl:apply-templates select="@id"/>
         </xsl:if>
+        <xsl:variable name="generates-header" as="xs:boolean"
+                      select="contains-token(@class, 'task/choicetable') and empty(*[contains-token(@class, 'topic/sthead')])"/>
+        <xsl:call-template name="typ:table-arguments">
+          <xsl:with-param name="columns" as="element()*">
+            <xsl:choose>
+              <xsl:when test="count($widths) eq $columns">
+                <xsl:sequence select="$widths ! typ:column-width(.)"/>
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:for-each select="1 to $columns">
+                  <type:auto/>
+                </xsl:for-each>
+              </xsl:otherwise>
+            </xsl:choose>
+          </xsl:with-param>
+          <xsl:with-param name="header-rows"
+                          select="if ($generates-header) then 1 else count(*[contains-token(@class, 'topic/sthead')])"/>
+          <xsl:with-param name="has-rules" select="@frame != 'all'"/>
+        </xsl:call-template>
         <xsl:apply-templates select="*[contains-token(@class, 'topic/sthead')]"/>
-        <xsl:if test="contains-token(@class, 'task/choicetable') and empty(*[contains-token(@class, 'topic/sthead')])">
-          <typ:header>
-            <typ:row>
-              <typ:cell>
-                <xsl:value-of select="typ:variable(., 'Option')"/>
-              </typ:cell>
-              <typ:cell>
-                <xsl:value-of select="typ:variable(., 'Description')"/>
-              </typ:cell>
-            </typ:row>
-          </typ:header>
+        <xsl:if test="$generates-header">
+          <model:table.header break="true">
+            <xsl:for-each select="typ:variable(., 'Option'), typ:variable(., 'Description')">
+              <model:table.cell>
+                <xsl:if test="position() eq 1">
+                  <xsl:attribute name="break" select="'true'"/>
+                </xsl:if>
+                <xsl:call-template name="typ:cell-content">
+                  <xsl:with-param name="is-header" select="true()"/>
+                  <xsl:with-param name="content">{.}</xsl:with-param>
+                </xsl:call-template>
+              </model:table.cell>
+            </xsl:for-each>
+          </model:table.header>
         </xsl:if>
-        <typ:body>
-          <xsl:apply-templates select="*[contains-token(@class, 'topic/strow')]"/>
-        </typ:body>
-      </typ:table>
+        <xsl:apply-templates select="*[contains-token(@class, 'topic/strow')]"/>
+      </tpl:dita-table>
     </xsl:variable>
     <xsl:variable name="table" as="element()">
       <xsl:choose>
@@ -208,17 +334,10 @@
         <xsl:call-template name="typ:index-markers">
           <xsl:with-param name="content" select="*[contains-token(@class, 'topic/title')]"/>
         </xsl:call-template>
-        <typ:figure kind="table">
-          <xsl:apply-templates select="@id"/>
-          <typ:caption>
-            <xsl:for-each select="*[contains-token(@class, 'topic/title')]">
-              <xsl:call-template name="typ:flagged-content"/>
-            </xsl:for-each>
-          </typ:caption>
-          <typ:content>
-            <xsl:sequence select="$table"/>
-          </typ:content>
-        </typ:figure>
+        <xsl:call-template name="typ:figure">
+          <xsl:with-param name="kind" select="'table'"/>
+          <xsl:with-param name="body" select="$table"/>
+        </xsl:call-template>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="$table"/>
@@ -227,28 +346,33 @@
   </xsl:template>
 
   <xsl:template match="*[contains-token(@class, 'topic/sthead')]">
-    <typ:header>
-      <typ:row>
-        <xsl:apply-templates select="." mode="cells"/>
-      </typ:row>
-    </typ:header>
+    <model:table.header break="true">
+      <xsl:call-template name="typ:simple-row"/>
+    </model:table.header>
   </xsl:template>
 
-  <xsl:template match="*[contains-token(@class, 'topic/strow')]">
-    <typ:row>
-      <xsl:apply-templates select="." mode="cells"/>
-    </typ:row>
+  <xsl:template match="*[contains-token(@class, 'topic/strow')]" name="typ:simple-row">
+    <xsl:call-template name="typ:row">
+      <xsl:with-param name="cells" as="element()*">
+        <xsl:apply-templates select="." mode="cells"/>
+      </xsl:with-param>
+    </xsl:call-template>
   </xsl:template>
 
   <xsl:template match="*[contains-token(@class, 'topic/stentry')]">
-    <typ:cell>
-      <xsl:copy-of select="@rowspan, @colspan"/>
-      <xsl:if test="../../@keycol = string(count(preceding-sibling::*) + 1)">
-        <xsl:attribute name="header" select="'true'"/>
-      </xsl:if>
+    <model:table.cell>
       <xsl:apply-templates select="(@id, ..[current() is *[1]]/@id)[1]"/>
-      <xsl:apply-templates/>
-    </typ:cell>
+      <xsl:for-each select="@rowspan, @colspan">
+        <code:argument name="{name()}">
+          <type:int>{.}</type:int>
+        </code:argument>
+      </xsl:for-each>
+      <xsl:call-template name="typ:cell-content">
+        <xsl:with-param name="is-header"
+                        select="contains-token(../@class, 'topic/sthead') or
+                                ../../@keycol = string(count(preceding-sibling::*) + 1)"/>
+      </xsl:call-template>
+    </model:table.cell>
   </xsl:template>
 
 </xsl:stylesheet>

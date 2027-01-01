@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Converts the DITA equation and MathML domains to the math element of the model, which contains Typst math markup.
-  The conversion of MathML itself is in mathml/content2presentation.xsl and mathml/mathml2typ.xsl.
+  Converts the DITA equation and MathML domains to the syntax tree of Typst.
+  The conversion of MathML itself is in mathml/content2presentation.xsl and mathml/mathml2ast.xsl.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
                 xmlns:m="http://www.w3.org/1998/Math/MathML"
                 xmlns:mml="com.elovirta.typst.mathml"
-                exclude-result-prefixes="xs typ m mml"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:math="com.elovirta.typst.math"
+                exclude-result-prefixes="#all"
+                expand-text="yes"
                 version="3.0"
-                default-mode="model">
+                default-mode="ast">
 
   <xsl:import href="mathml/content2presentation.xsl"/>
-  <xsl:import href="mathml/mathml2typ.xsl"/>
+  <xsl:import href="mathml/mathml2ast.xsl"/>
 
-  <xsl:mode name="model"/>
+  <xsl:mode name="ast"/>
 
   <!-- Get the closest equation element, which decides whether an equation is a block. A caption is not a part of it. -->
   <xsl:function name="typ:equation" as="element()?">
@@ -61,24 +65,49 @@
                                 string-join($unsupported ! ('''' || . || ''''), ', ') || ', writing their content.'"/>
       </xsl:call-template>
     </xsl:if>
-    <typ:math block="{((@display = 'block' or @mode = 'display') and
-                   empty(ancestor::*[contains-token(@class, 'topic/title')])) or
-                  exists($equation[not(contains-token(@class, 'equation-d/equation-inline'))])}">
+    <xsl:variable name="number" select="$numbers[1]" as="element()?"/>
+    <math:equation>
       <xsl:if test="$equation[contains-token(@class, 'equation-d/equation-block')]/typ:equations(.)[1] is . and
                     exists(key('typ:link', $equation/@id))">
         <xsl:apply-templates select="$equation/@id"/>
       </xsl:if>
-      <typ:source>
-        <xsl:value-of select="mml:to-typst($presentation)"/>
-      </typ:source>
-      <xsl:for-each select="$numbers[1]">
-        <typ:number>
-          <xsl:if test="normalize-space()">
-            <xsl:apply-templates/>
-          </xsl:if>
-        </typ:number>
-      </xsl:for-each>
-    </typ:math>
+      <xsl:if test="(@display = 'block' or @mode = 'display') and empty(ancestor::*[contains-token(@class, 'topic/title')]) or
+                    exists($equation[not(contains-token(@class, 'equation-d/equation-inline'))])">
+        <code:argument name="block">
+          <type:bool>true</type:bool>
+        </code:argument>
+      </xsl:if>
+      <xsl:if test="exists($number)">
+        <code:argument name="numbering">
+          <xsl:choose>
+            <xsl:when test="normalize-space($number)">
+              <code:function>
+                <code:parameter name="_"/>
+                <type:content>
+                  <xsl:text>(</xsl:text>
+                  <xsl:apply-templates select="$number/node()"/>
+                  <xsl:text>)</xsl:text>
+                </type:content>
+              </code:function>
+            </xsl:when>
+            <xsl:otherwise>
+              <type:str>(1)</type:str>
+            </xsl:otherwise>
+          </xsl:choose>
+        </code:argument>
+      </xsl:if>
+      <xsl:sequence select="mml:to-ast($presentation)"/>
+    </math:equation>
+    <!-- An equation with its own number doesn't use a generated one -->
+    <xsl:if test="normalize-space($number)">
+      <xsl:call-template name="typ:restore-counter">
+        <xsl:with-param name="element" as="element()">
+          <code:field name="equation">
+            <code:variable name="math"/>
+          </code:field>
+        </xsl:with-param>
+      </xsl:call-template>
+    </xsl:if>
   </xsl:template>
 
   <!-- A number without MathML, such as next to an image of an equation -->

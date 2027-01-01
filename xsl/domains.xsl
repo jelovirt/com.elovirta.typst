@@ -2,11 +2,17 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
-                exclude-result-prefixes="xs typ"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:text="com.elovirta.typst.text"
+                xmlns:tpl="com.elovirta.typst.template"
+                exclude-result-prefixes="#all"
+                expand-text="yes"
                 version="3.0"
-                default-mode="model">
+                default-mode="ast">
 
-  <xsl:mode name="model"/>
+  <xsl:mode name="ast"/>
 
   <!-- Abbreviated form -->
 
@@ -27,16 +33,12 @@
                           else ($body/*[contains-token(@class, 'glossentry/glossAlt')]
                                      /*[contains-token(@class, 'glossentry/glossAcronym') or
                                         contains-token(@class, 'glossentry/glossAbbreviation')], $term)[1]"/>
-    <typ:emph role="term">
-      <xsl:choose>
-        <xsl:when test="exists($form)">
-          <xsl:apply-templates select="$form/node()"/>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:apply-templates/>
-        </xsl:otherwise>
-      </xsl:choose>
-    </typ:emph>
+    <xsl:call-template name="typ:inline-element">
+      <xsl:with-param name="name" select="'term'"/>
+      <xsl:with-param name="content" as="node()*">
+        <xsl:apply-templates select="($form, .)[1]/node()"/>
+      </xsl:with-param>
+    </xsl:call-template>
   </xsl:template>
 
   <!-- Hazard statement -->
@@ -44,30 +46,20 @@
   <xsl:template match="*[contains-token(@class, 'hazard-d/hazardstatement')]" priority="40">
     <xsl:variable name="symbols" as="element()*"
                   select="descendant::*[contains-token(@class, 'hazard-d/hazardsymbol')]"/>
-    <xsl:call-template name="typ:note">
-      <xsl:with-param name="content" as="node()*">
-        <xsl:if test="exists($symbols)">
-          <typ:symbol>
-            <xsl:for-each select="$symbols">
-              <xsl:variable name="image" as="node()*">
-                <xsl:apply-templates select="."/>
-              </xsl:variable>
-              <xsl:apply-templates select="$image" mode="hazard-symbol"/>
-            </xsl:for-each>
-          </typ:symbol>
-        </xsl:if>
-        <xsl:apply-templates select="*[contains-token(@class, 'hazard-d/messagepanel')]"/>
-      </xsl:with-param>
-    </xsl:call-template>
-  </xsl:template>
-
-  <xsl:mode name="hazard-symbol" on-no-match="shallow-copy"/>
-
-  <xsl:template match="typ:image" mode="hazard-symbol">
-    <xsl:copy>
-      <xsl:attribute name="block" select="'true'"/>
-      <xsl:copy-of select="@* except @align"/>
-    </xsl:copy>
+    <tpl:hazard-statement>
+      <xsl:call-template name="typ:note-arguments"/>
+      <xsl:if test="exists($symbols)">
+        <code:argument name="symbol">
+          <type:content>
+            <xsl:apply-templates select="$symbols">
+              <xsl:with-param name="image-is-block" select="true()" as="xs:boolean" tunnel="yes"/>
+              <xsl:with-param name="image-align" select="()" as="xs:string?" tunnel="yes"/>
+            </xsl:apply-templates>
+          </type:content>
+        </code:argument>
+      </xsl:if>
+      <xsl:apply-templates select="*[contains-token(@class, 'hazard-d/messagepanel')]"/>
+    </tpl:hazard-statement>
   </xsl:template>
 
   <xsl:template match="*[contains-token(@class, 'hazard-d/messagepanel')]" priority="40">
@@ -75,16 +67,9 @@
       <xsl:variable name="content" as="node()*">
         <xsl:call-template name="typ:flagged-content"/>
       </xsl:variable>
-      <xsl:choose>
-        <xsl:when test="count($content[self::*]) eq 1 and $content[self::typ:par]">
-          <typ:par role="{tokenize(@class)[starts-with(., 'hazard-d/')][1] => substring-after('/')}">
-            <xsl:sequence select="$content/(@*, node())"/>
-          </typ:par>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:sequence select="$content"/>
-        </xsl:otherwise>
-      </xsl:choose>
+      <xsl:sequence select="if (count($content[self::*]) eq 1 and $content[self::model:par])
+                            then typ:block-element(tokenize(@class)[starts-with(., 'hazard-d/')][1] => substring-after('/'), $content)
+                            else $content"/>
     </xsl:for-each>
   </xsl:template>
 
@@ -92,30 +77,30 @@
 
   <xsl:template match="*[contains-token(@class, 'ut-d/imagemap')]" priority="40">
     <xsl:variable name="image" as="element()?">
-      <xsl:apply-templates select="*[contains-token(@class, 'topic/image')]"/>
+      <xsl:apply-templates select="*[contains-token(@class, 'topic/image')]">
+        <xsl:with-param name="image-is-block" select="true()" as="xs:boolean" tunnel="yes"/>
+      </xsl:apply-templates>
     </xsl:variable>
     <xsl:variable name="label" as="attribute()?">
       <xsl:apply-templates select="@id"/>
     </xsl:variable>
     <xsl:for-each select="$image">
       <xsl:copy>
-        <xsl:copy-of select="@*"/>
-        <xsl:attribute name="block" select="'true'"/>
-        <xsl:copy-of select="$label"/>
+        <xsl:sequence select="($label, @label)[1], node()"/>
       </xsl:copy>
     </xsl:for-each>
     <xsl:variable name="links" as="element()*"
                   select="*[contains-token(@class, 'ut-d/area')]/*[contains-token(@class, 'topic/xref')]"/>
     <xsl:if test="exists($links)">
-      <typ:enum>
+      <model:enum>
         <xsl:for-each select="$links">
-          <typ:item>
-            <typ:par>
+          <model:enum.item>
+            <model:par>
               <xsl:apply-templates select="."/>
-            </typ:par>
-          </typ:item>
+            </model:par>
+          </model:enum.item>
         </xsl:for-each>
-      </typ:enum>
+      </model:enum>
     </xsl:if>
   </xsl:template>
 
@@ -134,14 +119,14 @@
           <xsl:apply-templates select="current-group()"/>
         </xsl:when>
         <xsl:otherwise>
-          <typ:par>
+          <model:par>
             <xsl:for-each select="current-group()">
               <xsl:if test="position() ne 1 and not(tokenize(@class) = ('pr-d/synnote', 'syntaxdiagram-d/synnote'))">
                 <xsl:text> </xsl:text>
               </xsl:if>
               <xsl:apply-templates select="."/>
             </xsl:for-each>
-          </typ:par>
+          </model:par>
         </xsl:otherwise>
       </xsl:choose>
     </xsl:for-each-group>
@@ -160,7 +145,7 @@
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
         <xsl:if test="$is-choice">
-          <xsl:text>{</xsl:text>
+          <xsl:text>{{</xsl:text>
         </xsl:if>
         <xsl:for-each select="* except (*[contains-token(@class, 'topic/title')], $repeat)">
           <xsl:if test="position() ne 1 and not(tokenize(@class) = ('pr-d/synnote', 'syntaxdiagram-d/synnote'))">
@@ -169,7 +154,7 @@
           <xsl:apply-templates select="."/>
         </xsl:for-each>
         <xsl:if test="$is-choice">
-          <xsl:text>}</xsl:text>
+          <xsl:text>}}</xsl:text>
         </xsl:if>
         <xsl:if test="exists($repeat)">
           <xsl:text> </xsl:text>
@@ -183,12 +168,13 @@
   <xsl:template match="*[tokenize(@class) = ('pr-d/kwd', 'syntaxdiagram-d/kwd', 'pr-d/oper', 'syntaxdiagram-d/oper',
                                              'pr-d/delim', 'syntaxdiagram-d/delim', 'pr-d/sep', 'syntaxdiagram-d/sep',
                                              'pr-d/repsep', 'syntaxdiagram-d/repsep')]" priority="40">
-    <xsl:variable name="role" select="typ:role(.)" as="xs:string"/>
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
-        <typ:raw role="{$role}">
-          <xsl:value-of select="normalize-space()"/>
-        </typ:raw>
+        <xsl:call-template name="typ:inline-element">
+          <xsl:with-param name="content" as="element()">
+            <text:raw>{normalize-space()}</text:raw>
+          </xsl:with-param>
+        </xsl:call-template>
       </xsl:with-param>
     </xsl:call-template>
   </xsl:template>
@@ -196,18 +182,21 @@
   <xsl:template match="*[tokenize(@class) = ('pr-d/var', 'syntaxdiagram-d/var')]" priority="40">
     <xsl:call-template name="typ:optional-syntax">
       <xsl:with-param name="content">
-        <typ:emph role="var">
-          <xsl:apply-templates/>
-        </typ:emph>
+        <xsl:call-template name="typ:inline-element">
+          <xsl:with-param name="name" select="'var'"/>
+        </xsl:call-template>
       </xsl:with-param>
     </xsl:call-template>
   </xsl:template>
 
   <xsl:template match="*[tokenize(@class) = ('pr-d/synph', 'syntaxdiagram-d/synph')]/text()[normalize-space()]"
                 priority="40">
-    <typ:raw role="synph">
-      <xsl:value-of select="replace(., '\s+', ' ')"/>
-    </typ:raw>
+    <xsl:call-template name="typ:inline-element">
+      <xsl:with-param name="name" select="'synph'"/>
+      <xsl:with-param name="content" as="element()">
+        <text:raw>{replace(., '\s+', ' ')}</text:raw>
+      </xsl:with-param>
+    </xsl:call-template>
   </xsl:template>
 
   <!-- Write syntax in brackets if it is optional, and underline a default value -->
@@ -220,9 +209,9 @@
         <xsl:text>]</xsl:text>
       </xsl:when>
       <xsl:when test="@importance = 'default'">
-        <typ:underline>
+        <text:underline>
           <xsl:sequence select="$content"/>
-        </typ:underline>
+        </text:underline>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="$content"/>
@@ -238,7 +227,10 @@
         <xsl:apply-templates/>
       </xsl:when>
       <xsl:otherwise>
-        <typ:link label="{$target/@id}">
+        <model:link>
+          <code:argument>
+            <type:label>{$target/@id}</type:label>
+          </code:argument>
           <xsl:choose>
             <xsl:when test="normalize-space()">
               <xsl:apply-templates/>
@@ -247,7 +239,7 @@
               <xsl:value-of select="normalize-space($target/*[contains-token(@class, 'topic/title')])"/>
             </xsl:otherwise>
           </xsl:choose>
-        </typ:link>
+        </model:link>
       </xsl:otherwise>
     </xsl:choose>
     <xsl:text>></xsl:text>

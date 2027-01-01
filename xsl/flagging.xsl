@@ -2,7 +2,15 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
-                exclude-result-prefixes="xs typ"
+                xmlns:ast="com.elovirta.typst.ast"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:layout="com.elovirta.typst.layout"
+                xmlns:visualize="com.elovirta.typst.visualize"
+                xmlns:tpl="com.elovirta.typst.template"
+                exclude-result-prefixes="#all"
+                expand-text="yes"
                 version="3.0">
 
   <!--
@@ -88,9 +96,9 @@
     </xsl:choose>
   </xsl:function>
 
-  <!-- Model -->
+  <!-- Syntax tree -->
 
-  <xsl:template match="*[@typ:flag][not(contains-token(@class, 'topic/topic'))]" mode="model" priority="200">
+  <xsl:template match="*[@typ:flag][not(contains-token(@class, 'topic/topic'))]" mode="ast" priority="200">
     <xsl:variable name="content" as="node()*">
       <xsl:next-match/>
     </xsl:variable>
@@ -99,7 +107,7 @@
 
   <xsl:template match="*[contains-token(@class, 'topic/tbody') or contains-token(@class, 'topic/thead')][@typ:flag]
                        /*[contains-token(@class, 'topic/row')]"
-                mode="model" priority="210">
+                mode="ast" priority="210">
     <xsl:variable name="content" as="node()*">
       <xsl:next-match/>
     </xsl:variable>
@@ -109,63 +117,33 @@
   <!-- Convert the content of an element that has no template of its own, such as a term of a definition list -->
   <xsl:template name="typ:flagged-content">
     <xsl:variable name="content" as="node()*">
-      <xsl:apply-templates mode="model"/>
+      <xsl:apply-templates mode="ast"/>
     </xsl:variable>
     <xsl:variable name="container" as="element()">
-      <typ:content>
+      <type:content>
         <xsl:sequence select="$content"/>
-      </typ:content>
+      </type:content>
     </xsl:variable>
     <xsl:sequence select="if (@typ:flag) then typ:flag-container($container, ., true(), true())/node() else $content"/>
   </xsl:template>
 
-  <!-- Add a flag to model elements. Elements that have a fixed parent get the flag inside them. -->
+  <!-- Add a flag to Typst elements. Elements that have a fixed parent get the flag inside them. -->
   <xsl:function name="typ:add-flag" as="node()*">
     <xsl:param name="content" as="node()*"/>
     <xsl:param name="source" as="element()"/>
     <xsl:choose>
-      <xsl:when test="exists($content[self::typ:row | self::typ:header | self::typ:item | self::typ:cell |
-                                            self::typ:caption | self::typ:heading])
-                      and count($content[self::*]) eq 1">
-        <xsl:for-each select="$content">
-          <xsl:choose>
-            <xsl:when test="self::typ:row | self::typ:header/typ:row">
-              <xsl:variable name="cells" select="descendant-or-self::typ:row/typ:cell" as="element()*"/>
-              <xsl:variable name="row" as="element()">
-                <typ:row>
-                  <xsl:for-each select="$cells">
-                    <xsl:variable name="first" select="position() eq 1" as="xs:boolean"/>
-                    <xsl:variable name="last" select="position() eq last()" as="xs:boolean"/>
-                    <xsl:sequence select="typ:flag-container(., $source, $first, $last)"/>
-                  </xsl:for-each>
-                </typ:row>
-              </xsl:variable>
-              <xsl:choose>
-                <xsl:when test="self::typ:header">
-                  <typ:header>
-                    <xsl:sequence select="$row"/>
-                  </typ:header>
-                </xsl:when>
-                <xsl:otherwise>
-                  <xsl:sequence select="$row"/>
-                </xsl:otherwise>
-              </xsl:choose>
-            </xsl:when>
-            <xsl:when test="self::typ:item[typ:term]">
-              <typ:item>
-                <xsl:copy-of select="@*"/>
-                <xsl:sequence select="typ:flag-container(typ:term, $source, true(), false()),
-                                      typ:description ! typ:flag-container(., $source, false(), true())"/>
-              </typ:item>
-            </xsl:when>
-            <xsl:when test="self::*">
-              <xsl:sequence select="typ:flag-container(., $source, true(), true())"/>
-            </xsl:when>
-            <xsl:otherwise>
-              <xsl:sequence select="."/>
-            </xsl:otherwise>
-          </xsl:choose>
-        </xsl:for-each>
+      <xsl:when test="exists($content/self::model:table.cell)">
+        <xsl:sequence select="typ:flag-row($content, $source)"/>
+      </xsl:when>
+      <xsl:when test="count($content[self::*]) eq 1 and $content/self::model:table.header">
+        <model:table.header>
+          <xsl:sequence select="$content/@*, typ:flag-row($content/model:table.cell, $source)"/>
+        </model:table.header>
+      </xsl:when>
+      <xsl:when test="count($content[self::*]) eq 1 and
+                      $content/(self::model:list.item | self::model:enum.item | self::model:terms.item |
+                                self::model:heading | self::tpl:section-title)">
+        <xsl:sequence select="$content ! (if (self::*) then typ:flag-container(., $source, true(), true()) else .)"/>
       </xsl:when>
       <xsl:otherwise>
         <xsl:sequence select="typ:wrap-flag($content, $source, true(), true())"/>
@@ -173,33 +151,100 @@
     </xsl:choose>
   </xsl:function>
 
+  <!-- Flag each cell of a row. The marks for the start and the end are in the first and the last cell. -->
+  <xsl:function name="typ:flag-row" as="element()*">
+    <xsl:param name="cells" as="element()*"/>
+    <xsl:param name="source" as="element()"/>
+    <xsl:for-each select="$cells">
+      <xsl:sequence select="typ:flag-container(., $source, position() eq 1, position() eq last())"/>
+    </xsl:for-each>
+  </xsl:function>
+
+  <!-- Add a flag inside an element, and the marks for the start and the end if they are in this element -->
   <xsl:function name="typ:flag-container" as="element()">
     <xsl:param name="container" as="element()"/>
     <xsl:param name="source" as="element()"/>
     <xsl:param name="start" as="xs:boolean"/>
     <xsl:param name="end" as="xs:boolean"/>
-    <xsl:element name="{name($container)}" namespace="{namespace-uri($container)}">
-      <xsl:copy-of select="$container/@*"/>
-      <xsl:if test="$container/self::typ:cell and $source/@typ:background and not($container/@fill)">
-        <xsl:attribute name="fill" select="$source/@typ:background"/>
-      </xsl:if>
-      <xsl:variable name="content" select="$container/node()" as="node()*"/>
-      <xsl:variable name="paragraph" as="element()?"
-                    select="$content/self::typ:par[count($content[self::* or normalize-space()]) eq 1]"/>
-      <xsl:choose>
-        <!-- A flag inside the paragraph keeps the list tight -->
-        <xsl:when test="exists($paragraph)">
-          <typ:par>
-            <xsl:copy-of select="$paragraph/@*"/>
-            <xsl:sequence select="typ:wrap-flag($paragraph/node(), $source, $start, $end)"/>
-          </typ:par>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:sequence select="typ:wrap-flag($content, $source, $start, $end)"/>
-        </xsl:otherwise>
-      </xsl:choose>
-    </xsl:element>
+    <xsl:apply-templates select="$container" mode="flag-container">
+      <xsl:with-param name="source" select="$source" tunnel="yes"/>
+      <xsl:with-param name="start" select="$start" tunnel="yes"/>
+      <xsl:with-param name="end" select="$end" tunnel="yes"/>
+    </xsl:apply-templates>
   </xsl:function>
+
+  <xsl:mode name="flag-container" on-no-match="shallow-copy"/>
+
+  <xsl:template match="type:content | model:list.item | model:enum.item | model:heading | tpl:section-title | tpl:header-cell |
+                       layout:rotate | model:table.cell"
+                mode="flag-container">
+    <xsl:copy>
+      <xsl:sequence select="@*, code:argument"/>
+      <xsl:call-template name="typ:flagged-body"/>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- The argument without a name has the content of a cell that is rotated or in a header -->
+  <xsl:template match="(model:table.cell | layout:rotate)[code:argument[not(@name)]/(layout:rotate | tpl:header-cell)]"
+                mode="flag-container" priority="1">
+    <xsl:copy>
+      <xsl:sequence select="@*"/>
+      <xsl:apply-templates select="code:argument" mode="#current"/>
+    </xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="model:terms.item" mode="flag-container">
+    <xsl:copy>
+      <xsl:sequence select="@*"/>
+      <xsl:apply-templates select="code:argument" mode="#current">
+        <xsl:with-param name="end" select="false()" tunnel="yes"/>
+      </xsl:apply-templates>
+      <xsl:call-template name="typ:flagged-body">
+        <xsl:with-param name="start" select="false()" tunnel="yes"/>
+      </xsl:call-template>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- The background color of a flag fills the cell -->
+  <xsl:template match="model:table.cell[empty(code:argument[@name = 'fill'])]" mode="flag-container" priority="2">
+    <xsl:param name="source" as="element()" tunnel="yes"/>
+    <xsl:variable name="cell" as="element()">
+      <xsl:next-match/>
+    </xsl:variable>
+    <xsl:copy>
+      <xsl:sequence select="$cell/(@*, code:argument[@name])"/>
+      <xsl:if test="$source/@typ:background">
+        <code:argument name="fill">
+          <visualize:rgb>
+            <code:argument>
+              <type:str>{$source/@typ:background}</type:str>
+            </code:argument>
+          </visualize:rgb>
+        </code:argument>
+      </xsl:if>
+      <xsl:sequence select="$cell/(code:argument[not(@name)], ast:body(.))"/>
+    </xsl:copy>
+  </xsl:template>
+
+  <!-- Write the body of an element in a flag. A flag inside the paragraph keeps a list tight. -->
+  <xsl:template name="typ:flagged-body">
+    <xsl:param name="source" as="element()" tunnel="yes"/>
+    <xsl:param name="start" as="xs:boolean" tunnel="yes"/>
+    <xsl:param name="end" as="xs:boolean" tunnel="yes"/>
+    <xsl:variable name="body" select="ast:body(.)" as="node()*"/>
+    <xsl:variable name="paragraph" as="element()?"
+                  select="$body/self::model:par[count($body[self::* or normalize-space()]) eq 1]"/>
+    <xsl:choose>
+      <xsl:when test="exists($paragraph)">
+        <model:par>
+          <xsl:sequence select="$paragraph/@*, typ:wrap-flag($paragraph/node(), $source, $start, $end)"/>
+        </model:par>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:sequence select="typ:wrap-flag($body, $source, $start, $end)"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
 
   <!-- Wrap content in a flag, and add the image or text at the start and at the end -->
   <xsl:function name="typ:wrap-flag" as="node()*">
@@ -207,39 +252,35 @@
     <xsl:param name="source" as="element()"/>
     <xsl:param name="start" as="xs:boolean"/>
     <xsl:param name="end" as="xs:boolean"/>
-    <xsl:variable name="block" as="xs:boolean"
-                  select="exists($content[self::typ:par | self::typ:heading | self::typ:figure | self::typ:list | self::typ:enum |
-                                          self::typ:terms | self::typ:note | self::typ:table | self::typ:outline | self::typ:index |
-                                          self::*[@block = 'true']])"/>
+    <xsl:variable name="block" select="exists($content[ast:is-block(.)])" as="xs:boolean"/>
     <xsl:variable name="start-content" select="if ($start) then typ:flag-marks($source/@typ:start) else ()" as="node()*"/>
     <xsl:variable name="end-content" select="if ($end) then typ:flag-marks($source/@typ:end) else ()" as="node()*"/>
     <xsl:variable name="elements" select="$content[self::*]" as="element()*"/>
     <xsl:variable name="marked" as="node()*">
       <xsl:choose>
         <xsl:when test="$block">
-          <xsl:if test="exists($start-content) and not($elements[1]/self::typ:par)">
-            <typ:par>
+          <xsl:if test="exists($start-content) and not(typ:is-paragraph($elements[1]))">
+            <model:par>
               <xsl:sequence select="$start-content"/>
-            </typ:par>
+            </model:par>
           </xsl:if>
           <xsl:for-each select="$content">
             <xsl:choose>
-              <xsl:when test="self::typ:par and (. is $elements[1] or . is $elements[last()])">
-                <typ:par>
-                  <xsl:copy-of select="@*"/>
-                  <xsl:sequence select="$start-content[current() is $elements[1]], node(),
-                                        $end-content[current() is $elements[last()]]"/>
-                </typ:par>
+              <xsl:when test="typ:is-paragraph(.) and (. is $elements[1] or . is $elements[last()])">
+                <xsl:apply-templates select="." mode="flag-marks">
+                  <xsl:with-param name="start-content" select="$start-content[current() is $elements[1]]" tunnel="yes"/>
+                  <xsl:with-param name="end-content" select="$end-content[current() is $elements[last()]]" tunnel="yes"/>
+                </xsl:apply-templates>
               </xsl:when>
               <xsl:otherwise>
                 <xsl:sequence select="."/>
               </xsl:otherwise>
             </xsl:choose>
           </xsl:for-each>
-          <xsl:if test="exists($end-content) and not($elements[last()]/self::typ:par)">
-            <typ:par>
+          <xsl:if test="exists($end-content) and not(typ:is-paragraph($elements[last()]))">
+            <model:par>
               <xsl:sequence select="$end-content"/>
-            </typ:par>
+            </model:par>
           </xsl:if>
         </xsl:when>
         <xsl:otherwise>
@@ -252,18 +293,48 @@
         <xsl:sequence select="$marked"/>
       </xsl:when>
       <xsl:otherwise>
-        <typ:flag>
-          <xsl:for-each select="$source/(@typ:color, @typ:background, @typ:style, @typ:bar)">
-            <xsl:attribute name="{local-name()}" select="."/>
+        <tpl:flag>
+          <xsl:for-each select="$source/(@typ:color, @typ:background, @typ:bar)">
+            <code:argument name="{local-name()}">
+              <type:str>{.}</type:str>
+            </code:argument>
+          </xsl:for-each>
+          <xsl:for-each select="$source/@typ:style">
+            <code:argument name="style">
+              <type:array>
+                <xsl:for-each select="tokenize(.)">
+                  <type:str>{.}</type:str>
+                </xsl:for-each>
+              </type:array>
+            </code:argument>
           </xsl:for-each>
           <xsl:if test="$block">
-            <xsl:attribute name="block" select="'true'"/>
+            <code:argument name="block">
+              <type:bool>true</type:bool>
+            </code:argument>
           </xsl:if>
           <xsl:sequence select="$marked"/>
-        </typ:flag>
+        </tpl:flag>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
+
+  <!-- Test if an element is a paragraph, which can have a name for its style -->
+  <xsl:function name="typ:is-paragraph" as="xs:boolean">
+    <xsl:param name="node" as="node()?"/>
+    <xsl:sequence select="exists($node/(self::model:par | self::tpl:block-element/model:par))"/>
+  </xsl:function>
+
+  <!-- Add the marks for the start and the end inside a paragraph -->
+  <xsl:mode name="flag-marks" on-no-match="shallow-copy"/>
+
+  <xsl:template match="model:par" mode="flag-marks">
+    <xsl:param name="start-content" as="node()*" tunnel="yes"/>
+    <xsl:param name="end-content" as="node()*" tunnel="yes"/>
+    <xsl:copy>
+      <xsl:sequence select="@*, $start-content, node(), $end-content"/>
+    </xsl:copy>
+  </xsl:template>
 
   <!-- Convert start or end flags to images, or to text in brackets -->
   <xsl:function name="typ:flag-marks" as="node()*">
@@ -273,11 +344,20 @@
       <xsl:variable name="text" select="substring-after(., '&#x9;')" as="xs:string"/>
       <xsl:choose>
         <xsl:when test="$image">
-          <typ:image src="{$image}">
-            <xsl:if test="$text">
-              <xsl:attribute name="alt" select="$text"/>
-            </xsl:if>
-          </typ:image>
+          <tpl:inline-image>
+            <code:argument>
+              <tpl:dita-image>
+                <code:argument>
+                  <type:str>{$image}</type:str>
+                </code:argument>
+                <xsl:if test="$text">
+                  <code:argument name="alt">
+                    <type:str>{$text}</type:str>
+                  </code:argument>
+                </xsl:if>
+              </tpl:dita-image>
+            </code:argument>
+          </tpl:inline-image>
         </xsl:when>
         <xsl:when test="$text">
           <xsl:value-of select="' [' || $text || '] '"/>

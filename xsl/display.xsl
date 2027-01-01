@@ -3,9 +3,15 @@
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:typ="com.elovirta.typst"
                 xmlns:dita-ot="http://dita-ot.sourceforge.net/ns/201007/dita-ot"
-                exclude-result-prefixes="xs typ dita-ot"
+                xmlns:ast="com.elovirta.typst.ast"
+                xmlns:code="com.elovirta.typst.code"
+                xmlns:type="com.elovirta.typst.type"
+                xmlns:model="com.elovirta.typst.model"
+                xmlns:tpl="com.elovirta.typst.template"
+                exclude-result-prefixes="#all"
+                expand-text="yes"
                 version="3.0"
-                default-mode="model">
+                default-mode="ast">
 
   <!-- Display attributes, and the rules of tables -->
 
@@ -14,10 +20,10 @@
                          contains-token(@class, 'topic/simpletable')]
                         [exists(typ:display-attributes(.))]"
                 priority="150">
-    <typ:display block="true">
-      <xsl:sequence select="typ:display-attributes(.)"/>
+    <tpl:display>
+      <xsl:apply-templates select="typ:display-attributes(.)" mode="display"/>
       <xsl:next-match/>
-    </typ:display>
+    </tpl:display>
   </xsl:template>
 
   <!-- Get the attributes that apply to a whole element. The frame of a table sets its outer rules instead. -->
@@ -28,6 +34,42 @@
     <xsl:sequence select="$element/@scale[. castable as xs:double][xs:double(.) gt 0],
                           $element/@frame[not($is-table)][. = ('all', 'sides', 'top', 'bottom', 'topbot')],
                           $element/@orient[. = 'land']"/>
+  </xsl:function>
+
+  <xsl:mode name="display"/>
+
+  <xsl:template match="@scale" mode="display">
+    <code:argument name="scale">
+      <type:ratio>{.}%</type:ratio>
+    </code:argument>
+  </xsl:template>
+
+  <xsl:template match="@frame" mode="display">
+    <code:argument name="frame">
+      <type:str>{.}</type:str>
+    </code:argument>
+  </xsl:template>
+
+  <xsl:template match="@orient" mode="display">
+    <code:argument name="landscape">
+      <type:str>page</type:str>
+    </code:argument>
+  </xsl:template>
+
+  <!-- Get the argument for the sides of a cell that have a rule. A cell without rules needs no argument. -->
+  <xsl:function name="typ:rules" as="element(code:argument)?">
+    <xsl:param name="sides" as="xs:string*"/>
+    <xsl:if test="exists($sides)">
+      <code:argument name="stroke">
+        <tpl:table-rules>
+          <xsl:for-each select="$sides">
+            <code:argument>
+              <type:str>{.}</type:str>
+            </code:argument>
+          </xsl:for-each>
+        </tpl:table-rules>
+      </code:argument>
+    </xsl:if>
   </xsl:function>
 
   <!-- Get the sides of a cell that have a rule. A rule between two cells belongs to the first cell. -->
@@ -68,23 +110,23 @@
                                               $tgroup/../@rowsep)[1] = '0'))"/>
   </xsl:function>
 
-  <!-- Add the frame of a simple table to the cells of its model -->
+  <!-- Add the frame of a simple table to its cells. The first cell of a row is on a new line. -->
   <xsl:mode name="simple-frame" on-no-match="shallow-copy"/>
 
-  <xsl:template match="typ:cell" mode="simple-frame">
+  <xsl:template match="model:table.cell" mode="simple-frame">
     <xsl:param name="frame" as="xs:string" tunnel="yes"/>
+    <xsl:variable name="table" select="ancestor::tpl:dita-table[1]" as="element()"/>
+    <xsl:variable name="cells" select="$table/(model:table.header/model:table.cell | model:table.cell)" as="element()+"/>
+    <xsl:variable name="next" select="$cells[. >> current()]" as="element()*"/>
     <xsl:copy>
-      <xsl:copy-of select="@*"/>
-      <xsl:attribute name="rules"
-                     select="typ:cell-rules($frame,
-                                            empty(preceding-sibling::typ:cell),
-                                            empty(following-sibling::typ:cell),
-                                            empty(preceding::typ:row[ancestor::typ:table[1] is
-                                                                     current()/ancestor::typ:table[1]]),
-                                            empty(following::typ:row[ancestor::typ:table[1] is
-                                                                     current()/ancestor::typ:table[1]]),
-                                            true(), true())"/>
-      <xsl:copy-of select="node()"/>
+      <xsl:sequence select="@*, code:argument[@name],
+                            typ:rules(typ:cell-rules($frame,
+                                                     exists(@break),
+                                                     empty($next) or exists($next[1]/@break),
+                                                     count($cells[@break][not(. >> current())]) eq 1,
+                                                     empty($next[@break]),
+                                                     true(), true())),
+                            code:argument[not(@name)], ast:body(.)"/>
     </xsl:copy>
   </xsl:template>
 

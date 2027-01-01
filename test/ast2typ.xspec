@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:code="com.elovirta.typst.code"
+               xmlns:type="com.elovirta.typst.type"
+               xmlns:op="com.elovirta.typst.operator"
+               xmlns:model="com.elovirta.typst.model"
+               xmlns:text="com.elovirta.typst.text"
+               xmlns:layout="com.elovirta.typst.layout"
+               xmlns:introspection="com.elovirta.typst.introspection"
+               xmlns:math="com.elovirta.typst.math"
+               xmlns:tpl="com.elovirta.typst.template" xmlns:x="http://www.jenitennison.com/xslt/xspec" stylesheet="../xsl/topic2typ.xsl">
+
+  <x:scenario label="par">
+    <x:context mode="markup"><model:par>Paragraph.</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'Paragraph.'"/>
+  </x:scenario>
+  <x:scenario label="blocks are separated by a blank line">
+    <x:context mode="markup"><model:document><model:par>One</model:par><model:par>Two</model:par></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'One&#xA;&#xA;Two&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="heading">
+    <x:context mode="markup"><model:heading label="id"><code:argument name="level"><type:int>2</type:int></code:argument>Title</model:heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'== Title &lt;id&gt;'"/>
+  </x:scenario>
+  <x:scenario label="heading outside outline">
+    <x:context mode="markup"><model:heading><code:argument name="level"><type:int>2</type:int></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument>Title</model:heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#heading(level: 2, outlined: false)[Title]'"/>
+  </x:scenario>
+  <x:scenario label="title of an example">
+    <x:context mode="markup"><tpl:section-title><code:argument><type:str>example</type:str></code:argument><code:argument name="level"><type:int>2</type:int></code:argument>Title</tpl:section-title></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#section-title(&quot;example&quot;, level: 2)[Title]'"/>
+  </x:scenario>
+  <x:scenario label="figure">
+    <x:context mode="markup"><model:figure label="f"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="caption"><type:content>Caption</type:content></code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image></model:figure></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, caption: [Caption])[&#xA;#dita-image(&quot;a.svg&quot;)&#xA;] &lt;f&gt;'"/>
+  </x:scenario>
+  <x:scenario label="figure without caption">
+    <x:context mode="markup"><model:figure><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument><model:par>Text</model:par></model:figure></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, numbering: none, outlined: false)[Text]'"/>
+  </x:scenario>
+  <x:scenario label="list">
+    <x:context mode="markup"><model:list><model:list.item><model:par>One</model:par></model:list.item><model:list.item><model:par>Two</model:par></model:list.item></model:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- One&#xA;- Two'"/>
+  </x:scenario>
+  <x:scenario label="enum">
+    <x:context mode="markup"><model:enum><model:enum.item><model:par>One</model:par></model:enum.item><model:enum.item><model:par>Two</model:par></model:enum.item></model:enum></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'+ One&#xA;+ Two'"/>
+  </x:scenario>
+  <x:scenario label="enum with start number">
+    <x:context mode="markup"><model:enum><model:enum.item><code:argument><type:int>3</type:int></code:argument><model:par>One</model:par></model:enum.item><model:enum.item><model:par>Two</model:par></model:enum.item></model:enum></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'3. One&#xA;+ Two'"/>
+  </x:scenario>
+  <x:scenario label="nested list">
+    <x:context mode="markup"><model:list><model:list.item><model:par>Outer</model:par><model:list><model:list.item><model:par>Inner</model:par></model:list.item></model:list></model:list.item><model:list.item><model:par>Next</model:par></model:list.item></model:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- Outer&#xA;  - Inner&#xA;- Next'"/>
+  </x:scenario>
+  <x:scenario label="list item with two paragraphs">
+    <x:context mode="markup"><model:list><model:list.item><model:par>One</model:par><model:par>Two</model:par></model:list.item><model:list.item><model:par>Three</model:par></model:list.item></model:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- One&#xA;&#xA;  Two&#xA;&#xA;- Three'"/>
+  </x:scenario>
+  <x:scenario label="adjacent lists are kept apart">
+    <x:context mode="markup"><model:document><model:list><model:list.item><model:par>A</model:par></model:list.item></model:list><model:list><model:list.item><model:par>B</model:par></model:list.item></model:list></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- A&#xA;&#xA;#block[&#xA;- B&#xA;]&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="terms">
+    <x:context mode="markup"><model:terms><model:terms.item><code:argument name="term"><type:content>Term</type:content></code:argument><model:par>Definition.</model:par></model:terms.item></model:terms></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'/ Term: Definition.'"/>
+  </x:scenario>
+  <x:scenario label="terms of an element">
+    <x:context mode="markup"><model:list><model:list.item><tpl:block-element><code:argument><type:str>dl</type:str></code:argument><model:terms><model:terms.item><code:argument name="term"><type:content>A</type:content></code:argument><model:par>B</model:par></model:terms.item><model:terms.item><code:argument name="term"><type:content>C</type:content></code:argument><model:par>D</model:par></model:terms.item></model:terms></tpl:block-element></model:list.item></model:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- #block-element(&quot;dl&quot;)[&#xA;/ A: B&#xA;/ C: D&#xA;]'"/>
+  </x:scenario>
+  <x:scenario label="colon in term">
+    <x:context mode="markup"><model:terms><model:terms.item><code:argument name="term"><type:content>a:b</type:content></code:argument><model:par>C</model:par></model:terms.item></model:terms></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'/ a\:b: C'"/>
+  </x:scenario>
+  <x:scenario label="note">
+    <x:context mode="markup"><tpl:note><code:argument name="type"><type:str>warning</type:str></code:argument><code:argument name="label"><type:content>Varoitus</type:content></code:argument><model:par>Text</model:par></tpl:note></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#note(type: &quot;warning&quot;, label: [Varoitus])[Text]'"/>
+  </x:scenario>
+  <x:scenario label="block quote">
+    <x:context mode="markup"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><model:par>Text</model:par></model:quote></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#quote(block: true)[Text]'"/>
+  </x:scenario>
+  <x:scenario label="block quote with a source">
+    <x:context mode="markup"><model:quote><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="attribution"><type:content>A</type:content></code:argument><model:par>Text</model:par></model:quote></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#quote(block: true, attribution: [A])[Text]'"/>
+  </x:scenario>
+  <x:scenario label="list without markers">
+    <x:context mode="markup"><model:list><code:argument name="marker"><type:none/></code:argument><code:argument name="body-indent"><type:length>0pt</type:length></code:argument><model:list.item><model:par>a</model:par></model:list.item><model:list.item><model:par>b</model:par></model:list.item></model:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#list(marker: none, body-indent: 0pt, [a], [b])'"/>
+  </x:scenario>
+  <x:scenario label="footnote with a callout">
+    <x:context mode="markup"><model:par>a<model:footnote><code:argument name="numbering"><code:function><code:parameter name="_"/><type:content>*</type:content></code:function></code:argument><model:par>b</model:par></model:footnote><code:method name="update"><introspection:counter><code:argument><code:variable name="footnote"/></code:argument></introspection:counter><code:argument><code:function><code:parameter name="n"/><op:subtract><code:variable name="n"/><type:int>1</type:int></op:subtract></code:function></code:argument></code:method></model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#footnote(numbering: _ => [\*])[b]#counter(footnote).update(n => n - 1)'"/>
+  </x:scenario>
+  <x:scenario label="outline">
+    <x:context mode="markup"><tpl:list-of-tables><code:argument name="title"><type:content>Taulukko</type:content></code:argument></tpl:list-of-tables></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#list-of-tables(title: [Taulukko])'"/>
+  </x:scenario>
+  <x:scenario label="strong">
+    <x:context mode="markup"><model:strong>Bold</model:strong></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'*Bold*'"/>
+  </x:scenario>
+  <x:scenario label="strong inside word">
+    <x:context mode="markup"><model:par>un<model:strong>bold</model:strong>ed</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'un#strong[bold]ed'"/>
+  </x:scenario>
+  <x:scenario label="strong inside strong">
+    <x:context mode="markup"><model:strong>a <model:strong>b</model:strong> c</model:strong></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'*a #strong[b] c*'"/>
+  </x:scenario>
+  <x:scenario label="empty strong is removed">
+    <x:context mode="markup"><model:par>ab</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'ab'"/>
+  </x:scenario>
+  <x:scenario label="emph">
+    <x:context mode="markup"><model:emph>Italic</model:emph></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'_Italic_'"/>
+  </x:scenario>
+  <x:scenario label="emph inside word">
+    <x:context mode="markup"><model:par>un<model:emph>real</model:emph>ed</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'un#emph[real]ed'"/>
+  </x:scenario>
+  <x:scenario label="sub">
+    <x:context mode="markup"><text:sub>Subscript</text:sub></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#sub[Subscript]'"/>
+  </x:scenario>
+  <x:scenario label="super">
+    <x:context mode="markup"><text:super>Superscript</text:super></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#super[Superscript]'"/>
+  </x:scenario>
+  <x:scenario label="underline">
+    <x:context mode="markup"><text:underline>a</text:underline></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#underline[a]'"/>
+  </x:scenario>
+  <x:scenario label="strike">
+    <x:context mode="markup"><text:strike>a</text:strike></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#strike[a]'"/>
+  </x:scenario>
+  <x:scenario label="overline">
+    <x:context mode="markup"><text:overline>a</text:overline></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#overline[a]'"/>
+  </x:scenario>
+  <x:scenario label="inline quote">
+    <x:context mode="markup"><model:quote>a</model:quote></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#quote[a]'"/>
+  </x:scenario>
+  <x:scenario label="chapter heading">
+    <x:context mode="markup"><model:heading><code:argument name="level"><type:int>1</type:int></code:argument><code:argument name="supplement"><tpl:chapter-label><code:argument><type:str>chapter</type:str></code:argument><code:argument><type:str>1</type:str></code:argument><code:argument><type:content>Chapter 1</type:content></code:argument></tpl:chapter-label></code:argument>a</model:heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)"
+              select="'#heading(level: 1, supplement: chapter-label(&quot;chapter&quot;, &quot;1&quot;, [Chapter 1]))[a]'"/>
+  </x:scenario>
+  <x:scenario label="introduction of a chapter">
+    <x:context mode="markup"><tpl:chapter-introduction><code:argument name="kind"><type:str>chapter</type:str></code:argument><model:par>a</model:par></tpl:chapter-introduction></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#chapter-introduction(kind: &quot;chapter&quot;)[a]'"/>
+  </x:scenario>
+  <x:scenario label="statements">
+    <x:context mode="markup"><model:document><code:import source="template.typ"/><code:let name="a"><code:method name="with"><code:variable name="a"/><code:argument name="b"><type:bool>true</type:bool></code:argument></code:method></code:let><code:show><code:method name="with"><code:variable name="a"/><code:argument name="b" break="true"><type:auto/></code:argument><code:argument name="c" break="true"><type:array><type:str>d</type:str></type:array></code:argument></code:method></code:show></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#import &quot;template.typ&quot;: *&#xA;&#xA;#let a = a.with(b: true)&#xA;&#xA;#show: a.with(&#xA;  b: auto,&#xA;  c: (&quot;d&quot;,),&#xA;)&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="operators">
+    <x:scenario label="precedence">
+      <x:context mode="code"><op:multiply><op:add><type:int>1</type:int><type:int>2</type:int></op:add><type:int>-3</type:int></op:multiply></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'(1 + 2) * -3'"/>
+    </x:scenario>
+    <x:scenario label="order">
+      <x:context mode="code"><op:subtract><type:int>1</type:int><op:subtract><type:int>2</type:int><type:int>3</type:int></op:subtract></op:subtract></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'1 - (2 - 3)'"/>
+    </x:scenario>
+    <x:scenario label="in markup">
+      <x:context mode="markup"><op:add><code:variable name="a"/><type:int>1</type:int></op:add></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'#(a + 1)'"/>
+    </x:scenario>
+  </x:scenario>
+  <x:scenario label="paragraph of an element">
+    <x:context mode="markup"><tpl:block-element><code:argument><type:str>shortdesc</type:str></code:argument><model:par>a <model:strong>b</model:strong></model:par></tpl:block-element></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#block-element(&quot;shortdesc&quot;)[a *b*]'"/>
+  </x:scenario>
+  <x:scenario label="code of an element, next to text">
+    <x:context mode="markup"><model:par>a<tpl:inline-element><code:argument><type:str>codeph</type:str></code:argument><text:raw>b_c</text:raw></tpl:inline-element>(d)</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#inline-element(&quot;codeph&quot;)[`b_c`];(d)'"/>
+  </x:scenario>
+  <x:scenario label="menu separator">
+    <x:context mode="markup"><model:par>a<tpl:menu-separator/>b</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#menu-separator()b'"/>
+  </x:scenario>
+  <x:scenario label="display attributes">
+    <x:context mode="markup"><tpl:display><code:argument name="scale"><type:ratio>80%</type:ratio></code:argument><code:argument name="frame"><type:str>all</type:str></code:argument><model:par>a</model:par></tpl:display></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#display(scale: 80%, frame: &quot;all&quot;)[a]'"/>
+  </x:scenario>
+  <x:scenario label="landscape inside a list item">
+    <x:context mode="markup"><model:list><model:list.item><tpl:display><code:argument name="landscape"><type:str>page</type:str></code:argument><model:par>a</model:par></tpl:display></model:list.item></model:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- #display(landscape: &quot;page&quot;)[a]'"/>
+  </x:scenario>
+  <x:scenario label="table rules">
+    <x:context mode="markup"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:fraction>1fr</type:fraction></type:array></code:argument><code:argument name="stroke" break="true"><type:none/></code:argument><model:table.cell break="true"><code:argument name="stroke"><tpl:table-rules><code:argument><type:str>top</type:str></code:argument></tpl:table-rules></code:argument><code:argument><layout:rotate><code:argument><type:angle>-90deg</type:angle></code:argument><code:argument name="reflow"><type:bool>true</type:bool></code:argument>a</layout:rotate></code:argument></model:table.cell></tpl:dita-table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr,),&#xA;  stroke: none,&#xA;  table.cell(stroke: table-rules(&quot;top&quot;), rotate(-90deg, reflow: true)[a]),&#xA;)'"/>
+  </x:scenario>
+  <x:scenario label="inline flag">
+    <x:context mode="markup"><model:par><tpl:flag><code:argument name="color"><type:str>#008000</type:str></code:argument><code:argument name="style"><type:array><type:str>bold</type:str><type:str>underline</type:str></type:array></code:argument>a</tpl:flag>(b)</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#flag(color: &quot;#008000&quot;, style: (&quot;bold&quot;, &quot;underline&quot;))[a];(b)'"/>
+  </x:scenario>
+  <x:scenario label="block flag">
+    <x:context mode="markup"><tpl:flag><code:argument name="bar"><type:str>#008000</type:str></code:argument><code:argument name="block"><type:bool>true</type:bool></code:argument><model:par>a</model:par></tpl:flag></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#flag(bar: &quot;#008000&quot;, block: true)[a]'"/>
+  </x:scenario>
+  <x:scenario label="footnote">
+    <x:context mode="markup"><model:par>a<model:footnote><model:par>b</model:par></model:footnote>.</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#footnote[b].'"/>
+  </x:scenario>
+  <x:scenario label="line break">
+    <x:context mode="markup"><model:par>a<text:linebreak/>b</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a\ b'"/>
+  </x:scenario>
+  <x:scenario label="image">
+    <x:context mode="markup"><layout:align><code:argument><code:variable name="center"/></code:argument><code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument><code:argument name="width"><type:length>2in</type:length></code:argument><code:argument name="alt"><type:str>a "b"</type:str></code:argument></tpl:dita-image></code:argument></layout:align></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#align(center, dita-image(&quot;a.svg&quot;, width: 2in, alt: &quot;a \&quot;b\&quot;&quot;))'"/>
+  </x:scenario>
+  <x:scenario label="image with width and height">
+    <x:context mode="markup"><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument><code:argument name="width"><type:length>2in</type:length></code:argument><code:argument name="height"><type:length>1in</type:length></code:argument><code:argument name="fit"><type:str>stretch</type:str></code:argument></tpl:dita-image></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-image(&quot;a.svg&quot;, width: 2in, height: 1in, fit: &quot;stretch&quot;)'"/>
+  </x:scenario>
+  <x:scenario label="image with scale">
+    <x:context mode="markup"><layout:scale><code:argument><type:ratio>50%</type:ratio></code:argument><code:argument name="reflow"><type:bool>true</type:bool></code:argument><code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image></code:argument></layout:scale></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#scale(50%, reflow: true, dita-image(&quot;a.svg&quot;))'"/>
+  </x:scenario>
+  <x:scenario label="inline image">
+    <x:context mode="markup"><model:par>a <tpl:inline-image><code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image></code:argument></tpl:inline-image> b</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a #inline-image(dita-image(&quot;a.svg&quot;)) b'"/>
+  </x:scenario>
+  <x:scenario label="bold without hyphenation">
+    <x:context mode="markup"><model:par>a <tpl:inline-element><code:argument><type:str>uicontrol</type:str></code:argument>Save <model:emph>b</model:emph></tpl:inline-element></model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a #inline-element(&quot;uicontrol&quot;)[Save _b_]'"/>
+  </x:scenario>
+  <x:scenario label="inline image with a size">
+    <x:context mode="markup"><tpl:inline-image><code:argument name="sized"><type:bool>true</type:bool></code:argument><code:argument><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument><code:argument name="height"><type:length>1in</type:length></code:argument></tpl:dita-image></code:argument></tpl:inline-image></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#inline-image(sized: true, dita-image(&quot;a.svg&quot;, height: 1in))'"/>
+  </x:scenario>
+  <x:scenario label="call before a period and a letter">
+    <x:context mode="markup"><model:par><text:sub>2</text:sub>.txt</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#sub[2];.txt'"/>
+  </x:scenario>
+  <x:scenario label="call before a parenthesis">
+    <x:context mode="markup"><model:par><text:sub>2</text:sub>(b)</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#sub[2];(b)'"/>
+  </x:scenario>
+  <x:scenario label="call before a semicolon">
+    <x:context mode="markup"><model:par><text:sub>2</text:sub>; b</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#sub[2];; b'"/>
+  </x:scenario>
+  <x:scenario label="external link">
+    <x:context mode="markup"><model:link><code:argument><type:str>https://example.com/</type:str></code:argument>Example</model:link></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#link(&quot;https://example.com/&quot;)[Example]'"/>
+  </x:scenario>
+  <x:scenario label="external link without text">
+    <x:context mode="markup"><model:link><code:argument><type:str>https://example.com/a_b</type:str></code:argument></model:link></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#link(&quot;https://example.com/a_b&quot;)'"/>
+  </x:scenario>
+  <x:scenario label="internal link">
+    <x:context mode="markup"><model:document><model:heading label="id"><code:argument name="level"><type:int>1</type:int></code:argument>T</model:heading><model:par><model:link><code:argument><type:label>id</type:label></code:argument>Text</model:link></model:par></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'= T &lt;id&gt;&#xA;&#xA;#link(&lt;id&gt;)[Text]&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="internal link without text">
+    <x:context mode="markup"><model:document><model:heading label="id"><code:argument name="level"><type:int>1</type:int></code:argument>Title</model:heading><model:par><model:link><code:argument><type:label>id</type:label></code:argument>Title</model:link></model:par></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'= Title &lt;id&gt;&#xA;&#xA;#link(&lt;id&gt;)[Title]&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="internal link to a missing target">
+    <x:context mode="markup"><model:par>Text</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'Text'"/>
+  </x:scenario>
+  <x:scenario label="reference to a figure">
+    <x:context mode="markup"><model:document><model:figure label="f"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="caption"><type:content>C</type:content></code:argument><model:par>A</model:par></model:figure><model:par>See <model:ref><code:argument><type:label>f</type:label></code:argument></model:ref>.</model:par></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#figure(kind: image, caption: [C])[A] &lt;f&gt;&#xA;&#xA;See #ref(&lt;f&gt;).&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="reference to a figure without caption">
+    <x:context mode="markup"><model:document><model:figure label="f"><code:argument name="kind"><code:variable name="image"/></code:argument><code:argument name="numbering"><type:none/></code:argument><code:argument name="outlined"><type:bool>false</type:bool></code:argument><model:par>A</model:par></model:figure><model:par>See <model:link><code:argument><type:label>f</type:label></code:argument>B</model:link>.</model:par></model:document></x:context>
+    <x:expect label="link" test="ends-with(string-join($x:result), '] &lt;f&gt;&#xA;&#xA;See #link(&lt;f&gt;)[B].&#xA;')"/>
+  </x:scenario>
+  <x:scenario label="anchor for a linked item">
+    <x:context mode="markup"><model:document><model:list><model:list.item label="i"><model:par>A</model:par></model:list.item></model:list><model:par><model:link><code:argument><type:label>i</type:label></code:argument>Text</model:link></model:par></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- #metadata(none)&lt;i&gt;A&#xA;&#xA;#link(&lt;i&gt;)[Text]&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="no anchor for an item without links">
+    <x:context mode="markup"><model:list><model:list.item><model:par>A</model:par></model:list.item></model:list></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'- A'"/>
+  </x:scenario>
+  <x:scenario label="label with special characters">
+    <x:context mode="markup"><model:heading label="a b"><code:argument name="level"><type:int>1</type:int></code:argument>A</model:heading></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'= A #label(&quot;a b&quot;)'"/>
+  </x:scenario>
+  <x:scenario label="escape markup">
+    <x:context mode="markup"><model:par>`a` @b #c [d] *e* _f_</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\`a\` \@b \#c \[d\] \*e\* \_f\_'"/>
+  </x:scenario>
+  <x:scenario label="escape math, label, and backslash">
+    <x:context mode="markup"><model:par>$5 a&lt;b c~d e\f</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\$5 a\&lt;b c\~d e\\f'"/>
+  </x:scenario>
+  <x:scenario label="escape shorthands">
+    <x:context mode="markup"><model:par>a -- b --- c ... -5 1-2 d-e</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a \-\- b \-\-- c \... \-5 1\-2 d-e'"/>
+  </x:scenario>
+  <x:scenario label="escape comments and URLs">
+    <x:context mode="markup"><model:par>http://a.b /* c */</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'http:\/\/a.b /\* c \*/'"/>
+  </x:scenario>
+  <x:scenario label="escape heading marker">
+    <x:context mode="markup"><model:par>= a</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\= a'"/>
+  </x:scenario>
+  <x:scenario label="escape list marker">
+    <x:context mode="markup"><model:par>- a</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\- a'"/>
+  </x:scenario>
+  <x:scenario label="escape enum marker">
+    <x:context mode="markup"><model:par>+ a</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\+ a'"/>
+  </x:scenario>
+  <x:scenario label="escape term marker">
+    <x:context mode="markup"><model:par>/ a: b</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'\/ a: b'"/>
+  </x:scenario>
+  <x:scenario label="escape number marker">
+    <x:context mode="markup"><model:par>12. a</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'12\. a'"/>
+  </x:scenario>
+  <x:scenario label="raw">
+    <x:context mode="markup"><model:par>a <text:raw>x_y</text:raw> b</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a `x_y` b'"/>
+  </x:scenario>
+  <x:scenario label="raw with special characters">
+    <x:context mode="markup"><model:par>a<text:raw>x_y "z" \n</text:raw>b</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'a#raw(&quot;x_y \&quot;z\&quot; \\n&quot;)b'"/>
+  </x:scenario>
+  <x:scenario label="hazard statement">
+    <x:context mode="markup"><tpl:hazard-statement><code:argument name="type"><type:str>danger</type:str></code:argument><code:argument name="label"><type:content>Danger</type:content></code:argument><code:argument name="symbol"><type:content><tpl:dita-image><code:argument><type:str>a.svg</type:str></code:argument></tpl:dita-image></type:content></code:argument><tpl:block-element><code:argument><type:str>typeofhazard</type:str></code:argument><model:par>A</model:par></tpl:block-element></tpl:hazard-statement></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#hazard-statement(type: &quot;danger&quot;, label: [Danger], symbol: [&#xA;#dita-image(&quot;a.svg&quot;)&#xA;])[&#xA;#block-element(&quot;typeofhazard&quot;)[A]&#xA;]'"/>
+  </x:scenario>
+  <x:scenario label="raw with backtick">
+    <x:context mode="markup"><model:par><text:raw>a`b</text:raw></model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#raw(&quot;a`b&quot;)'"/>
+  </x:scenario>
+  <x:scenario label="raw block">
+    <x:context mode="markup"><text:raw><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="lang"><type:str>java</type:str></code:argument>a
+  b</text:raw></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#raw(&quot;a\n  b&quot;, block: true, lang: &quot;java&quot;)'"/>
+  </x:scenario>
+  <x:scenario label="raw block of an element">
+    <x:context mode="markup"><tpl:code-block><code:argument><type:str>codeblock</type:str></code:argument><code:argument><type:str>a</type:str></code:argument><code:argument name="line-numbers"><type:bool>true</type:bool></code:argument><code:argument name="lang"><type:str>java</type:str></code:argument></tpl:code-block></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#code-block(&quot;codeblock&quot;, &quot;a&quot;, line-numbers: true, lang: &quot;java&quot;)'"/>
+  </x:scenario>
+  <x:scenario label="table">
+    <x:context mode="markup"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:auto/></type:array></code:argument><code:argument name="header-rows" break="true"><type:int>1</type:int></code:argument><model:table.header break="true"><model:table.cell break="true"><code:argument><tpl:header-cell><model:par>Head</model:par></tpl:header-cell></code:argument></model:table.cell></model:table.header><model:table.cell break="true"><model:par>Cell</model:par></model:table.cell></tpl:dita-table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (auto,),&#xA;  header-rows: 1,&#xA;  table.header(&#xA;    header-cell[Head],&#xA;  ),&#xA;  [Cell],&#xA;)'"/>
+  </x:scenario>
+  <x:scenario label="table with column widths">
+    <x:context mode="markup"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:fraction>1fr</type:fraction><type:length>2in</type:length></type:array></code:argument><model:table.cell break="true"><model:par>A</model:par></model:table.cell><model:table.cell><model:par>B</model:par></model:table.cell></tpl:dita-table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr, 2in),&#xA;  [A], [B],&#xA;)'"/>
+  </x:scenario>
+  <x:scenario label="table with spans and alignment">
+    <x:context mode="markup"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:fraction>1fr</type:fraction><type:fraction>1fr</type:fraction></type:array></code:argument><model:table.cell break="true"><code:argument name="colspan"><type:int>2</type:int></code:argument><code:argument name="align"><code:variable name="center"/></code:argument><model:par>A</model:par></model:table.cell><model:table.cell break="true"><code:argument name="rowspan"><type:int>2</type:int></code:argument><model:par>B</model:par></model:table.cell><model:table.cell/></tpl:dita-table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr, 1fr),&#xA;  table.cell(colspan: 2, align: center, [A]),&#xA;  table.cell(rowspan: 2, [B]), [],&#xA;)'"/>
+  </x:scenario>
+  <x:scenario label="table cell with blocks">
+    <x:context mode="markup"><tpl:dita-table><code:argument name="columns" break="true"><type:array><type:fraction>1fr</type:fraction></type:array></code:argument><model:table.cell break="true"><model:par>A</model:par><model:list><model:list.item><model:par>B</model:par></model:list.item></model:list></model:table.cell></tpl:dita-table></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#dita-table(&#xA;  columns: (1fr,),&#xA;  [&#xA;A&#xA;&#xA;- B&#xA;],&#xA;)'"/>
+  </x:scenario>
+  <x:scenario label="strong that starts with a slash">
+    <x:context mode="markup"><model:strong>/a</model:strong></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#strong[/a]'"/>
+  </x:scenario>
+  <x:scenario label="strong that ends with a slash">
+    <x:context mode="markup"><model:strong>../</model:strong></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#strong[../]'"/>
+  </x:scenario>
+  <x:scenario label="anchor">
+    <x:context mode="markup"><model:document><introspection:metadata label="a"><code:argument><type:none/></code:argument></introspection:metadata><model:par><introspection:metadata label="b"><code:argument><type:none/></code:argument></introspection:metadata>B <model:link><code:argument><type:label>a</type:label></code:argument>A</model:link><model:link><code:argument><type:label>b</type:label></code:argument>B</model:link></model:par></model:document></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#metadata(none)&lt;a&gt;&#xA;&#xA;#metadata(none)&lt;b&gt;B #link(&lt;a&gt;)[A]#link(&lt;b&gt;)[B]&#xA;'"/>
+  </x:scenario>
+  <x:scenario label="index marker">
+    <x:context mode="markup"><model:par>A<introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>b:</type:str></type:pair></type:dictionary></code:argument></introspection:metadata><introspection:metadata label="dita-index"><code:argument><type:dictionary><type:pair key="key"><type:str>c</type:str></type:pair><type:pair key="range"><type:str>start</type:str></type:pair></type:dictionary></code:argument></introspection:metadata> d</model:par></x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'A#metadata((key: &quot;b:&quot;))&lt;dita-index>#metadata((key: &quot;c&quot;, range: &quot;start&quot;))&lt;dita-index> d'"/>
+  </x:scenario>
+  <x:scenario label="index">
+    <x:context mode="markup">
+      <tpl:index-list>
+        <code:argument name="title"><type:content>Index</type:content></code:argument>
+        <code:argument name="see"><type:str>, See </type:str></code:argument>
+        <code:argument name="see-also"><type:str>See also </type:str></code:argument>
+        <code:argument>
+          <type:array>
+            <type:dictionary break="true">
+              <type:pair key="label"><type:content>C</type:content></type:pair>
+              <type:pair key="entries">
+                <type:array>
+                  <type:dictionary break="true">
+                    <type:pair key="body"><type:content>c</type:content></type:pair>
+                    <type:pair key="keys"><type:array><type:str>c:</type:str></type:array></type:pair>
+                    <type:pair key="id"><type:none/></type:pair>
+                  </type:dictionary>
+                </type:array>
+              </type:pair>
+            </type:dictionary>
+          </type:array>
+        </code:argument>
+      </tpl:index-list>
+    </x:context>
+    <x:expect label="typst" test="string-join($x:result)" select="'#index-list(title: [Index], see: &quot;, See &quot;, see-also: &quot;See also &quot;, (&#xA;  (label: [C], entries: (&#xA;    (body: [c], keys: (&quot;c:&quot;,), id: none),&#xA;  )),&#xA;))'"/>
+  </x:scenario>
+
+  <x:scenario label="Equations">
+    <x:scenario label="inline equation">
+      <x:context mode="markup"><math:equation><math:symbol>x</math:symbol></math:equation></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$x$'"/>
+    </x:scenario>
+    <x:scenario label="block equation">
+      <x:context mode="markup"><math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><math:symbol>x</math:symbol></math:equation></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$ x $'"/>
+    </x:scenario>
+    <x:scenario label="block equation with a label">
+      <x:context mode="markup"><model:document><math:equation label="e"><code:argument name="block"><type:bool>true</type:bool></code:argument><math:symbol>x</math:symbol></math:equation><model:par><model:link><code:argument><type:label>e</type:label></code:argument>text</model:link></model:par></model:document></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$ x $ &lt;e&gt;&#10;&#10;#link(&lt;e&gt;)[text]&#10;'"/>
+    </x:scenario>
+    <x:scenario label="generated number">
+      <x:context mode="markup"><math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="numbering"><type:str>(1)</type:str></code:argument><math:symbol>x</math:symbol></math:equation></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'#math.equation(block: true, numbering: &quot;(1)&quot;, $ x $)'"/>
+    </x:scenario>
+    <x:scenario label="own number">
+      <x:context mode="markup"><math:equation><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="numbering"><code:function><code:parameter name="_"/><type:content>(A.1)</type:content></code:function></code:argument><math:symbol>x</math:symbol></math:equation><code:method name="update"><introspection:counter><code:argument><code:field name="equation"><code:variable name="math"/></code:field></code:argument></introspection:counter><code:argument><code:function><code:parameter name="n"/><op:subtract><code:variable name="n"/><type:int>1</type:int></op:subtract></code:function></code:argument></code:method></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'#math.equation(block: true, numbering: _ =&gt; [(A.1)], $ x $)#counter(math.equation).update(n =&gt; n - 1)'"/>
+    </x:scenario>
+    <x:scenario label="link to a numbered equation shows the number">
+      <x:context mode="markup"><model:document><math:equation label="e"><code:argument name="block"><type:bool>true</type:bool></code:argument><code:argument name="numbering"><type:str>(1)</type:str></code:argument><math:symbol>x</math:symbol></math:equation><model:par><model:ref><code:argument><type:label>e</type:label></code:argument></model:ref></model:par></model:document></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'#math.equation(block: true, numbering: &quot;(1)&quot;, $ x $) &lt;e&gt;&#10;&#10;#ref(&lt;e&gt;)&#10;'"/>
+    </x:scenario>
+    <x:scenario label="text after an equation">
+      <x:context mode="markup"><model:par><math:equation><math:symbol>x</math:symbol></math:equation>.a (b)</model:par></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'$x$.a (b)'"/>
+    </x:scenario>
+    <x:scenario label="link to a heading with an equation">
+      <x:context mode="markup"><model:document><model:heading label="h"><code:argument name="level"><type:int>1</type:int></code:argument>A <math:equation><math:symbol>x</math:symbol></math:equation></model:heading><model:par><model:link><code:argument><type:label>h</type:label></code:argument>A <math:equation><math:symbol>x</math:symbol></math:equation></model:link></model:par></model:document></x:context>
+      <x:expect label="typst" test="string-join($x:result)" select="'= A $x$ &lt;h&gt;&#10;&#10;#link(&lt;h&gt;)[A $x$]&#10;'"/>
+    </x:scenario>
+  </x:scenario>
+
+</x:description>
