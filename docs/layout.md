@@ -4,7 +4,7 @@ The layout is a Typst template. You change it with ordinary Typst `set` and `sho
 
 1. Copy `resources/template.typ`.
 2. Add rules to the `theme` function in the copy.
-3. Set `typst.template` to the copy.
+3. Set `typst.template` to the absolute path of the copy.
 
 ```typst
 #import "base.typ": *

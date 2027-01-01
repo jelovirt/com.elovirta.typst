@@ -50,8 +50,10 @@ The layout is a Typst template with ordinary `set` and `show` rules. Save this a
 Then use it:
 
 ```shell
-dita --input=book.ditamap --format=typst --typst.template=template.typ
+dita --input=book.ditamap --format=typst --typst.template="$PWD/template.typ"
 ```
+
+The path of the template must be absolute.
 
 For styles of DITA elements, numbering, headers and footers, and template functions, see [Change the layout](docs/layout.md).
 
