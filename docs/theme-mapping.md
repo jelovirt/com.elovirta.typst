@@ -121,8 +121,8 @@ The plug-in copies only the template and `base.typ`, so a template can't refer t
 | `chapter.numbering` | Not supported. Chapter numbers continue through parts. |
 | `cover`, `cover-title`, `cover-titlealt` | Parameter `title-page`. For the title only: `show title: set …` |
 | `cover-image-metadata`, `cover-image-topic` | Not supported |
-| `toc` | `show outline: …`. For the title, see [Style DITA elements](../README.md#style-dita-elements). |
-| `toc-1` – `toc-6`, `toc-chapter`, `toc-part`, `toc-appendix` | `show outline.entry: it => { … }` with `topic-fields(it.element)`. See [Style DITA elements](../README.md#style-dita-elements). |
+| `toc` | `show outline: …`. For the title, see [Style DITA elements](layout.md#style-dita-elements). |
+| `toc-1` – `toc-6`, `toc-chapter`, `toc-part`, `toc-appendix` | `show outline.entry: it => { … }` with `topic-fields(it.element)`. See [Style DITA elements](layout.md#style-dita-elements). |
 | `toc.maximum-level` | `set outline(depth: 3)` |
 | `chapter-toc`, `part-toc`, `appendix-toc` | `topics-in-chapter(depth: 2)` in the function `chapter-introduction` |
 | `shortdesc` | `show <dita:shortdesc>: set …` |
