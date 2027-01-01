@@ -66,11 +66,11 @@
 
 ## Layout and language
 
-- By default, headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1". To add section numbers, see [Number titles, figures, and pages](../README.md#number-titles-figures-and-pages).
+- By default, headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1". To add section numbers, see [Number titles, figures, and pages](layout.md#number-titles-figures-and-pages).
 - A cross-reference has a page number only if DITA-OT generated its text. All related links have page numbers.
 - The titles of the parts of a troubleshooting topic, such as "Cause", are only in English. In other languages, the parts have no titles. To add a language, edit `xsl/strings.xml`.
 - The title page shows only the title, subtitle, and authors. Other book metadata, such as the publisher, is left out.
-- Customizations of the `org.dita.pdf2` plug-in have no effect. Use a [Typst template](../README.md#change-the-layout) or a PDF theme file instead. Themes require the `com.elovirta.pdf` plug-in, and some theme keys have no Typst equivalent. See [Mapping from PDF theme files](theme-mapping.md).
+- Customizations of the `org.dita.pdf2` plug-in have no effect. Use a [Typst template](layout.md) or a PDF theme file instead. Themes require the `com.elovirta.pdf` plug-in, and some theme keys have no Typst equivalent. See [Mapping from PDF theme files](theme-mapping.md).
 - Lists of figures and tables have the titles "Figure" and "Table" in languages for which the `org.dita.pdf2` plug-in has no titles for the lists.
 - The titles of the brief table of contents and of the topic list of a chapter are not translated. Set `brief-title` of `table-of-contents` and `title` of `topics-in-chapter` in the template.
 - The default fonts don't include all writing systems. For others, such as Arabic or Japanese, Typst uses the fonts on the computer, so the result can vary. To choose the fonts, change the template.
