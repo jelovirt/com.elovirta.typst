@@ -7,9 +7,9 @@ Build a Docker image that has DITA-OT, Typst, and the plug-in, so that you need 
 1. Save this as `Dockerfile` in an empty directory:
 
    ```dockerfile
-   FROM ghcr.io/dita-ot/dita-ot:4.4.2
+   FROM ghcr.io/dita-ot/dita-ot:4.5
    COPY --from=ghcr.io/typst/typst:0.15.1 /bin/typst /usr/local/bin/typst
-   RUN dita install https://github.com/jelovirt/com.elovirta.typst/releases/download/0.1.0/com.elovirta.typst-0.1.0.zip
+   RUN dita install https://github.com/jelovirt/com.elovirta.typst/releases/download/0.2.0/com.elovirta.typst-0.2.0.zip
    ```
 
 2. In that directory, build the image:
@@ -44,11 +44,11 @@ On Linux, if DITA-OT can't create the output directory, add `--user "$(id -u):$(
 
 ## Use a template
 
-Save the template in the current directory. In the command, start its path with `/src`, which is the name of the directory in the container:
+Save the template in the current directory, and add the `typst.template` parameter to the command:
 
 ```shell
 docker run -it --rm -v "$PWD":/src -w /src dita-ot-typst \
-  --input=book.ditamap --format=typst --output=out --typst.template=/src/template.typ
+  --input=book.ditamap --format=typst --output=out --typst.template=template.typ
 ```
 
 ## Add fonts
