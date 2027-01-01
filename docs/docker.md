@@ -44,7 +44,7 @@ On Linux, if DITA-OT can't create the output directory, add `--user "$(id -u):$(
 
 ## Use a template
 
-The path of a template must be absolute in the container, so it starts with `/src`:
+Save the template in the current directory. In the command, start its path with `/src`, which is the name of the directory in the container:
 
 ```shell
 docker run -it --rm -v "$PWD":/src -w /src dita-ot-typst \

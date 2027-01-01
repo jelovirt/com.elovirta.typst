@@ -23,47 +23,60 @@ To build the plug-in from source, see [Development](docs/development.md#build).
 dita --input=book.ditamap --format=typst
 ```
 
-The most common parameters are:
+This command creates `book.pdf` in the `out` directory.
+
+To change how the plug-in works, add parameters to the command. The most common ones are:
 
 | Parameter | Description |
 |---|---|
-| `typst.template` | Typst template file that sets the layout and styles. |
-| `theme` | PDF theme file that sets the layout and styles. Requires the `com.elovirta.pdf` plug-in. |
-| `typst.keep.source` | Set to `yes` to keep the Typst source. |
+| `typst.template` | File with your changes to the layout. See [Change the layout](#change-the-layout). |
+| `theme` | PDF theme file with the layout, if you already have one. Requires the `com.elovirta.pdf` plug-in. |
+| `typst.keep.source` | Set to `yes` to keep the files that Typst makes the PDF from. |
 
 For all parameters, see [Parameters](docs/parameters.md).
 
 ## Change the layout
 
-The layout is a Typst template with ordinary `set` and `show` rules. Save this as `template.typ`:
+The plug-in has a default layout, so you need to write only the parts that you want to change. You write the changes in a *template*, which is a text file.
 
-```typst
-// Import the default look and functions of the plug-in
-#import "base.typ": *
+1. Save this example as `template.typ`. The lines that start with `//` are comments that explain the next line.
 
-// Define the rules that change the default look
-#let theme(body) = {
-  // Use the US Letter page size
-  set page(paper: "us-letter")
-  // Make top-level titles navy blue
-  show heading.where(level: 1): set text(fill: navy)
-  // Insert the content of the document
-  body
-}
+   ```typst
+   // Start from the default layout
+   #import "base.typ": *
 
-// Use the rules in the document
-#let document-template = document-template.with(theme: theme)
-```
+   // Add your changes between the braces { }
+   #let theme(body) = {
+     // Use the US Letter paper size
+     set page(paper: "us-letter")
+     // Make top-level titles navy blue
+     show heading.where(level: 1): set text(fill: navy)
+     // Keep this line last. It adds the content of your document.
+     body
+   }
+   ```
 
-Then use it:
+2. Publish your document with the template:
 
-```shell
-dita --input=book.ditamap --format=typst --typst.template="$PWD/template.typ"
-```
+   ```shell
+   dita --input=book.ditamap --format=typst --typst.template=template.typ
+   ```
 
-The path of the template must be absolute.
+   If the template is not in the current directory, include its path, such as `templates/template.typ`.
 
-For styles of DITA elements, numbering, headers and footers, and template functions, see [Change the layout](docs/layout.md).
+The PDF now has US Letter pages and navy blue titles. Everything else looks the same as before.
+
+> [!NOTE]
+> If you use version 0.1.0 of the plug-in, you must also do the following:
+>
+> - Use the full path of the template in the command, such as `/book/template.typ`.
+> - Add this line to the end of the template. Without it, your changes have no effect.
+>
+>   ```typst
+>   #let document-template = document-template.with(theme: theme)
+>   ```
+
+To change other things, such as fonts, numbers, headers, and footers, see [Change the layout](docs/layout.md).
 
 ## Documentation
 

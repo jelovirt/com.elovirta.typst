@@ -84,6 +84,17 @@ class CompileTest {
     assertCompiles(fixture, Files.readString(TEMPLATE) + options);
   }
 
+  /** The theme is the function with that name in the template, unless the template sets the parameter. */
+  @ParameterizedTest
+  @ValueSource(strings = { "theme-by-name.typ", "theme-parameter.typ" })
+  void usesThemeOfTemplate(String template) throws Exception {
+    assertCompiles(Path.of("test/fixtures/basic.xml"), Files.readString(Path.of("src/test/resources", template)));
+    assertTypstCompiles(temp.resolve("document.typ"), "--pdf-standard", "1.4");
+
+    var pdf = Files.readString(temp.resolve("document.pdf"), StandardCharsets.ISO_8859_1);
+    assertTrue(pdf.contains("/MediaBox[0 0 612 792]"));
+  }
+
   static Stream<Arguments> examples() throws IOException {
     try (var paths = Files.list(Path.of("docs/examples"))) {
       var examples = paths.filter(path -> path.toString().endsWith(".typ")).sorted().toList();

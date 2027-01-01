@@ -76,6 +76,7 @@
     <xsl:value-of select="'before: ' || typ:string($on-page[1]) || ', after: ' || typ:string(string($on-page[2]))"/>
     <xsl:text>)&#xA;&#xA;</xsl:text>
     <xsl:text>#show: document-template.with(&#xA;</xsl:text>
+    <xsl:text>  template-theme: theme,&#xA;</xsl:text>
     <xsl:text>  title: [</xsl:text>
     <xsl:value-of select="typ:escape(normalize-space(typ:text($title)))"/>
     <xsl:text>],&#xA;</xsl:text>

@@ -519,6 +519,10 @@
   body
 }
 
+// Set and show rules of the template. They come after the default look, so they have precedence. A template replaces
+// this function to change the look.
+#let theme(body) = body
+
 // Document function. Applies the document layout.
 //
 // The generated document sets these:
@@ -528,10 +532,12 @@
 // - authors (array): Author names as strings.
 // - lang (str), region (none, str): Document language, for example "en" and "US".
 // - bookmap (bool): Whether the document is a bookmap.
+// - template-theme (function): The theme function of the template.
 //
 // A template can set these:
 //
-// - theme (function): Set and show rules, as a function that gets the document and returns it.
+// - theme (auto, function): Set and show rules, as a function that gets the document and returns it. With auto, they
+//   come from the theme function of the template.
 // - title-page, chapter-title, chapter-prefix (function): Replacements for the functions with the same names.
 // - chapter-start (none, str): Page on which chapters and other topics at the first level start: "odd",
 //   "even", or none for the next page.
@@ -550,7 +556,8 @@
   lang: "en",
   region: none,
   bookmap: false,
-  theme: body => body,
+  template-theme: theme,
+  theme: auto,
   title-page: title-page,
   chapter-title: chapter-title,
   chapter-prefix: chapter-prefix,
@@ -622,7 +629,7 @@
   }
 
   show: default-theme
-  show: theme
+  show: if theme == auto { template-theme } else { theme }
 
   // The show rules below don't change the look. They come last, so that a theme can put headings in other content.
   set page(foreground: context change-bars(change-bar-position))

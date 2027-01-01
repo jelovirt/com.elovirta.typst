@@ -27,7 +27,4 @@
   body
 }
 
-#let document-template = document-template.with(
-  theme: theme,
-  chapter-prefix: it => [#it.number#h(0.6em)],
-)
+#let document-template = document-template.with(chapter-prefix: it => [#it.number#h(0.6em)])
