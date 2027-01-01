@@ -4,7 +4,7 @@ DITA-OT plug-in that converts DITA to PDF with [Typst](https://typst.app/).
 
 ## Requirements
 
-- DITA-OT 4.4. Other versions have not been tested.
+- DITA-OT 4.5 or later.
 - Typst 0.15.1. Other versions have not been tested. See [Typst installation](https://github.com/typst/typst#installation).
 
 ## Install
@@ -30,7 +30,7 @@ To change how the plug-in works, add parameters to the command. The most common 
 | Parameter | Description |
 |---|---|
 | `typst.template` | File with your changes to the layout. See [Change the layout](#change-the-layout). |
-| `theme` | PDF theme file with the layout, if you already have one. Requires a version of the `com.elovirta.pdf` plug-in that is not released yet. See [Use a PDF theme file](docs/layout.md#use-a-pdf-theme-file). |
+| `theme` | PDF theme file with the layout, if you already have one. Requires version 0.9 or later of the `com.elovirta.pdf` plug-in. |
 | `typst.keep.source` | Set to `yes` to keep the files that Typst makes the PDF from. |
 
 For all parameters, see [Parameters](docs/parameters.md).

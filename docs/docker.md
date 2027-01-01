@@ -7,7 +7,7 @@ Build a Docker image that has DITA-OT, Typst, and the plug-in, so that you need 
 1. Save this as `Dockerfile` in an empty directory:
 
    ```dockerfile
-   FROM ghcr.io/dita-ot/dita-ot:4.4.2
+   FROM ghcr.io/dita-ot/dita-ot:4.5
    COPY --from=ghcr.io/typst/typst:0.15.1 /bin/typst /usr/local/bin/typst
    RUN dita install https://github.com/jelovirt/com.elovirta.typst/releases/download/0.2.0/com.elovirta.typst-0.2.0.zip
    ```

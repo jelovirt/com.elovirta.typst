@@ -74,10 +74,7 @@ For all settings that Typst has, see the [Typst reference](https://typst.app/doc
 
 ## Use a PDF theme file
 
-If you already have a theme file for the `com.elovirta.pdf` plug-in, you don't need a template. Set the `theme` parameter to the theme file. To convert a theme file to a template by hand, see [Mapping from PDF theme files](theme-mapping.md).
-
-> [!NOTE]
-> The released versions of the `com.elovirta.pdf` plug-in, 0.8.0 and earlier, don't support Typst. To use a theme file now, build the plug-in from its [source code](https://github.com/jelovirt/pdf-generator).
+If you already have a theme file for the `com.elovirta.pdf` plug-in, you don't need a template. Install version 0.9 or later of that plug-in, and set the `theme` parameter to the theme file. To convert a theme file to a template by hand, see [Mapping from PDF theme files](theme-mapping.md).
 
 ## Add a logo or other files
 

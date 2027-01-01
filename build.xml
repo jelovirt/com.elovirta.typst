@@ -77,7 +77,7 @@
     - typst.template.resources.dir: Directory of files that the template uses, such as images. Optional.
   -->
   <target name="typst.template" description="Select Typst template">
-    <fail message="The theme parameter requires a version of the com.elovirta.pdf plug-in that supports Typst.">
+    <fail message="The theme parameter requires version 0.9 or later of the com.elovirta.pdf plug-in.">
       <condition>
         <and>
           <isset property="theme"/>
