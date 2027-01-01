@@ -7,18 +7,28 @@ The layout is a Typst template. You change it with ordinary Typst `set` and `sho
 3. Set `typst.template` to the absolute path of the copy.
 
 ```typst
+// Import the default look and functions of the plug-in
 #import "base.typ": *
 
+// Define the rules that change the default look
 #let theme(body) = {
+  // Use the US Letter page size, with a wider margin on the binding side
   set page(paper: "us-letter", margin: (inside: 3cm, outside: 2cm, y: 2.5cm))
+  // Set the font and size of body text
   set text(font: "New Computer Modern", size: 10pt)
+  // Number the titles of topics, such as 1.2.3
   set heading(numbering: topic-number)
+  // Make top-level titles larger and navy blue
   show heading.where(level: 1): set text(size: 22pt, fill: navy)
+  // Add a light gray background to blocks of code
   show raw.where(block: true): set block(fill: luma(240))
+  // Make the names of user interface controls navy blue
   show <dita:uicontrol>: set text(fill: navy)
+  // Insert the content of the document
   body
 }
 
+// Use the rules in the document, and start chapters on odd pages
 #let document-template = document-template.with(theme: theme, chapter-start: "odd")
 ```
 

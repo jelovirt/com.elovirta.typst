@@ -38,14 +38,20 @@ For all parameters, see [Parameters](docs/parameters.md).
 The layout is a Typst template with ordinary `set` and `show` rules. Save this as `template.typ`:
 
 ```typst
+// Import the default look and functions of the plug-in
 #import "base.typ": *
 
+// Define the rules that change the default look
 #let theme(body) = {
+  // Use the US Letter page size
   set page(paper: "us-letter")
+  // Make top-level titles navy blue
   show heading.where(level: 1): set text(fill: navy)
+  // Insert the content of the document
   body
 }
 
+// Use the rules in the document
 #let document-template = document-template.with(theme: theme)
 ```
 
