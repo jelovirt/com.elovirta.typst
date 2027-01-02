@@ -21,12 +21,14 @@
   <xsl:template name="getVariable">
     <xsl:param name="id" as="xs:string"/>
     <xsl:param name="params" as="node()*"/>
+    <xsl:variable name="id-text" as="text()">
+      <xsl:value-of select="$id"/>
+    </xsl:variable>
     <xsl:variable name="variable" as="element()?"
                   select="(doc('strings-en-us.xml'), doc('../../../../../xsl/strings-en-us.xml'))/variables/variable[@id = $id]"/>
-    <xsl:value-of select="if (exists($variable))
+    <xsl:sequence select="if (exists($variable))
                           then (for $node in $variable/node()
-                                return if ($node/self::param) then $params[name() = $node/@ref-name] else $node)
-                          else $id"
-                  separator=""/>
+                                return if ($node/self::param) then $params[name() = $node/@ref-name]/node() else $node)
+                          else $id-text"/>
   </xsl:template>
 </xsl:stylesheet>

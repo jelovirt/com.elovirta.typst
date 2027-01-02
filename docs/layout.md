@@ -257,9 +257,9 @@ If you know Typst well, you can also replace a function with your own. The comme
 | `theme` | Your `set` and `show` rules | |
 | `document-template` | Whole document | See [Document settings](#document-settings) |
 | `main-matter` | Content from the first chapter or part of a bookmap | `numbering` |
-| `table-of-contents` | Table of contents | `brief-depth`, `brief-title` for a brief table of contents before the full one |
+| `table-of-contents` | Table of contents | `brief-depth`, `brief-title` for a brief table of contents before the full one. The titles are [translated](development.md#translate-or-change-generated-text). |
 | `list-of-figures`, `list-of-tables` | Lists in a bookmap | |
-| `chapter-introduction` | Content of a chapter, an appendix, or a part before its first topic. To add a list of the topics after it, use `#let chapter-introduction(kind: "chapter", body) = body + topics-in-chapter()`. | `topics-in-chapter` has `title`, `depth` |
+| `chapter-introduction` | Content of a chapter, an appendix, or a part before its first topic. To add a list of the topics after it, use `#let chapter-introduction(kind: "chapter", body) = body + topics-in-chapter()`. | `topics-in-chapter` has `title`, `depth`. The title is [translated](development.md#translate-or-change-generated-text). |
 | `chapter-label` | Label of a chapter, an appendix, or a part | |
 | `index-list` | Index | `columns` |
 | `inline-element`, `block-element` | DITA elements that have a label | |

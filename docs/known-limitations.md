@@ -68,10 +68,12 @@
 
 - By default, headings have no section numbers. Only chapters, parts, and appendices of a bookmap have numbers, such as "Chapter 1". To add section numbers, see [Number titles, figures, and pages](layout.md#number-titles-figures-and-pages).
 - A cross-reference has a page number only if DITA-OT generated its text. All related links have page numbers.
-- The titles of the parts of a troubleshooting topic, such as "Cause", are in English in all languages. To add a language, see [Add a language](development.md#add-a-language).
+- The titles of the parts of a troubleshooting topic, such as "Cause", are in English in all languages. To add a language, see [Translate or change generated text](development.md#translate-or-change-generated-text).
 - The title page shows only the title, subtitle, and authors. Other book metadata, such as the publisher, is left out.
 - Customizations of the `org.dita.pdf2` plug-in have no effect. Use a [Typst template](layout.md) or a PDF theme file instead. Themes require version 0.9 or later of the `com.elovirta.pdf` plug-in, and some theme keys have no Typst equivalent. See [Mapping from PDF theme files](theme-mapping.md).
-- The titles of the brief table of contents and of the topic list of a chapter are not translated. Set `brief-title` of `table-of-contents` and `title` of `topics-in-chapter` in the template.
+- The title of the brief table of contents, "Contents at a glance", is in English in all languages. To add a language, see [Translate or change generated text](development.md#translate-or-change-generated-text).
+- The list of topics in a chapter has no title in Finnish, Romanian, Russian, and Swedish, because DITA-OT has no translation for it. To add a title, see [Translate or change generated text](development.md#translate-or-change-generated-text).
+- In Spanish, the title of the table of contents is "Contents", because DITA-OT has no translation for it.
 - The default fonts don't include all writing systems. For others, such as Arabic or Japanese, Typst uses the fonts on the computer, so the result can vary. To choose the fonts, change the template.
 
 ## Tested versions

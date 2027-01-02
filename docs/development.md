@@ -110,20 +110,53 @@ The Typst source has an invisible marker for each index term. The template funct
 
 ### Generated text
 
-Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables in the `org.dita.base` and `org.dita.pdf2` plug-ins. The files `xsl/strings*.xml` have the variables that those plug-ins don't have, in the same format. In the stylesheets, use the `typ:variable` function to get a text.
+Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables in the `org.dita.base` and `org.dita.pdf2` plug-ins. The files `xsl/strings*.xml` have the variables that those plug-ins don't have, in the same format. In the stylesheets, use the `typ:variable` function to get a text. The template has no texts of its own: `document-template` gets the titles that the template needs in the `texts` argument.
 
-## Add a language
+## Translate or change generated text
 
-The variables in DITA-OT already have translations. To translate the variables of this plug-in:
+To change a text or add a language, make a small DITA-OT plug-in with your texts. Then you don't need to change this plug-in.
 
-1. Copy `xsl/strings-en-us.xml` to a file for the language, such as `xsl/strings-fi-fi.xml`, and translate the text.
-2. Add the file to `xsl/strings.xml`:
+1. In the `plugins` directory of DITA-OT, create a directory, such as `com.example.strings`, with these files:
+
+   `plugin.xml`
 
    ```xml
-   <lang filename="strings-fi-fi.xml" xml:lang="fi"/>
+   <plugin id="com.example.strings">
+     <require plugin="com.elovirta.typst"/>
+     <feature extension="dita.xsl.strings" file="strings.xml"/>
+   </plugin>
    ```
 
-3. Run `dita install`.
+   `strings.xml`, with a line for each language
+
+   ```xml
+   <langlist>
+     <lang filename="strings-fi.xml" xml:lang="fi"/>
+   </langlist>
+   ```
+
+   `strings-fi.xml`, with the texts
+
+   ```xml
+   <variables>
+     <variable id="Brief Table of Contents">Sisältö lyhyesti</variable>
+     <variable id="Mini Toc">Aiheet:</variable>
+   </variables>
+   ```
+
+2. Run `dita install`.
+
+The texts also change in other output formats that use the same variable. Some of the variables are:
+
+| Variable | Text in English |
+|---|---|
+| `Table of Contents` | Contents |
+| `Brief Table of Contents` | Contents at a glance |
+| `Mini Toc` | Topics: |
+| `List of Figures`, `List of Tables` | List of Figures, List of Tables |
+| `Chapter with number` | Chapter 1. Write the number as `<param ref-name="number"/>`. |
+
+For the others, see [`strings-en-us.xml`](../xsl/strings-en-us.xml) in this plug-in, and the files for English in `org.dita.base/xsl/common` and `org.dita.pdf2/cfg/common/vars` in DITA-OT.
 
 ## Add support for an element
 

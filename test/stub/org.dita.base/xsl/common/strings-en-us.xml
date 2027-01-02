@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated texts that have parameters in DITA-OT -->
+<!-- Generated texts that have parameters in DITA-OT, or are not the same as the ID -->
 <variables>
+  <variable id="Table of Contents">Contents</variable>
+  <variable id="Mini Toc">Topics: </variable>
   <variable id="Chapter with number">Chapter <param ref-name="number"/></variable>
   <variable id="Appendix with number">Appendix <param ref-name="number"/></variable>
   <variable id="Part with number">Part <param ref-name="number"/></variable>
   <variable id="On the page"> on page <param ref-name="pagenum"/></variable>
+  <variable id="Not translated"><!--TODO:Text--></variable>
 </variables>

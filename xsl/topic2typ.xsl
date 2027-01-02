@@ -135,6 +135,13 @@
         <code:argument name="bookmap" break="true">
           <type:bool>{$is-bookmap}</type:bool>
         </code:argument>
+        <code:argument name="texts" break="true">
+          <type:dictionary>
+            <xsl:sequence select="typ:text-pair(., 'contents', 'Table of Contents'),
+                                  typ:text-pair(., 'brief-contents', 'Brief Table of Contents'),
+                                  typ:text-pair(., 'chapter-topics', 'Mini Toc')"/>
+          </type:dictionary>
+        </code:argument>
       </code:method>
     </code:show>
     <!-- A bookmap sets the position of the table of contents itself -->
@@ -142,6 +149,19 @@
       <tpl:table-of-contents/>
     </xsl:if>
   </xsl:template>
+
+  <!-- Get a generated text for the template, or an empty sequence if the text is empty in the language -->
+  <xsl:function name="typ:text-pair" as="element(type:pair)?">
+    <xsl:param name="ctx" as="element()"/>
+    <xsl:param name="key" as="xs:string"/>
+    <xsl:param name="id" as="xs:string"/>
+    <xsl:variable name="text" select="normalize-space(typ:variable($ctx, $id))" as="xs:string"/>
+    <xsl:if test="$text">
+      <type:pair key="{$key}" break="true">
+        <type:content>{$text}</type:content>
+      </type:pair>
+    </xsl:if>
+  </xsl:function>
 
   <!-- Text content without content that isn't output, such as index terms -->
   <xsl:function name="typ:text" as="xs:string">

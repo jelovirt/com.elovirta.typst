@@ -15,7 +15,10 @@
     <xsl:sequence select="typ:variable($ctx, $id, ())"/>
   </xsl:function>
 
-  <!-- Get a generated text with parameters. The names of the elements in $params are the names of the parameters. -->
+  <!--
+    Get a generated text with parameters. The names of the elements in $params are the names of the parameters.
+    The text is empty if DITA-OT has only a comment in place of a translation.
+  -->
   <xsl:function name="typ:variable" as="xs:string">
     <xsl:param name="ctx" as="node()"/>
     <xsl:param name="id" as="xs:string"/>
@@ -28,7 +31,7 @@
         </xsl:call-template>
       </xsl:for-each>
     </xsl:variable>
-    <xsl:sequence select="string-join($value)"/>
+    <xsl:sequence select="string-join($value[not(self::comment())])"/>
   </xsl:function>
 
   <xsl:template name="typ:warn">

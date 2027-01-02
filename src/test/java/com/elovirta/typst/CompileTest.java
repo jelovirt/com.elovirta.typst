@@ -120,6 +120,16 @@ class CompileTest {
   }
 
   @ParameterizedTest
+  @ValueSource(booleans = { true, false })
+  void usesTranslatedTitles(boolean isTranslated) throws Exception {
+    assumeTrue(isTypstInstalled(), "typst is not on PATH");
+    var typ = temp.resolve("texts.typ");
+    Files.copy(Path.of("src/test/resources/texts.typ"), typ);
+    writeTemplate(temp, Files.readString(TEMPLATE));
+    assertTypstCompiles(typ, "--input", "translated=" + isTranslated);
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = { "block: false", "block: true" })
   void marksBrokenCodeLines(String block) throws Exception {
     assumeTrue(isTypstInstalled(), "typst is not on PATH");

@@ -274,11 +274,18 @@
 // - kind (str): "chapter", "appendix", or "part".
 #let chapter-introduction(kind: "chapter", body) = body
 
+// The translated texts of the document, from document-template
+#let generated-texts = state("dita-generated-texts", (:))
+
+// Get a translated text, or none if it has no translation. This requires context.
+#let generated-text(name) = generated-texts.get().at(name, default: none)
+
 // List of the topics in the current chapter.
 //
-// - title (none, content): Title of the list.
+// - title (auto, none, content): Title of the list. With auto, it is a translated text from DITA-OT.
 // - depth (int): Number of heading levels.
-#let topics-in-chapter(title: [Topics:], depth: 1) = context {
+#let topics-in-chapter(title: auto, depth: 1) = context {
+  let title = if title == auto { generated-text("chapter-topics") } else { title }
   let headings = heading.where(outlined: true)
   let level = query(selector(headings).before(here())).last().level
   let next = query(selector(headings).after(here())).find(it => it.level <= level)
@@ -316,7 +323,7 @@
 
 // Document function. Page number after a cross-reference. The generated document sets the
 // localized text before and after the number.
-#let page-reference(target, before: " on page ", after: "") = context {
+#let page-reference(target, before: " ", after: "") = context {
   let location = locate(target)
   before + link(location, page-number-at(location)) + after
 }
@@ -355,10 +362,14 @@
 // Document function. Table of contents.
 //
 // - brief-depth (none, int): Number of heading levels in a brief table of contents before the full one.
-// - brief-title (content): Title of the brief table of contents. Typst doesn't translate it.
-#let table-of-contents(brief-depth: none, brief-title: [Contents at a glance]) = {
+// - brief-title (auto, none, content): Title of the brief table of contents. With auto, it is a translated text
+//   from DITA-OT.
+#let table-of-contents(brief-depth: none, brief-title: auto) = {
   if brief-depth != none {
-    outline(title: brief-title, depth: brief-depth)
+    context {
+      let title = if brief-title == auto { generated-text("brief-contents") } else { brief-title }
+      outline(title: title, depth: brief-depth)
+    }
     pagebreak(weak: true)
   }
   outline()
@@ -532,6 +543,8 @@
 // - authors (array): Author names as strings.
 // - lang (str), region (none, str): Document language, for example "en" and "US".
 // - bookmap (bool): Whether the document is a bookmap.
+// - texts (dictionary): Translated titles (content): contents, brief-contents, and chapter-topics. A title that has
+//   no translation is not in the dictionary.
 // - template-theme (function): The theme function of the template.
 //
 // A template can set these:
@@ -556,6 +569,7 @@
   lang: "en",
   region: none,
   bookmap: false,
+  texts: (:),
   template-theme: theme,
   theme: auto,
   title-page: title-page,
@@ -583,6 +597,7 @@
   set smartquote(enabled: false)
   // The supplement is the label of a chapter, an appendix, or a part
   set heading(supplement: none)
+  set outline(title: texts.at("contents", default: auto))
 
   show heading.where(outlined: true): it => {
     if chapter-of(it) != none {
@@ -664,6 +679,7 @@
     current-chapter.update(none)
   }
   counter(page).update(1)
+  generated-texts.update(texts)
   body
 }
 
@@ -707,7 +723,7 @@
 //   body (content) and keys of markers in the text, and can have id (str), see
 //   and see-also references, and entries. A reference has body and id, which is
 //   none if the term is not in the index.
-#let index-list(columns: 2, title: [Index], see: ", see ", see-also: "see also ", groups) = {
+#let index-list(columns: 2, title: [], see: "", see-also: "", groups) = {
   let page-links(entry, locations) = {
     let links = (:)
     for range in entry.keys.map(key => locations.at(key, default: ())).flatten() {
@@ -869,7 +885,7 @@
   stroke: auto,
   label-separator: none,
   type: "note",
-  label: [Note],
+  label: [],
   body,
 ) = {
   let title = text(fill: color(type), inline-element("note-label", label + label-separator))
@@ -888,7 +904,7 @@
 // - note (function): Function that draws the note.
 // - type (str), label (content): Same as for note.
 // - symbol (none, content): Images of the symbols.
-#let hazard-statement(note: note, type: "caution", label: [Caution], symbol: none, body) = note(
+#let hazard-statement(note: note, type: "caution", label: [], symbol: none, body) = note(
   type: type,
   label: label,
   if symbol == none { body } else {
