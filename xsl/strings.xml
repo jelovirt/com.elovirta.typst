@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated texts that DITA-OT does not have. If a language is missing, the text is left out. -->
-<strings>
-  <language xml:lang="en">
-    <str name="condition">Condition</str>
-    <str name="cause">Cause</str>
-    <str name="remedy">Remedy</str>
-    <str name="responsibleParty">Responsible party:</str>
-  </language>
-</strings>
+<!-- Generated texts that DITA-OT does not have. Languages that are not in the list use the file without a language. -->
+<langlist>
+  <lang filename="strings-en-us.xml" xml:lang=""/>
+  <lang filename="strings-en-us.xml" xml:lang="en"/>
+</langlist>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="troubleshooting_condition">Condition</variable>
+  <variable id="troubleshooting_cause">Cause</variable>
+  <variable id="troubleshooting_remedy">Remedy</variable>
+  <variable id="troubleshooting_responsibleParty">Responsible party:</variable>
+</variables>

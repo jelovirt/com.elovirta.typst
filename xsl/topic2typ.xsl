@@ -84,7 +84,10 @@
     <xsl:variable name="region" select="$language[position() gt 1][matches(., '^[A-Za-z]{2}$')][1]" as="xs:string?"/>
 
     <xsl:variable name="is-bookmap" select="contains-token(@class, 'bookmap/bookmap')" as="xs:boolean"/>
-    <xsl:variable name="on-page" select="tokenize((typ:pdf-variable(., 'On the page', '|'), ' on page |')[1], '\|')" as="xs:string+"/>
+    <xsl:variable name="page-number" as="element()">
+      <pagenum>|</pagenum>
+    </xsl:variable>
+    <xsl:variable name="on-page" select="tokenize(typ:variable(., 'On the page', $page-number), '\|')" as="xs:string+"/>
 
     <code:import source="template.typ"/>
     <code:let name="page-reference">

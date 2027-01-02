@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated texts that have parameters in DITA-OT -->
+<variables>
+  <variable id="Chapter with number">Chapter <param ref-name="number"/></variable>
+  <variable id="Appendix with number">Appendix <param ref-name="number"/></variable>
+  <variable id="Part with number">Part <param ref-name="number"/></variable>
+  <variable id="On the page"> on page <param ref-name="pagenum"/></variable>
+</variables>

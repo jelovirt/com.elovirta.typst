@@ -266,10 +266,6 @@
       <x:context mode="ast"><remedy class="- topic/section troubleshooting/remedy " xml:lang="en"><title class="- topic/title ">A</title><p class="- topic/p ">B</p></remedy></x:context>
       <x:expect label="only the title"><tpl:section-title><code:argument><type:str>section</type:str></code:argument><code:argument name="level"><type:int>1</type:int></code:argument>A</tpl:section-title><model:par>B</model:par></x:expect>
     </x:scenario>
-    <x:scenario label="troubleshooting in a language without translations">
-      <x:context mode="ast"><remedy class="- topic/section troubleshooting/remedy " xml:lang="xx"><responsibleParty class="- topic/p troubleshooting/responsibleParty ">A</responsibleParty></remedy></x:context>
-      <x:expect label="no labels"><model:par>A</model:par></x:expect>
-    </x:scenario>
     <x:scenario label="list without content">
       <x:context mode="ast"><ol class="- topic/ol taskreq-d/safety "><li class="- topic/li taskreq-d/nosafety "/></ol></x:context>
       <x:expect label="ast"></x:expect>

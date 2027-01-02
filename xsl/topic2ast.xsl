@@ -100,7 +100,7 @@
   <xsl:template match="ot-placeholder:figurelist">
     <tpl:list-of-figures>
       <code:argument name="title">
-        <type:content>{(typ:pdf-variable(., 'List of Figures', ''), typ:variable(., 'Figure'))[1]}</type:content>
+        <type:content>{typ:variable(., 'List of Figures')}</type:content>
       </code:argument>
     </tpl:list-of-figures>
   </xsl:template>
@@ -108,7 +108,7 @@
   <xsl:template match="ot-placeholder:tablelist">
     <tpl:list-of-tables>
       <code:argument name="title">
-        <type:content>{(typ:pdf-variable(., 'List of Tables', ''), typ:variable(., 'Table'))[1]}</type:content>
+        <type:content>{typ:variable(., 'List of Tables')}</type:content>
       </code:argument>
     </tpl:list-of-tables>
   </xsl:template>
@@ -207,7 +207,7 @@
       <code:argument name="level">
         <type:int>{typ:topic-level(.) + 1}</type:int>
       </code:argument>
-      <xsl:text>{(typ:pdf-variable(., 'Glossary', ''), 'Glossary')[1]}</xsl:text>
+      <xsl:text>{typ:variable(., 'Glossary')}</xsl:text>
     </model:heading>
     <xsl:call-template name="typ:topics"/>
   </xsl:template>
@@ -291,6 +291,9 @@
   <xsl:template name="typ:chapter-label">
     <xsl:param name="type" as="xs:string"/>
     <xsl:param name="number" as="xs:string"/>
+    <xsl:variable name="label-number" as="element()">
+      <number>{$number}</number>
+    </xsl:variable>
     <code:argument name="supplement">
       <tpl:chapter-label>
         <code:argument>
@@ -300,7 +303,7 @@
           <type:str>{$number}</type:str>
         </code:argument>
         <code:argument>
-          <type:content>{(typ:pdf-variable(., $type || ' with number', $number), $type || ' ' || $number)[1]}</type:content>
+          <type:content>{typ:variable(., $type || ' with number', $label-number)}</type:content>
         </code:argument>
       </tpl:chapter-label>
     </code:argument>
@@ -329,19 +332,16 @@
     <xsl:variable name="class" select="$element/@class" as="xs:string"/>
     <xsl:sequence select="(typ:task-label($element) ! typ:variable($element, .),
                            ('condition', 'cause', 'remedy')[contains-token($class, 'troubleshooting/' || .)]
-                             ! typ:own-variable($element, .))[1]"/>
+                             ! typ:variable($element, 'troubleshooting_' || .))[1]"/>
   </xsl:function>
 
   <xsl:template match="*[contains-token(@class, 'troubleshooting/responsibleParty')]" priority="20">
-    <xsl:variable name="label" select="typ:own-variable(., 'responsibleParty')" as="xs:string?"/>
     <model:par>
       <xsl:apply-templates select="@id"/>
-      <xsl:if test="exists($label)">
-        <model:strong>
-          <xsl:value-of select="$label"/>
-        </model:strong>
-        <xsl:text> </xsl:text>
-      </xsl:if>
+      <model:strong>
+        <xsl:value-of select="typ:variable(., 'troubleshooting_responsibleParty')"/>
+      </model:strong>
+      <xsl:text> </xsl:text>
       <xsl:apply-templates/>
     </model:par>
   </xsl:template>

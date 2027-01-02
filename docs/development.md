@@ -21,7 +21,7 @@ ln -s "$PWD" <dita-ot>/plugins/com.elovirta.typst
 <dita-ot>/bin/dita install
 ```
 
-Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run `dita`. After you change `plugin.xml`, run `dita install` again.
+Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run `dita`. After you change `plugin.xml` or `xsl/strings.xml`, run `dita install` again.
 
 The `install` command warns that the version `${version}` doesn't follow syntax rules. You can ignore this, because only the `dist` task sets the version.
 
@@ -107,6 +107,23 @@ MathML support has three parts:
 ### Index
 
 The Typst source has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.
+
+### Generated text
+
+Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables in the `org.dita.base` and `org.dita.pdf2` plug-ins. The files `xsl/strings*.xml` have the variables that those plug-ins don't have, in the same format. In the stylesheets, use the `typ:variable` function to get a text.
+
+## Add a language
+
+The variables in DITA-OT already have translations. To translate the variables of this plug-in:
+
+1. Copy `xsl/strings-en-us.xml` to a file for the language, such as `xsl/strings-fi-fi.xml`, and translate the text.
+2. Add the file to `xsl/strings.xml`:
+
+   ```xml
+   <lang filename="strings-fi-fi.xml" xml:lang="fi"/>
+   ```
+
+3. Run `dita install`.
 
 ## Add support for an element
 
