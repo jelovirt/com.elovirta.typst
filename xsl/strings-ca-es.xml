@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Contingut breu</variable>
+  <variable id="troubleshooting_condition">Situació</variable>
+  <variable id="troubleshooting_cause">Causa</variable>
+  <variable id="troubleshooting_remedy">Solució</variable>
+  <variable id="troubleshooting_responsibleParty">Responsable:</variable>
 </variables>

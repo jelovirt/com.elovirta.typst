@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Beknopte inhoudsopgave</variable>
+  <variable id="troubleshooting_condition">Situatie</variable>
+  <variable id="troubleshooting_cause">Oorzaak</variable>
+  <variable id="troubleshooting_remedy">Oplossing</variable>
+  <variable id="troubleshooting_responsibleParty">Verantwoordelijke:</variable>
 </variables>

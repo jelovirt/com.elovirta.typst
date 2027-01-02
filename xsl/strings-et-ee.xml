@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Lühisisukord</variable>
+  <variable id="troubleshooting_condition">Olukord</variable>
+  <variable id="troubleshooting_cause">Põhjus</variable>
+  <variable id="troubleshooting_remedy">Lahendus</variable>
+  <variable id="troubleshooting_responsibleParty">Vastutaja:</variable>
 </variables>

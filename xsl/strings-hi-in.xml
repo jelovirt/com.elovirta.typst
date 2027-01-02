@@ -2,4 +2,9 @@
 <variables>
   <!-- XXX: uncertain about the translation -->
   <variable id="brief_toc">संक्षिप्त विषय-सूची</variable>
+  <variable id="troubleshooting_condition">स्थिति</variable>
+  <variable id="troubleshooting_cause">कारण</variable>
+  <variable id="troubleshooting_remedy">समाधान</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_responsibleParty">ज़िम्मेदार व्यक्ति:</variable>
 </variables>

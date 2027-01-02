@@ -116,7 +116,7 @@ Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables
 
 To change a text or add a language, make a small DITA-OT plug-in with your texts. Then you don't need to change this plug-in.
 
-This plug-in has its own texts, such as the titles in a troubleshooting topic, in `xsl/strings-*.xml`. The files and languages are the same as in `org.dita.base`, but without `zh`, because it doesn't tell which Chinese to use. Only `brief_toc` is translated. Texts without a translation are in English.
+This plug-in has its own texts, such as the titles in a troubleshooting topic, in `xsl/strings-*.xml`. The files and languages are the same as in `org.dita.base`, but without `zh`, because it doesn't tell which Chinese to use. If a language has no translation for a text, the English text is used.
 
 1. In the `plugins` directory of DITA-OT, create a directory, such as `com.example.strings`, with these files:
 
@@ -141,7 +141,7 @@ This plug-in has its own texts, such as the titles in a troubleshooting topic, i
 
    ```xml
    <variables>
-     <variable id="troubleshooting_cause">Syy</variable>
+     <variable id="troubleshooting_cause">Vian syy</variable>
      <variable id="Mini Toc">Aiheet:</variable>
    </variables>
    ```

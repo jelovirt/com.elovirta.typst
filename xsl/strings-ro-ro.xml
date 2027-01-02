@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Cuprins pe scurt</variable>
+  <variable id="troubleshooting_condition">Situație</variable>
+  <variable id="troubleshooting_cause">Cauză</variable>
+  <variable id="troubleshooting_remedy">Soluție</variable>
+  <variable id="troubleshooting_responsibleParty">Persoană responsabilă:</variable>
 </variables>

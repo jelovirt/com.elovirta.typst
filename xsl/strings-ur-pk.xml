@@ -2,4 +2,10 @@
 <variables>
   <!-- XXX: uncertain about the translation -->
   <variable id="brief_toc">مختصر فہرست</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_condition">صورتحال</variable>
+  <variable id="troubleshooting_cause">وجہ</variable>
+  <variable id="troubleshooting_remedy">حل</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_responsibleParty">ذمہ دار شخص:</variable>
 </variables>

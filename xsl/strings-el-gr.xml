@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Συνοπτικά περιεχόμενα</variable>
+  <variable id="troubleshooting_condition">Κατάσταση</variable>
+  <variable id="troubleshooting_cause">Αιτία</variable>
+  <variable id="troubleshooting_remedy">Λύση</variable>
+  <variable id="troubleshooting_responsibleParty">Υπεύθυνος:</variable>
 </variables>

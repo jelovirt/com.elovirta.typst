@@ -2,4 +2,8 @@
 <variables>
   <!-- XXX: uncertain about the translation -->
   <variable id="brief_toc">Satura pārskats</variable>
+  <variable id="troubleshooting_condition">Situācija</variable>
+  <variable id="troubleshooting_cause">Cēlonis</variable>
+  <variable id="troubleshooting_remedy">Risinājums</variable>
+  <variable id="troubleshooting_responsibleParty">Atbildīgā persona:</variable>
 </variables>

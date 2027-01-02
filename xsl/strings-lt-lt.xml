@@ -2,4 +2,8 @@
 <variables>
   <!-- XXX: uncertain about the translation -->
   <variable id="brief_toc">Trumpas turinys</variable>
+  <variable id="troubleshooting_condition">Situacija</variable>
+  <variable id="troubleshooting_cause">Priežastis</variable>
+  <variable id="troubleshooting_remedy">Sprendimas</variable>
+  <variable id="troubleshooting_responsibleParty">Atsakingas asmuo:</variable>
 </variables>

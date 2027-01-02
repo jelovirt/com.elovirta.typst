@@ -2,4 +2,9 @@
 <variables>
   <!-- XXX: uncertain about the translation -->
   <variable id="brief_toc">Stutt efnisyfirlit</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_condition">Ástand</variable>
+  <variable id="troubleshooting_cause">Orsök</variable>
+  <variable id="troubleshooting_remedy">Lausn</variable>
+  <variable id="troubleshooting_responsibleParty">Ábyrgðaraðili:</variable>
 </variables>

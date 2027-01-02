@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Daftar Isi Ringkas</variable>
+  <variable id="troubleshooting_condition">Kondisi</variable>
+  <variable id="troubleshooting_cause">Penyebab</variable>
+  <variable id="troubleshooting_remedy">Solusi</variable>
+  <variable id="troubleshooting_responsibleParty">Penanggung jawab:</variable>
 </variables>

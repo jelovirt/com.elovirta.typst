@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Rövid tartalomjegyzék</variable>
+  <variable id="troubleshooting_condition">Helyzet</variable>
+  <variable id="troubleshooting_cause">Ok</variable>
+  <variable id="troubleshooting_remedy">Megoldás</variable>
+  <variable id="troubleshooting_responsibleParty">Felelős:</variable>
 </variables>

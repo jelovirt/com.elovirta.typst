@@ -2,4 +2,8 @@
 <variables>
   <!-- XXX: uncertain about the translation -->
   <variable id="brief_toc">簡略目次</variable>
+  <variable id="troubleshooting_condition">状況</variable>
+  <variable id="troubleshooting_cause">原因</variable>
+  <variable id="troubleshooting_remedy">対処方法</variable>
+  <variable id="troubleshooting_responsibleParty">担当者:</variable>
 </variables>

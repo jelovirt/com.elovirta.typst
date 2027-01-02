@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Преглед садржаја</variable>
+  <variable id="troubleshooting_condition">Ситуација</variable>
+  <variable id="troubleshooting_cause">Узрок</variable>
+  <variable id="troubleshooting_remedy">Решење</variable>
+  <variable id="troubleshooting_responsibleParty">Одговорна особа:</variable>
 </variables>

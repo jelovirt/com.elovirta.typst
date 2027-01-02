@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">Nội dung tóm tắt</variable>
+  <variable id="troubleshooting_condition">Tình trạng</variable>
+  <variable id="troubleshooting_cause">Nguyên nhân</variable>
+  <variable id="troubleshooting_remedy">Cách khắc phục</variable>
+  <variable id="troubleshooting_responsibleParty">Người chịu trách nhiệm:</variable>
 </variables>

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
   <variable id="brief_toc">תוכן העניינים בקצרה</variable>
+  <variable id="troubleshooting_condition">מצב</variable>
+  <variable id="troubleshooting_cause">סיבה</variable>
+  <variable id="troubleshooting_remedy">פתרון</variable>
+  <variable id="troubleshooting_responsibleParty">גורם אחראי:</variable>
 </variables>
