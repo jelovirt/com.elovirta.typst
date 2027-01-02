@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- English texts for languages that org.dita.pdf2 does not have -->
+<variables>
+  <variable id="Appendix with number">Appendix <param ref-name="number"/></variable>
+  <variable id="Chapter with number">Chapter <param ref-name="number"/></variable>
+  <variable id="Glossary">Glossary</variable>
+  <variable id="Index See Also String">See also </variable>
+  <variable id="Index See String">, See </variable>
+  <variable id="List of Figures">List of Figures</variable>
+  <variable id="List of Tables">List of Tables</variable>
+  <variable id="Mini Toc">Topics: </variable>
+  <variable id="On the page"> on page <param ref-name="pagenum"/></variable>
+  <variable id="Part with number">Part <param ref-name="number"/></variable>
+  <variable id="Table of Contents">Contents</variable>
+</variables>

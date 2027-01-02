@@ -138,7 +138,7 @@
         <code:argument name="texts" break="true">
           <type:dictionary>
             <xsl:sequence select="typ:text-pair(., 'contents', 'Table of Contents'),
-                                  typ:text-pair(., 'brief-contents', 'Brief Table of Contents'),
+                                  typ:text-pair(., 'brief-contents', 'brief_toc'),
                                   typ:text-pair(., 'chapter-topics', 'Mini Toc')"/>
           </type:dictionary>
         </code:argument>

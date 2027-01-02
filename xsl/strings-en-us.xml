@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <variables>
-  <variable id="Brief Table of Contents">Contents at a glance</variable>
+  <variable id="brief_toc">Contents at a glance</variable>
   <variable id="troubleshooting_condition">Condition</variable>
   <variable id="troubleshooting_cause">Cause</variable>
   <variable id="troubleshooting_remedy">Remedy</variable>

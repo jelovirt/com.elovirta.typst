@@ -116,6 +116,8 @@ Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables
 
 To change a text or add a language, make a small DITA-OT plug-in with your texts. Then you don't need to change this plug-in.
 
+This plug-in has its own texts, such as the titles in a troubleshooting topic, in `xsl/strings-*.xml`. The files and languages are the same as in `org.dita.base`. Only `brief_toc` is translated. Texts without a translation are in English.
+
 1. In the `plugins` directory of DITA-OT, create a directory, such as `com.example.strings`, with these files:
 
    `plugin.xml`
@@ -139,7 +141,7 @@ To change a text or add a language, make a small DITA-OT plug-in with your texts
 
    ```xml
    <variables>
-     <variable id="Brief Table of Contents">Sisältö lyhyesti</variable>
+     <variable id="troubleshooting_cause">Syy</variable>
      <variable id="Mini Toc">Aiheet:</variable>
    </variables>
    ```
@@ -151,7 +153,7 @@ The texts also change in other output formats that use the same variable. Some o
 | Variable | Text in English |
 |---|---|
 | `Table of Contents` | Contents |
-| `Brief Table of Contents` | Contents at a glance |
+| `brief_toc` | Contents at a glance |
 | `Mini Toc` | Topics: |
 | `List of Figures`, `List of Tables` | List of Figures, List of Tables |
 | `Chapter with number` | Chapter 1. Write the number as `<param ref-name="number"/>`. |
