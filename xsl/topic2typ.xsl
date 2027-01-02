@@ -84,7 +84,10 @@
     <xsl:variable name="region" select="$language[position() gt 1][matches(., '^[A-Za-z]{2}$')][1]" as="xs:string?"/>
 
     <xsl:variable name="is-bookmap" select="contains-token(@class, 'bookmap/bookmap')" as="xs:boolean"/>
-    <xsl:variable name="on-page" select="tokenize((typ:pdf-variable(., 'On the page', '|'), ' on page |')[1], '\|')" as="xs:string+"/>
+    <xsl:variable name="page-number" as="element()">
+      <pagenum>|</pagenum>
+    </xsl:variable>
+    <xsl:variable name="on-page" select="tokenize(typ:variable(., 'On the page', $page-number), '\|')" as="xs:string+"/>
 
     <code:import source="template.typ"/>
     <code:let name="page-reference">
@@ -132,6 +135,21 @@
         <code:argument name="bookmap" break="true">
           <type:bool>{$is-bookmap}</type:bool>
         </code:argument>
+        <code:argument name="texts" break="true">
+          <type:dictionary>
+            <xsl:sequence select="typ:text-pair(., 'contents', 'Table of Contents'),
+                                  typ:text-pair(., 'brief-contents', 'brief_toc'),
+                                  typ:text-pair(., 'chapter-topics', 'Mini Toc'),
+                                  typ:caption-pair(., 'figure', 'Figure'),
+                                  typ:caption-pair(., 'table', 'Table')"/>
+            <type:pair key="menu-separator" break="true">
+              <type:str>{typ:variable(., '#menucascade-separator')}</type:str>
+            </type:pair>
+            <type:pair key="note-separator" break="true">
+              <type:str>{typ:variable(., '#note-separator')}</type:str>
+            </type:pair>
+          </type:dictionary>
+        </code:argument>
       </code:method>
     </code:show>
     <!-- A bookmap sets the position of the table of contents itself -->
@@ -139,6 +157,48 @@
       <tpl:table-of-contents/>
     </xsl:if>
   </xsl:template>
+
+  <!-- Get a generated text for the template, or an empty sequence if the text is empty in the language -->
+  <xsl:function name="typ:text-pair" as="element(type:pair)?">
+    <xsl:param name="ctx" as="element()"/>
+    <xsl:param name="key" as="xs:string"/>
+    <xsl:param name="id" as="xs:string"/>
+    <xsl:variable name="text" select="normalize-space(typ:variable($ctx, $id))" as="xs:string"/>
+    <xsl:if test="$text">
+      <type:pair key="{$key}" break="true">
+        <type:content>{$text}</type:content>
+      </type:pair>
+    </xsl:if>
+  </xsl:function>
+
+  <!--
+    Get the parts of a caption, such as "Figure 1: Title": the text before the number, the text between the number and the
+    title, and the text after the number when there is no title, such as the period in "1. Figure".
+  -->
+  <xsl:function name="typ:caption-pair" as="element(type:pair)">
+    <xsl:param name="ctx" as="element()"/>
+    <xsl:param name="key" as="xs:string"/>
+    <xsl:param name="type" as="xs:string"/>
+    <xsl:variable name="params" as="element()*">
+      <number>|</number>
+      <title>|</title>
+    </xsl:variable>
+    <xsl:variable name="caption" select="tokenize(typ:variable($ctx, $type || '.title', $params), '\|')" as="xs:string*"/>
+    <xsl:variable name="reference" select="tokenize(typ:variable($ctx, $type || ' Number', $params), '\|')" as="xs:string*"/>
+    <type:pair key="{$key}" break="true">
+      <type:dictionary>
+        <type:pair key="supplement">
+          <type:str>{normalize-space($reference[1])}</type:str>
+        </type:pair>
+        <type:pair key="separator">
+          <type:str>{$caption[2]}</type:str>
+        </type:pair>
+        <type:pair key="suffix">
+          <type:str>{$reference[2]}</type:str>
+        </type:pair>
+      </type:dictionary>
+    </type:pair>
+  </xsl:function>
 
   <!-- Text content without content that isn't output, such as index terms -->
   <xsl:function name="typ:text" as="xs:string">

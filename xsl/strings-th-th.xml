@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">สารบัญย่อ</variable>
+  <variable id="troubleshooting_condition">สถานการณ์</variable>
+  <variable id="troubleshooting_cause">สาเหตุ</variable>
+  <variable id="troubleshooting_remedy">วิธีแก้ไข</variable>
+  <variable id="troubleshooting_responsibleParty">ผู้รับผิดชอบ:</variable>
+</variables>

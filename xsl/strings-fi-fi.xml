@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">Sisällys lyhyesti</variable>
+  <variable id="troubleshooting_condition">Tilanne</variable>
+  <variable id="troubleshooting_cause">Syy</variable>
+  <variable id="troubleshooting_remedy">Ratkaisu</variable>
+  <variable id="troubleshooting_responsibleParty">Vastuuhenkilö:</variable>
+</variables>

@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
                xmlns:typ="com.elovirta.typst"
+               xmlns:type="com.elovirta.typst.type"
                stylesheet="../xsl/topic2typ.xsl">
+
+  <x:scenario label="Generated texts for the template">
+    <x:scenario label="text">
+      <x:call function="typ:text-pair"><x:param><a/></x:param><x:param select="'chapter-topics'"/><x:param select="'Mini Toc'"/></x:call>
+      <x:expect label="pair"><type:pair key="chapter-topics" break="true"><type:content>Topics:</type:content></type:pair></x:expect>
+    </x:scenario>
+    <x:scenario label="text that has only a comment">
+      <x:call function="typ:text-pair"><x:param><a/></x:param><x:param select="'a'"/><x:param select="'Not translated'"/></x:call>
+      <x:expect label="nothing" select="()"/>
+    </x:scenario>
+  </x:scenario>
 
   <x:scenario label="Author names">
     <x:scenario label="plain author">

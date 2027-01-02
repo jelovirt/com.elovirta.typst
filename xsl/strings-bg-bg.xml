@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">Кратко съдържание</variable>
+  <variable id="troubleshooting_condition">Ситуация</variable>
+  <variable id="troubleshooting_cause">Причина</variable>
+  <variable id="troubleshooting_remedy">Решение</variable>
+  <variable id="troubleshooting_responsibleParty">Отговорно лице:</variable>
+</variables>

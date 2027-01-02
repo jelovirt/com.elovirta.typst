@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="brief_toc">Короткий зміст</variable>
+  <variable id="troubleshooting_condition">Ситуація</variable>
+  <variable id="troubleshooting_cause">Причина</variable>
+  <variable id="troubleshooting_remedy">Рішення</variable>
+  <variable id="troubleshooting_responsibleParty">Відповідальна особа:</variable>
+</variables>

@@ -12,42 +12,26 @@
   <xsl:function name="typ:variable" as="xs:string">
     <xsl:param name="ctx" as="node()"/>
     <xsl:param name="id" as="xs:string"/>
+    <xsl:sequence select="typ:variable($ctx, $id, ())"/>
+  </xsl:function>
+
+  <!--
+    Get a generated text with parameters. The names of the elements in $params are the names of the parameters.
+    The text is empty if DITA-OT has only a comment in place of a translation.
+  -->
+  <xsl:function name="typ:variable" as="xs:string">
+    <xsl:param name="ctx" as="node()"/>
+    <xsl:param name="id" as="xs:string"/>
+    <xsl:param name="params" as="element()*"/>
     <xsl:variable name="value" as="node()*">
       <xsl:for-each select="$ctx">
         <xsl:call-template name="getVariable">
           <xsl:with-param name="id" select="$id"/>
+          <xsl:with-param name="params" select="$params"/>
         </xsl:call-template>
       </xsl:for-each>
     </xsl:variable>
-    <xsl:sequence select="string-join($value)"/>
-  </xsl:function>
-
-  <!--
-    Get a generated text that only the pdf2 plug-in has, with a value in place of its parameter.
-    Returns an empty sequence if there is no text for the language.
-  -->
-  <xsl:function name="typ:pdf-variable" as="xs:string?">
-    <xsl:param name="ctx" as="node()"/>
-    <xsl:param name="id" as="xs:string"/>
-    <xsl:param name="value" as="xs:string"/>
-    <xsl:variable name="language" as="xs:string"
-                  select="lower-case(replace(($ctx/ancestor-or-self::*/@xml:lang)[last()], '-', '_'))"/>
-    <xsl:variable name="files" as="xs:string*"
-                  select="(replace($language, '_.*$', '') || upper-case(replace($language, '^[a-z]+', '')),
-                           replace($language, '_.*$', ''))
-                          ! ('plugin:org.dita.pdf2:cfg/common/vars/' || . || '.xml')"/>
-    <xsl:variable name="variable" as="element()?"
-                  select="($files[doc-available(.)] ! doc(.)//*:variable[@id = $id])[1]"/>
-    <xsl:sequence select="$variable ! string-join(node() ! (if (self::*:param) then $value else string(.)))"/>
-  </xsl:function>
-
-  <!-- Get a generated text that DITA-OT does not have. Returns an empty sequence if there is no text for the language. -->
-  <xsl:function name="typ:own-variable" as="xs:string?">
-    <xsl:param name="ctx" as="node()"/>
-    <xsl:param name="id" as="xs:string"/>
-    <xsl:variable name="language" select="(($ctx/ancestor-or-self::*/@xml:lang)[last()], 'en')[1]" as="xs:string"/>
-    <xsl:sequence select="doc('strings.xml')/strings/language[@xml:lang = lower-case(tokenize($language, '[\-_]')[1])]
-                          /str[@name = $id]/string()"/>
+    <xsl:sequence select="string-join($value[not(self::comment())])"/>
   </xsl:function>
 
   <xsl:template name="typ:warn">

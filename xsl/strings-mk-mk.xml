@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="brief_toc">Преглед на содржината</variable>
+  <variable id="troubleshooting_condition">Ситуација</variable>
+  <variable id="troubleshooting_cause">Причина</variable>
+  <variable id="troubleshooting_remedy">Решение</variable>
+  <variable id="troubleshooting_responsibleParty">Одговорно лице:</variable>
+</variables>

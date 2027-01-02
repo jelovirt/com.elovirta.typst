@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">Innholdsoversikt</variable>
+  <variable id="troubleshooting_condition">Situasjon</variable>
+  <variable id="troubleshooting_cause">Årsak</variable>
+  <variable id="troubleshooting_remedy">Løsning</variable>
+  <variable id="troubleshooting_responsibleParty">Ansvarlig:</variable>
+</variables>

@@ -21,7 +21,7 @@ ln -s "$PWD" <dita-ot>/plugins/com.elovirta.typst
 <dita-ot>/bin/dita install
 ```
 
-Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run `dita`. After you change `plugin.xml`, run `dita install` again.
+Changes to `xsl`, `resources`, and `build.xml` take effect the next time you run `dita`. After you change `plugin.xml` or `xsl/strings.xml`, run `dita install` again.
 
 The `install` command warns that the version `${version}` doesn't follow syntax rules. You can ignore this, because only the `dist` task sets the version.
 
@@ -107,6 +107,62 @@ MathML support has three parts:
 ### Index
 
 The Typst source has an invisible marker for each index term. The template function `index-list` looks up the page of each marker.
+
+### Generated text
+
+Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables in the `org.dita.base` and `org.dita.pdf2` plug-ins. The files `xsl/strings*.xml` have the variables that those plug-ins don't have, in the same format. In the stylesheets, use the `typ:variable` function to get a text. The template has no texts of its own: `document-template` gets the titles and punctuation that the template needs in the `texts` argument.
+
+## Translate or change generated text
+
+To change a text or add a language, make a small DITA-OT plug-in with your texts. Then you don't need to change this plug-in.
+
+This plug-in has its own texts, such as the titles in a troubleshooting topic, in `xsl/strings-*.xml`. The files and languages are the same as in `org.dita.base`, but without `zh`, because it doesn't tell which Chinese to use. If a language has no translation for a text, the English text is used.
+
+1. In the `plugins` directory of DITA-OT, create a directory, such as `com.example.strings`, with these files:
+
+   `plugin.xml`
+
+   ```xml
+   <plugin id="com.example.strings">
+     <require plugin="com.elovirta.typst"/>
+     <feature extension="dita.xsl.strings" file="strings.xml"/>
+   </plugin>
+   ```
+
+   `strings.xml`, with a line for each language
+
+   ```xml
+   <langlist>
+     <lang filename="strings-fi.xml" xml:lang="fi"/>
+   </langlist>
+   ```
+
+   `strings-fi.xml`, with the texts
+
+   ```xml
+   <variables>
+     <variable id="troubleshooting_cause">Vian syy</variable>
+     <variable id="Mini Toc">Aiheet:</variable>
+   </variables>
+   ```
+
+2. Run `dita install`.
+
+The texts also change in other output formats that use the same variable. Some of the variables are:
+
+| Variable | Text in English |
+|---|---|
+| `Table of Contents` | Contents |
+| `brief_toc` | Contents at a glance |
+| `Mini Toc` | Topics: |
+| `List of Figures`, `List of Tables` | List of Figures, List of Tables |
+| `Chapter with number` | Chapter 1. Write the number as `<param ref-name="number"/>`. |
+| `Table of Contents Chapter` | Chapter 1: (before the title of a chapter in the table of contents) |
+| `Figure.title`, `Table.title` | Figure 1: Title, Table 1: Title. Write the title as `<param ref-name="title"/>`. The number must come before the title. |
+| `Figure Number`, `Table Number` | Figure 1, Table 1 (in references) |
+| `#note-separator` | Colon after the label of a note, if the template uses it |
+
+For the others, see [`strings-en-us.xml`](../xsl/strings-en-us.xml) in this plug-in, and the files for English in `org.dita.base/xsl/common` and `org.dita.pdf2/cfg/common/vars` in DITA-OT.
 
 ## Add support for an element
 

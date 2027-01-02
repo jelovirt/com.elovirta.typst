@@ -28,8 +28,14 @@
 // Document function. Block of a DITA element, such as "shortdesc", with a label like inline-element.
 #let block-element(name, body) = with-element-label(name, block(body))
 
+// The translated texts of the document, from document-template
+#let generated-texts = state("dita-generated-texts", (:))
+
+// Get a translated text, or none if it has no translation. This requires context.
+#let generated-text(name) = generated-texts.get().at(name, default: none)
+
 // Document function. Separator in a menu cascade.
-#let menu-separator() = [ > ]
+#let menu-separator() = context generated-text("menu-separator")
 
 // Remove the look of a block that a show rule sets, so that it does not also apply to blocks inside it.
 #let plain-blocks(body) = {
@@ -122,7 +128,9 @@
 //
 // - kind (str): "chapter", "appendix", or "part".
 // - number (str): Number of the chapter, such as "1" or "A".
-#let chapter-label(kind, number, label) = metadata((kind: kind, number: number)) + label
+//
+// - prefix (none, str): Text before the title in the table of contents, such as "Chapter 1: ".
+#let chapter-label(kind, number, label, prefix: none) = metadata((kind: kind, number: number, prefix: prefix)) + label
 
 // Get the kind and number of a heading, or none if it is not a chapter, an appendix, or a part.
 #let chapter-of(it) = if type(it.supplement) == content and it.supplement.has("children") {
@@ -202,7 +210,7 @@
 }
 
 // Text before the title of a chapter in the table of contents. The argument is the same as for chapter-title.
-#let chapter-prefix(it) = [#it.label: ]
+#let chapter-prefix(it) = it.prefix
 
 // Get the headings for the chapter fields of headers and footers. In a map that has no
 // chapters, these are the topics at the first level. Typst calls this only once.
@@ -276,9 +284,10 @@
 
 // List of the topics in the current chapter.
 //
-// - title (none, content): Title of the list.
+// - title (auto, none, content): Title of the list. With auto, it is a translated text from DITA-OT.
 // - depth (int): Number of heading levels.
-#let topics-in-chapter(title: [Topics:], depth: 1) = context {
+#let topics-in-chapter(title: auto, depth: 1) = context {
+  let title = if title == auto { generated-text("chapter-topics") } else { title }
   let headings = heading.where(outlined: true)
   let level = query(selector(headings).before(here())).last().level
   let next = query(selector(headings).after(here())).find(it => it.level <= level)
@@ -316,7 +325,7 @@
 
 // Document function. Page number after a cross-reference. The generated document sets the
 // localized text before and after the number.
-#let page-reference(target, before: " on page ", after: "") = context {
+#let page-reference(target, before: " ", after: "") = context {
   let location = locate(target)
   before + link(location, page-number-at(location)) + after
 }
@@ -355,10 +364,14 @@
 // Document function. Table of contents.
 //
 // - brief-depth (none, int): Number of heading levels in a brief table of contents before the full one.
-// - brief-title (content): Title of the brief table of contents. Typst doesn't translate it.
-#let table-of-contents(brief-depth: none, brief-title: [Contents at a glance]) = {
+// - brief-title (auto, none, content): Title of the brief table of contents. With auto, it is a translated text
+//   from DITA-OT.
+#let table-of-contents(brief-depth: none, brief-title: auto) = {
   if brief-depth != none {
-    outline(title: brief-title, depth: brief-depth)
+    context {
+      let title = if brief-title == auto { generated-text("brief-contents") } else { brief-title }
+      outline(title: title, depth: brief-depth)
+    }
     pagebreak(weak: true)
   }
   outline()
@@ -532,6 +545,12 @@
 // - authors (array): Author names as strings.
 // - lang (str), region (none, str): Document language, for example "en" and "US".
 // - bookmap (bool): Whether the document is a bookmap.
+// - texts (dictionary): Translated texts:
+//   - contents, brief-contents, chapter-topics (content): Titles. A title that has no translation is not in the
+//     dictionary.
+//   - menu-separator, note-separator (str): Text between the items of a menu, and after the label of a note.
+//   - figure, table (dictionary): Parts of captions and references (str): supplement before the number, separator
+//     between the number and the title, and suffix after the number in a reference.
 // - template-theme (function): The theme function of the template.
 //
 // A template can set these:
@@ -556,6 +575,7 @@
   lang: "en",
   region: none,
   bookmap: false,
+  texts: (:),
   template-theme: theme,
   theme: auto,
   title-page: title-page,
@@ -583,6 +603,26 @@
   set smartquote(enabled: false)
   // The supplement is the label of a chapter, an appendix, or a part
   set heading(supplement: none)
+  set outline(title: texts.at("contents", default: auto))
+  let caption-texts(kind) = texts.at(kind, default: (supplement: auto, separator: auto, suffix: ""))
+  let set-caption(kind, texts) = body => {
+    // With none, a caption has no number
+    show figure.where(kind: kind): set figure(supplement: if texts.supplement == "" { [] } else { texts.supplement })
+    show figure.where(kind: kind): set figure.caption(separator: texts.separator)
+    body
+  }
+  show: set-caption(image, caption-texts("figure"))
+  show: set-caption(table, caption-texts("table"))
+  let number-suffix(element) = if element == none or element.func() != figure {
+    ""
+  } else if element.kind == image {
+    caption-texts("figure").suffix
+  } else if element.kind == table {
+    caption-texts("table").suffix
+  } else {
+    ""
+  }
+  show ref: it => it + number-suffix(it.element)
 
   show heading.where(outlined: true): it => {
     if chapter-of(it) != none {
@@ -595,7 +635,9 @@
   }
   show outline.entry: it => {
     let element = it.element
-    if element.func() != heading {
+    if number-suffix(element) != "" {
+      plain-links(link(element.location(), it.indented(it.prefix() + number-suffix(element), it.inner())))
+    } else if element.func() != heading {
       plain-links(it)
     } else if chapter-of(element) != none {
       let entry = chapter-prefix(chapter-fields(element)) + it.inner()
@@ -664,6 +706,7 @@
     current-chapter.update(none)
   }
   counter(page).update(1)
+  generated-texts.update(texts)
   body
 }
 
@@ -707,7 +750,7 @@
 //   body (content) and keys of markers in the text, and can have id (str), see
 //   and see-also references, and entries. A reference has body and id, which is
 //   none if the term is not in the index.
-#let index-list(columns: 2, title: [Index], see: ", see ", see-also: "see also ", groups) = {
+#let index-list(columns: 2, title: [], see: "", see-also: "", groups) = {
   let page-links(entry, locations) = {
     let links = (:)
     for range in entry.keys.map(key => locations.at(key, default: ())).flatten() {
@@ -860,7 +903,8 @@
 // - color (function): Gets the type, and returns the color.
 // - fill (function): Gets the type, and returns the color of the background, or none.
 // - stroke (auto, function): Gets the type, and returns the lines around the note.
-// - label-separator (none, content): Text between the label and the note, if they are on the same line, such as [: ].
+// - label-separator (none, auto, content): Text between the label and the note, if they are on the same line. With auto,
+//   it is a translated text, such as [: ].
 // - type (str): Value of the type attribute, for example "note" or "warning".
 // - label (content): Localized label.
 #let note(
@@ -869,10 +913,11 @@
   stroke: auto,
   label-separator: none,
   type: "note",
-  label: [Note],
+  label: [],
   body,
 ) = {
-  let title = text(fill: color(type), inline-element("note-label", label + label-separator))
+  let separator = if label-separator == auto { context generated-text("note-separator") } else { label-separator }
+  let title = text(fill: color(type), inline-element("note-label", label + separator))
   let content = plain-blocks(if label-separator == none { block(sticky: true, title) + body } else { title + body })
   let background = fill(type)
   with-element-label("note", block(
@@ -888,7 +933,7 @@
 // - note (function): Function that draws the note.
 // - type (str), label (content): Same as for note.
 // - symbol (none, content): Images of the symbols.
-#let hazard-statement(note: note, type: "caution", label: [Caution], symbol: none, body) = note(
+#let hazard-statement(note: note, type: "caution", label: [], symbol: none, body) = note(
   type: type,
   label: label,
   if symbol == none { body } else {

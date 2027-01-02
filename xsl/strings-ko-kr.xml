@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">간략 목차</variable>
+  <variable id="troubleshooting_condition">상황</variable>
+  <variable id="troubleshooting_cause">원인</variable>
+  <variable id="troubleshooting_remedy">해결 방법</variable>
+  <variable id="troubleshooting_responsibleParty">담당자:</variable>
+</variables>

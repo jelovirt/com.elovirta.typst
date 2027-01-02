@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">Kısa İçindekiler</variable>
+  <variable id="troubleshooting_condition">Durum</variable>
+  <variable id="troubleshooting_cause">Neden</variable>
+  <variable id="troubleshooting_remedy">Çözüm</variable>
+  <variable id="troubleshooting_responsibleParty">Sorumlu:</variable>
+</variables>

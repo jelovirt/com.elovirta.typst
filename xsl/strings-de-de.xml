@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">Inhaltsübersicht</variable>
+  <variable id="troubleshooting_condition">Situation</variable>
+  <variable id="troubleshooting_cause">Ursache</variable>
+  <variable id="troubleshooting_remedy">Abhilfe</variable>
+  <variable id="troubleshooting_responsibleParty">Verantwortlich:</variable>
+</variables>

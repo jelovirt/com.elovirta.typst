@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">Kandungan Ringkas</variable>
+  <variable id="troubleshooting_condition">Keadaan</variable>
+  <variable id="troubleshooting_cause">Punca</variable>
+  <variable id="troubleshooting_remedy">Penyelesaian</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_responsibleParty">Pihak bertanggungjawab:</variable>
+</variables>

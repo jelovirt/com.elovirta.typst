@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <variable id="brief_toc">Stručný obsah</variable>
+  <variable id="troubleshooting_condition">Situace</variable>
+  <variable id="troubleshooting_cause">Příčina</variable>
+  <variable id="troubleshooting_remedy">Řešení</variable>
+  <variable id="troubleshooting_responsibleParty">Odpovědná osoba:</variable>
+</variables>

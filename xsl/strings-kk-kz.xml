@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="brief_toc">Қысқаша мазмұны</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_condition">Жағдай</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_cause">Себебі</variable>
+  <!-- XXX: uncertain about the translation -->
+  <variable id="troubleshooting_remedy">Шешімі</variable>
+  <variable id="troubleshooting_responsibleParty">Жауапты тұлға:</variable>
+</variables>
