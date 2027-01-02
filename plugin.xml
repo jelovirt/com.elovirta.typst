@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugin id="com.elovirta.typst" version="${version}">
   <require plugin="org.dita.index"/>
-  <!-- Language detection, and generated texts for the index -->
+  <!-- Language detection for the index, and generated texts -->
   <require plugin="org.dita.pdf2"/>
   <transtype name="typst" desc="Typst">
     <param name="typst.exec" type="string" desc="Specifies the Typst compiler executable, as a name on the PATH or as an absolute path.">
