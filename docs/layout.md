@@ -216,6 +216,7 @@ In `chapter-title` and `chapter-prefix`, you can use these values:
 | `it.title` | Title, such as "Install" |
 | `it.number` | Number, such as "1" |
 | `it.label` | Label and number, such as "Chapter 1" |
+| `it.prefix` | Text before the title in the table of contents in the language of the document, such as "Chapter 1: " |
 | `it.kind` | `"chapter"`, `"appendix"`, or `"part"` |
 
 ## Headers and footers
@@ -264,7 +265,7 @@ If you know Typst well, you can also replace a function with your own. The comme
 | `index-list` | Index | `columns` |
 | `inline-element`, `block-element` | DITA elements that have a label | |
 | `menu-separator` | Text between the items of a `menucascade` | |
-| `note` | Notes | `label-separator`, for a label on the same line as the text, for example `[: ]`. `color`, `fill`, and `stroke`, as functions that get the type of the note. |
+| `note` | Notes | `label-separator`, for a label on the same line as the text: `auto` for the colon in the language of the document, or your own, for example `[ – ]`. `color`, `fill`, and `stroke`, as functions that get the type of the note. |
 | `hazard-statement` | Hazard statements, with the symbol next to the text | `note`, the function that draws the note. If the template changes `note`, add `#let hazard-statement = hazard-statement.with(note: note)` after it. |
 | `flag` | Content with DITAVAL flags. `document-template` draws the change bars. | |
 | `display` | Content with display attributes, such as `scale` | |

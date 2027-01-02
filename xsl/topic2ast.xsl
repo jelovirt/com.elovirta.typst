@@ -305,6 +305,9 @@
         <code:argument>
           <type:content>{typ:variable(., $type || ' with number', $label-number)}</type:content>
         </code:argument>
+        <code:argument name="prefix">
+          <type:str>{typ:variable(., 'Table of Contents ' || $type, $label-number)}</type:str>
+        </code:argument>
       </tpl:chapter-label>
     </code:argument>
   </xsl:template>
@@ -523,7 +526,7 @@
 
   <xsl:template match="*[contains-token(@class, 'topic/required-cleanup')]">
     <model:strong>
-      <xsl:value-of select="typ:variable(., 'Required cleanup') || @remap/(' (' || . || ')') || ':'"/>
+      <xsl:value-of select="typ:variable(., 'Required cleanup') || @remap/(' (' || . || ')') || typ:variable(., 'ColonSymbol')"/>
     </model:strong>
     <xsl:text> </xsl:text>
     <xsl:apply-templates/>

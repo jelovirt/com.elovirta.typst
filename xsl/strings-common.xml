@@ -12,4 +12,11 @@
   <variable id="On the page"> on page <param ref-name="pagenum"/></variable>
   <variable id="Part with number">Part <param ref-name="number"/></variable>
   <variable id="Table of Contents">Contents</variable>
+  <variable id="Figure Number">Figure <param ref-name="number"/></variable>
+  <variable id="Figure.title">Figure <param ref-name="number"/>: <param ref-name="title"/></variable>
+  <variable id="Table Number">Table <param ref-name="number"/></variable>
+  <variable id="Table.title">Table <param ref-name="number"/>: <param ref-name="title"/></variable>
+  <variable id="Table of Contents Appendix">Appendix <param ref-name="number"/>: </variable>
+  <variable id="Table of Contents Chapter">Chapter <param ref-name="number"/>: </variable>
+  <variable id="Table of Contents Part">Part <param ref-name="number"/>: </variable>
 </variables>

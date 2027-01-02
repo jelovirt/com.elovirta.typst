@@ -110,7 +110,7 @@ The Typst source has an invisible marker for each index term. The template funct
 
 ### Generated text
 
-Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables in the `org.dita.base` and `org.dita.pdf2` plug-ins. The files `xsl/strings*.xml` have the variables that those plug-ins don't have, in the same format. In the stylesheets, use the `typ:variable` function to get a text. The template has no texts of its own: `document-template` gets the titles that the template needs in the `texts` argument.
+Generated text, such as "Note" and "Chapter 1", comes from the DITA-OT variables in the `org.dita.base` and `org.dita.pdf2` plug-ins. The files `xsl/strings*.xml` have the variables that those plug-ins don't have, in the same format. In the stylesheets, use the `typ:variable` function to get a text. The template has no texts of its own: `document-template` gets the titles and punctuation that the template needs in the `texts` argument.
 
 ## Translate or change generated text
 
@@ -157,6 +157,10 @@ The texts also change in other output formats that use the same variable. Some o
 | `Mini Toc` | Topics: |
 | `List of Figures`, `List of Tables` | List of Figures, List of Tables |
 | `Chapter with number` | Chapter 1. Write the number as `<param ref-name="number"/>`. |
+| `Table of Contents Chapter` | Chapter 1: (before the title of a chapter in the table of contents) |
+| `Figure.title`, `Table.title` | Figure 1: Title, Table 1: Title. Write the title as `<param ref-name="title"/>`. The number must come before the title. |
+| `Figure Number`, `Table Number` | Figure 1, Table 1 (in references) |
+| `#note-separator` | Colon after the label of a note, if the template uses it |
 
 For the others, see [`strings-en-us.xml`](../xsl/strings-en-us.xml) in this plug-in, and the files for English in `org.dita.base/xsl/common` and `org.dita.pdf2/cfg/common/vars` in DITA-OT.
 
